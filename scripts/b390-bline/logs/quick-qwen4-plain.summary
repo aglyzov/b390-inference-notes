@@ -1,0 +1,53 @@
+end:   MemAvailable 54.82 GiB, GPUReclaim 0.00 GiB (freed 37120 MiB)
+=== 2026-12-27 20:23:30, qwen4-plain: on battery, battery 42%; before the start GPUActive 1.43 GiB, pool 0.00 GiB, MemAvailable 54.82 GiB
+ready after 39 s; then GPUActive 31.24 GiB, pool 0.03 GiB, MemAvailable 24.34 GiB
+xenithium-bench exit 0 after 1648 s; GPUActive 31.34 GiB, pool 0.22 GiB, MemAvailable 24.02 GiB
+--- the tables ---
+xenithium-bench: http://127.0.0.1:8092/v1, model xenithium, context 40960, KV pool 40960; suite quick (4 scenarios) -> /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-202408-qwen4-plain
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics yes
+  runs on: 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. decode: pass 1 of 1 done
+== Single-stream decode by category (sampled)   [decode: 742 s, 56 requests]
+  category       decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)
+  chat           29.6          137 / 188               1           32.8 / 36.3
+  code           28.0          169 / 238               1           35.1 / 36.3
+  reasoning      29.3          142 / 153               1.00        32.4 / 36.7
+  math           27.0          146 / 154               1           37.0 / 38.3
+  prose          27.0          140 / 179               1           36.4 / 37.8
+  json           29.2          156 / 197               1.13        33.1 / 39.3
+  edit           30.8          174 / 206               1.01        31.8 / 32.1
+  summary        30.8          167 / 241               1.02        31.8 / 33.5
+  benchmark mix  28.8          -                       -           -
+  agentic mix    29.1          -                       -           -
+  note: the benchmark mix is the weighted mean of the categories' median rates
+  note: the agentic mix is the rate its mix of tokens comes out at (a weighted harmonic mean)
+  note: server: its prefix cache served 0 of 6926 prompt tokens
+  .. concurrency: 1 streams done
+  .. concurrency: 4 streams done
+  .. concurrency: 8 streams done
+== Concurrent streams (closed loop, sampled)   [concurrency: 838 s, 64 requests]
+  streams  decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)  total tok/s
+  1        28.1          151 / 238               1           33.2 / 38.2                   27.5
+  4        28.9          42,084 / 90,777         1.01        32.5 / 38.6                   27.8
+  8        27.8          54,779 / 93,182         1.00        35.4 / 40.1                   27.3
+  note: server: its prefix cache served 0 of 7670 prompt tokens
+  .. calibrated code text: 2.98 characters per token
+  .. prefill: code at 2,000 tokens done
+  .. prefill: code at 8,000 tokens done
+  .. prefill: code at 32,000 tokens done
+== Prompt processing by depth (prefix cache defeated)   [prefill: 24 s, 3 requests]
+  kind  depth   prompt tokens  TTFT ms  prefill tok/s
+  code  2,000   2,031          987      2,057
+  code  8,000   8,007          3,444    2,325
+  code  32,000  31,360         14,228   2,204
+  note: server: its prefix cache served 0 of 49449 prompt tokens
+  .. deep-decode: 32,000 tokens done
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 44 s, 2 requests]
+  depth   prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000  31,365         13,772        26.5          1           37.2           149          31,296
+  note: server: its prefix cache served 31296 of 62730 prompt tokens
+xenithium-bench: done in 1647 s, 0 failed request(s); run /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-202408-qwen4-plain
+stopped with exit 0 at 2026-12-27 20:51:37: server: stopped
+kernel GPU fault lines since the start: 0

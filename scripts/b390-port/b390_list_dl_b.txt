@@ -1,0 +1,2 @@
+qwen4_moe_served_determinism_one_test
+qwen4_moe_served_stop_vision_test

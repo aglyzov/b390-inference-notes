@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 476: qwen4exp_pf_glue_moe_i8_x3_test
+1/1 Test #476: qwen4exp_pf_glue_moe_i8_x3_test ...   Passed   11.45 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+prefill     =  11.45 sec*proc (1 test)
+qwen4exp    =  11.45 sec*proc (1 test)
+
+Total Test time (real) =  11.49 sec

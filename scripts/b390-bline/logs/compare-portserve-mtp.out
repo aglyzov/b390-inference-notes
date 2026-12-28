@@ -1,0 +1,17 @@
+end:   MemAvailable 53.96 GiB, GPUReclaim 0.00 GiB (freed 36864 MiB)
+=== 2026-12-27 18:57:38, the port's server, --spec mtp: on battery, battery 80%; before the start GPUActive 1.48 GiB, pool 0.00 GiB, MemAvailable 53.96 GiB
+ready after 65 s; then GPUActive 37.05 GiB, pool 0.00 GiB, MemAvailable 17.77 GiB
+served as: Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ
+29:spec: round costs from the model's table (a verify of 2 / 3 / 4 rows 1.01 / 1.17 / 1.30 plain steps, the draft pass 0.11 a draft), not timed: a request's ids do not depend on the machine's timing
+30:spec mtp: prompt lookup inside MTP - ENTER a match of >= 8 ids, STAY while a verify keeps >= 3 (and a match of >= 3 remains); runs longer than K 3 take up to 15 drafts in one 16-row verify; a lookup verify only where it expects more ids 
+36:b70-serve: Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ on http://127.0.0.1:8093, max_len 262144, eos [248046, 248044], Qwen4-35B-A3B whole (qwen4 chat format), --parallel 1, prefill backend l0 (chunk 4096), flash attention, mtp 3 (the head: r
+37:b70-serve: ready on http://127.0.0.1:8093 - model Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ; parallel 1 card; speculative decoding mtp, K <= 3 adaptive per step, lookup inside mtp; context 262144 ids; prefix cache 4 GiB of system RAM
+  serve mtp    prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: '      The ferry was the MV Kestrel, a modest roll-on roll-of'
+  serve mtp    code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'def clamp(values, lo, hi):\n    out = []\n    for v in values:'
+  serve mtp    cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '\t\n📍 地点： 东港Pier 5\n📷 设备： Canon EOS R6 Mark II\n📅 日期： 2024年10月13'
+after the requests GPUActive 37.11 GiB, pool 0.00 GiB, MemAvailable 17.68 GiB
+stopped: b70-serve gone within 3 s of the signal; GPUActive 1.48 GiB, pool 30.27 GiB, MemAvailable 23.69 GiB
+  port server --spec mtp    prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.12 s = 356 t/s read; 128 ids generated in 3.28 s = 38.8 t/s
+  port server --spec mtp    code      request: prompt 62 ids (0 cached, 62 read), first token after 0.14 s = 428 t/s read; 128 ids generated in 0.75 s = 168.4 t/s
+  port server --spec mtp    cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.12 s = 316 t/s read; 128 ids generated in 1.87 s = 67.9 t/s
+END 2026-12-27 18:59:03, on battery, battery 80%

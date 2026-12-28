@@ -1,0 +1,13 @@
+configure (kernels for ptl-h): exit 0
+=== 2026-12-25 22:06:08: b390-port-recut, 3 commits on 5941441f; on mains, battery 100% ===
+commit 1 5868e73a A limit on what the engine may hold: --max-vram-gb, B70_MAX_VRAM: build exit 0 in 322 s; host tests exit 0; 323 passed, 0 skipped, 0 failed
+    as CI builds it (kernels off, no HF_HOME): build exit 0 in 109 s; host tests exit 0; 320 passed, 3 skipped, 0 failed
+commit 2 677f6441 Hardware gate: the Arc B390 passes, runs the ptl-h build and pla: build exit 0 in 170 s; host tests exit 0; 323 passed, 0 skipped, 0 failed
+    as CI builds it (kernels off, no HF_HOME): build exit 0 in 136 s; host tests exit 0; 320 passed, 3 skipped, 0 failed
+    GPU plannable_memory_test: exit 0 in 1 s; 1/1 Test #7: plannable_memory_test ............   Passed    0.77 sec
+    GPU golden_server_test: exit 0 in 0 s; 1/1 Test #251: golden_server_test ...............***Skipped   0.03 sec
+commit 3 e110350e l0: on a B390, the driver's pool counts toward what the host has: build exit 0 in 167 s; host tests exit 0; 323 passed, 0 skipped, 0 failed
+    as CI builds it (kernels off, no HF_HOME): build exit 0 in 115 s; host tests exit 0; 320 passed, 3 skipped, 0 failed
+    GPU plannable_memory_test: exit 0 in 6 s; 1/1 Test #7: plannable_memory_test ............   Passed    6.08 sec
+    GPU golden_server_test: exit 0 in 120 s; 1/1 Test #251: golden_server_test ...............   Passed  120.09 sec
+END 22:26:20, battery 100%

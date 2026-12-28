@@ -1,0 +1,30 @@
+end:   MemAvailable 53.64 GiB, GPUReclaim 0.00 GiB (freed 21504 MiB)
+=== 2026-12-27 16:38:24, muse-plain: on mains, battery 100%; before the start GPUActive 1.63 GiB, pool 0.00 GiB, MemAvailable 53.64 GiB
+ready after 50 s; then GPUActive 17.21 GiB, pool 0.00 GiB, MemAvailable 37.87 GiB
+xenithium-bench exit 0 after 331 s; GPUActive 17.73 GiB, pool 0.00 GiB, MemAvailable 37.23 GiB
+--- the tables ---
+xenithium-bench: http://127.0.0.1:8092/v1, model xenithium, context 40960, KV pool 40960; suite custom (2 scenarios) -> /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-163914-muse-plain
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics yes
+  runs on: 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. calibrated code text: 3.30 characters per token
+  .. prefill: code at 2,000 tokens done
+  .. prefill: code at 8,000 tokens done
+  .. prefill: code at 32,000 tokens done
+== Prompt processing by depth (prefix cache defeated)   [prefill: 121 s, 6 requests]
+  kind  depth   prompt tokens  TTFT ms  prefill tok/s
+  code  2,000   2,109          2,659    793
+  code  8,000   8,001          9,233    866
+  code  32,000  31,043         39,158   793
+  note: skipped (past the endpoint's context of 40,960 tokens): 64,000, 128,000, 250,000
+  note: server: its prefix cache served 0 of 89936 prompt tokens
+  .. deep-decode: 32,000 tokens done
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 209 s, 3 requests]
+  depth   prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000  32,341         41,717        7.20          1.01        138            637          32,256
+  note: skipped (past the endpoint's context of 40,960 tokens): 109,000, 250,000
+  note: server: its prefix cache served 64512 of 97023 prompt tokens
+xenithium-bench: done in 330 s, 0 failed request(s); run /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-163914-muse-plain
+stopped with exit 0 at 2026-12-27 16:44:44: server: stopped
+kernel GPU fault lines since the start: 0

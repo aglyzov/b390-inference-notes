@@ -1,0 +1,11 @@
+end:   MemAvailable 53.95 GiB, GPUReclaim 0.00 GiB (freed 37888 MiB)
+=== 2026-12-28 00:12:22, B-Line, the DFlash 2 drafter (/home/smart/local/models/Qwen3.8-27B-DFlash2) in place of the MTP head: on mains, battery 100%; before the start GPUActive 1.81 GiB, pool 0.00 GiB, MemAvailable 53.95 GiB
+ready after 51 s; then GPUActive 31.91 GiB, pool 0.06 GiB, MemAvailable 23.15 GiB
+8:server: qwen35 model loaded in 36.3 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8, prefill chunk 2048 (attention int8-fast, W4 a8), lm_head int8, draft rows auto, W4 split 1024 items; DFlash 2 drafter /home/smart/local/models/Qwen3.8
+  bline dflash prose     first token 0.180 s | prompt 42 | 13.4 tok/s | 8 ids kept
+  bline dflash prose     first token 0.192 s | prompt 42 | 16.4 tok/s | 128 ids kept
+  bline dflash code      first token 0.205 s | prompt 61 | 30.2 tok/s | 128 ids kept
+  bline dflash cjk       first token 0.185 s | prompt 38 | 9.2 tok/s | 128 ids kept
+after the DFlash 2 requests GPUActive 31.97 GiB, pool 0.04 GiB, MemAvailable 23.28 GiB
+stopped with exit 0
+END 2026-12-28 00:13:52, on mains, battery 100%

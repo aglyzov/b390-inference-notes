@@ -1,0 +1,2105 @@
+# The Arc Pro B70, measured
+
+Everything here was measured on the card or read out of the driver, not looked
+up. Reproduce with the probes in `tools/probe/` before trusting any of it after
+a driver bump.
+
+## Device properties
+
+Read from `torch.xpu.get_device_properties(0)`:
+
+```
+name                   Intel(R) Arc(TM) Pro B70 Graphics
+device_id              0xE223
+total_memory           32656 MB
+last_level_cache_size  24576 KB      <- 24 MB L2
+local_mem_size         128 KB        <- per work-group SLM
+max_compute_units      256
+gpu_eu_count           256
+gpu_subslice_count     32
+max_work_group_size    1024
+max_num_sub_groups     64
+sub_group_sizes        [16, 32]
+driver_version         1.17.39395+13
+platform               oneAPI Unified Runtime over Level-Zero V2
+```
+
+`memory_bus_width` reports **64-bit**, which is wrong: it contradicts the
+measured bandwidth by 4x. Do not use that field.
+
+Max core clock is **2.8 GHz** over 32 Xe-cores. That pair is what the DPAS
+section below derives its peak from.
+
+## Memory bandwidth
+
+Device-to-device, three buffer sizes, 20 iterations after 5 warm-ups:
+
+| Buffer | Read-only (`sum`) | Copy (r+w) |
+|--------|------------------|------------|
+| 0.5 GB | 578 GB/s | 538 GB/s |
+| 2.0 GB | **601 GB/s** | 529 GB/s |
+| 8.0 GB | **601 GB/s** | 529 GB/s |
+
+Flat from 0.5 GB upward, so this is DRAM bandwidth, not cache. That is about
+99% of a 256-bit GDDR6 at 19 Gbps theoretical peak (608 GB/s), which also tells
+you the hardware peak.
+
+Re-measured with a plain Level Zero launch (`tools/probe/probe_bw`, `bw_sum.cl`):
+**590 GB/s** median at 2 GB (min 585, max 592) and 584 GB/s median at 8 GB
+(min 580, max 588), 20 timed iterations after 5 warm-ups. Agrees with the torch
+probe within 3%.
+
+**Use 590 GB/s as the roofline denominator.** It is the rate through the launch
+path this engine actually submits on, and it is the one every roofline figure in
+`docs/BENCHMARKS.md` and `05-perf-model.md` divides by.
+
+Seed the buffer with incompressible data. The B70 compresses device-local
+memory losslessly, so a `zeCommandListAppendMemoryFill` of one repeated 32-bit
+word reads back at 1022 GB/s, above the 608 GB/s theoretical peak, because most
+of those loads never reach DRAM. Timing is not the culprit: at 1, 2 and 4
+launches per submission the elapsed time was 2.102 / 4.203 / 8.402 ms, exactly
+linear. Any probe reporting bandwidth above the theoretical peak is measuring
+compression.
+
+## What the matrix engine actually does
+
+This is the single most consequential set of facts about the B70, and it
+constrains every format decision. All of it is measured by
+`tools/probe/probe_dpas_rates`, whose loops the Xe2 assembly confirms are DPAS
+bound: exactly 64 `dpas.8x8` in the loop body for every type, no spill, no
+conversion, no repack.
+
+| builtin family | K | rate (measured) | vs bf16 |
+|---|---:|---:|---:|
+| `bf16_bf16_matrix_mad_k16` | 16 | **183.45 TFLOP/s** | **1.000x** |
+| `f16_f16_matrix_mad_k16` | 16 | 183.45 TFLOP/s | 1.000x |
+| `i8_i8_matrix_mad_k32` | 32 | **366.90 TIOP/s** | **2.000x** |
+| `i4_i8_matrix_mad_k32` | 32 | 366.89 TIOP/s | 2.000x |
+| `i8_i4_matrix_mad_k32` | 32 | 366.90 TIOP/s | 2.000x |
+| `i4_i4_matrix_mad_k64` | 64 | **733.80 TIOP/s** | **4.000x** |
+| `u4_u4_matrix_mad_k64` | 64 | 733.80 TIOP/s | 4.000x |
+| `i2_i2_matrix_mad_k64` | 64 | 733.79 TIOP/s | 4.000x |
+
+**One model explains the whole table.** Divide each rate by its ops per mad and
+every type lands on the same issue rate, 4.479e10 `dpas.8x8` per second, within
+0.01%. That is **16.0 EU-cycles per `dpas.8x8`** regardless of data type, or
+2048 bf16 FLOP per Xe-core per cycle. The array's depth scaling from K=16 to
+K=64 is free; its width is not. Nothing in the table is a rate difference
+between types, only one constant issue rate seen through three values of K.
+
+The clock-derived bf16 peak is 32 Xe-cores x 2048 FLOP/clk x 2.8 GHz =
+**183.50 TFLOP/s**. Measured 183.45 is **99.97%** of it, so the ratios are
+ratios of the pipe and not of some other bottleneck.
+
+**Our production GEMM measures 161.7 TFLOP/s** on the gate‖up shape at M=2048,
+**88.1%** of the micro-benchmark. The micro-benchmark sits above the production
+kernel, as it must; the gap is the GEMM's memory, barrier and epilogue cost.
+
+Details, including the assembly, in
+[probe-dpas-rates-2026-09-22.md](probe-dpas-rates-2026-09-22.md).
+
+### The mixed s8 x s4 DPAS is real, and it is worth nothing extra
+
+oneDNN's JIT GEMM generator documents a native mixed int8 x int4 DPAS on this
+hardware, in `src/gpu/intel/gemm/jit/pd.cpp`:
+
+```c
+// Mixed s8/s4 DPAS support:
+// - Xe3p: Not supported, require s4->s8 upconversion
+// - pre-Xe3p: supported, but only when s4 matrix doesn't have zero points
+bool has_s8s4_dpas = getCore(problem.product.family) != ngen::HW::Xe3p;
+if (problem.Tb_ext.isInt4() && problem.Ta_ext.isInt8()) {
+    bool s8s4_dpas_ok = has_s8s4_dpas && (b_quant.zp_ndims < 0);
+    if (!s8s4_dpas_ok) problem.Tb = Type::s8;   // else widen int4 -> int8
+}
+```
+
+Battlemage is pre-Xe3p, so it has the path, and our own probe confirms the
+instruction issues natively: the assembly carries `:s4` on one operand of a
+single `dpas.8x8`, with no widening to bytes.
+
+**But the mixed builtin's K is 32, the same as int8's.** The 4-bit operand
+shortens no part of the pipe. `i8_i4_k32` measures 366.90 TIOP/s against
+`i8_i8_k32`'s 366.90 - identical to within 0.01%. So the DPAS ceiling of a W4A8
+linear path is 2.000x bf16, exactly the same as a W8A8 one, and none of a W4A8
+win could come from the math pipe.
+
+That prediction was tested with a real kernel on real weights and real
+activations, and **W4A8 was rejected**: the per-group rescale costs more than
+the 2x instruction rate buys, and the activation outliers cost 2.79% relative
+L2 error against the bf16 result. See
+[probe-w4a8-2026-09-23.md](probe-w4a8-2026-09-23.md).
+
+The one DPAS lever on this device worth more than 2x is **4-bit by 4-bit**, at
+4.000x. Whether W4A4 is reachable at acceptable accuracy is untested here.
+
+### FP4 and FP8 are not available
+
+- **FP4 is refused by the backend.** `e2m1_e2m1_matrix_mad_k64` type-checks and
+  then the backend rejects it by name: `FP4 Dpas instruction is not supported on
+  this device!` So MXFP4 buys nothing on this card today; an FP4 path would have
+  to decode `e2m1` in the ALU and issue the int4 or bf16 form anyway, which
+  makes it int4 with extra work.
+- **Every `scaled_matrix_mad` form crashes the compiler** - the bf16, fp16,
+  hf8, bf8 and e2m1 variants alike. That is how hardware microscaling would be
+  reached, so there is no microscaling path.
+- **No unscaled FP8 entry point is declared.** The compiler's header declares
+  only the *scaled* FP8 forms, and those are the ones that crash. There is no
+  reachable FP8 matmul.
+
+Block-scaled MX examples in `sycl-tla` are `xe35`-prefixed (`50_xe35_*`,
+`51_xe35_*`), targeted at Xe3.5 rather than Battlemage. MXFP4 on the B70 is not
+a first-class path in Intel's own kernel library either.
+
+### Three consequences, each load-bearing
+
+1. **int4-AutoRound, int4-GPTQ and MXFP4 are the same hardware path** once the
+   weights reach the array. They differ only in packing and scale layout.
+   Choosing between them is a bytes-per-weight and accuracy decision, never a
+   kernel-architecture one.
+2. **FP8 has no hardware advantage here.** On Hopper and Blackwell FP8 wins
+   because there are native FP8 tensor cores. This card has no reachable FP8
+   matmul at all, and FP8 costs 2x the memory traffic of int4. It is the worst
+   choice for a bandwidth-bound decode, not the safe one.
+3. **Halving the operand width only helps when it halves K.** int8 buys 2x over
+   bf16 because K doubles. int4 against int8 buys nothing, because K does not.
+
+## Implications for kernel design
+
+- **24 MB of L2 is a lot.** A 4096x4096 int4 weight tile is 8 MB. Multi-layer
+  weight residency is plausible in a way it is not on most GPUs, and worth
+  measuring before assuming every weight read hits DRAM.
+- **Subgroup sizes are 16 and 32.** XMX tile shapes and the GDN kernel's lane
+  assignment must be built around these, not the 32 assumed by CUDA-derived
+  code. For reference, OpenVINO's GEMV is SIMD16 and `vllm-xpu-kernels`' GDN
+  decode kernel is SIMD32 with 256-thread groups.
+- **256 EUs over 32 subslices.** The persistent-kernel grid used by the grouped
+  GEMM in `vllm-xpu-kernels` is `sm_count * 8`; the equivalent constant here has
+  to be derived from `gpu_subslice_count`, not copied.
+- **The subgroup is the occupancy unit, not the work-group.** A bit-identical
+  rewrite that gave a kernel 4x the work-groups at an unchanged subgroup count
+  bought exactly zero; splitting the same work across 16x the subgroups took the
+  launch from 48.8 to 5.3 us.
+- **`ocloc` has no 16-bit block write wider than 8 rows.** A bf16 epilogue is
+  therefore bound by store message count rather than by bytes, which is why
+  halving intermediate buffer widths changed nothing.
+
+
+# Format decision
+
+**Decision: int4 weight-only, 16-bit activations (W4A16), normalised to one
+canonical on-device layout at load time.**
+
+## Why not the alternatives
+
+| Candidate | Verdict |
+|-----------|---------|
+| **FP8** | Rejected. 8 bits/weight is 2x int4 traffic on a decode that is bandwidth-bound, *and* there is no reachable FP8 matmul on this card at all - the compiler declares only the scaled forms and the backend crashes on them ([01-hardware.md](01-hardware.md)). Its entire advantage elsewhere is hardware this card lacks. |
+| **OpenVINO IR** | Rejected as a runtime format. It is a graph-and-weights container tied to the OpenVINO runtime; adopting it means adopting their execution model, which is the thing this project exists to replace. Worth reading `openvino.genai` for its scheduling ideas, not for its file format. |
+| **MXFP4** | Rejected on this card. FP4 DPAS is refused by name by the backend and every microscaling entry point crashes the compiler, so MXFP4 would have to be emulated as int4 plus an ALU decode and out-of-instruction block scales. At 4.25 bits/weight effective it is also byte-identical to GPTQ g64, so it buys nothing for a bandwidth-bound decode either. |
+| **int4 GPTQ** | Supported - same tensor layout as AutoRound (below). |
+| **int4 AutoRound** | **Primary.** Best accuracy at 4 bits of the options we have checkpoints for. |
+
+## AutoRound vs GPTQ: a config difference, not a layout difference
+
+Checkpoints in this family declare something like:
+
+```
+quant_method    "auto-round"
+packing_format  "auto_round:auto_gptq"
+bits            4
+sym             true
+group_size      64
+```
+
+The packed nibble layout **is** GPTQ's. What differs:
+
+- the **offline rounding algorithm** (AutoRound's signed-gradient search against
+  GPTQ's Hessian-based rounding) - it affects weight values, not their
+  arrangement;
+- the **metadata**: AutoRound adds `extra_config` / `dynamic` per-layer
+  overrides that let a single checkpoint mix bit-widths.
+
+So **one unpacking routine covers both formats.** Only the metadata parser
+differs, and it must accept two spellings of the same thing. The gate checkpoint
+says `quant_method: "gptq"`, `provider: "auto-round"`, `desc_act: false`,
+`group_size: 64`, `sym: true`, `lm_head: false`; others say
+`quant_method: "auto-round"` with `packing_format: "auto_round:auto_gptq"`. Same
+nibbles on disk. The loader keys on the tensor suffixes
+(`qweight`/`scales`/`qzeros`/`g_idx`), never on the label.
+
+What GPTQ packing ships per linear, from the headers (`in_proj_qkv`, K=5120,
+N=10240, g64):
+
+| Tensor | dtype / shape | Bytes | Read at decode? |
+|---|---|---|---|
+| `qweight` | I32 `[K/8, N]` = `[640, 10240]` | 26.2 MB | yes - the traffic |
+| `scales` | F16 `[K/64, N]` = `[80, 10240]` | 1.6 MB | yes - 6.25% on top |
+| `qzeros` | I32 `[K/64, N/8]` = `[80, 1280]` | 0.4 MB | **no** - `sym: true` makes every zero point the constant 8; drop at load |
+| `g_idx` | I32 `[K]` | 20 KB | **no** - `desc_act: false` makes it the identity; assert and drop |
+
+Across the whole model `qzeros` + `g_idx` are 0.20 GB of 15.7 GB, a free 1.3%
+that a kernel reading the GPTQ layout verbatim pays every token. AutoRound also
+ships an AWQ-packed variant (`auto_round:auto_awq`) whose nibble order is
+`[0,2,4,6,1,3,5,7]`; converting it to GPTQ order is a lossless permutation and a
+load-time concern.
+
+### Is AutoRound still needed?
+
+**Yes, the algorithm. No, the runtime.**
+
+AutoRound is an offline quantiser that produces better int4 weights than
+round-to-nearest. Keep using it, or consume checkpoints others produced with it.
+What this project drops is **ARK** (`auto_round_kernel`), its runtime `woqgemm`
+library. We write that ourselves.
+
+Clean separation: keep the recipe, discard the oven.
+
+## Mixed bit-width is a real hazard
+
+AutoRound's `dynamic` rules let one checkpoint carry layers at different widths.
+One published 27B has **97 layers at bf16, 17 at int8, the rest int4**, the int8
+ones being attention `out_proj`/`o_proj`, two `down_proj`, and layer 0's
+`in_proj_qkv`/`in_proj_z`.
+
+The loader must therefore treat **per-layer width as data, not as a global
+constant**, from day one. Retrofitting that is painful; vLLM's XPU path still
+hard-gates it and raises `NotImplementedError` on 8-bit.
+
+The gate checkpoint exercises this in a mild form: its 98 `dynamic` exclusion
+rules leave `linear_attn.in_proj_a` / `in_proj_b` in **bf16** in all 48 GDN
+layers (`[48, 5120]` each, 0.5 MB - the gate and decay projections), plus the
+whole MTP head in bf16 (0.85 GB). Everything else is int4. The loader reads the
+exclusion list and the tensor suffixes; nothing is assumed.
+
+## Design principle: format plurality is a load-time problem
+
+All supported formats normalise into **one canonical on-device layout** during
+model load. Consequences:
+
+- **Zero runtime branching.** The decode kernel knows one layout. No dispatch on
+  `packing_format`, no `is_awq_packed` checks in the hot path.
+- **Pre-swizzling is free.** Rearrange weights once at load into whatever order
+  the mainloop wants. Every CUDA backend does this; vLLM's XPU MXFP4 path
+  notably does not (`compressed_tensors_moe_w4a4_mxfp4.py` has a bare `pass`
+  where the repack would go). That is measurable headroom sitting on the floor.
+- **Adding a format is a loader change**, not a kernel change.
+
+**The canonical int4 layout is layout 1**: a tiled 544-byte block per 16 `n` by
+64 `k`, scales inline. The decision was made by measuring both candidate layouts
+at all five decode shapes, and it is close - 2713 against 2667 GB/s summed, so
+the two are within 2% by the deciding metric. The whole lead comes from one
+shape, `qkv‖z` at N = 16384, where layout 0's power-of-two 64 KB row stride caps
+it at 419 GB/s against layout 1's 559; on the other four shapes layout 0 is
+1.1% to 6.8% ahead. Worth re-running if the shape mix changes. The full table
+and the argument are in [12-kernels.md](12-kernels.md).
+
+## W4A16 for decode, and W4A8 for prefill was measured and rejected
+
+The *weight* format is settled (int4, symmetric). The **activation** width is a
+separate decision, and the obvious asymmetry between the two regimes turned out
+not to pay off.
+
+| | Activations | Why |
+|---|---|---|
+| Decode | bf16 (W4A16) | Bandwidth-bound. The multiply is not the cost and activations are one vector, so quantising them buys nothing. |
+| Prefill | bf16 (W4A16) | Compute-bound, and the obvious int8 candidate was built and measured. See below. |
+
+**W4A8 was the natural candidate and it lost.** Battlemage does have a native
+mixed s8 x s4 DPAS with no upconversion, gated only on the int4 matrix having no
+zero points, which `sym: true` satisfies. But the mixed builtin's K is 32, the
+same as int8's, so it runs at exactly the int8 rate - 2.000x bf16, not 4x
+([01-hardware.md](01-hardware.md)). Built against real weights and real
+activations, the kernel measured **0.965x the bf16 two-pass control** once the
+activation quantiser it needs is counted, against a 1.53x bar: the per-group
+rescale costs more than the 2x instruction rate buys. It also showed **2.79%
+relative L2 error** against the bf16 result, driven by activation outliers.
+Details in [probe-w4a8-2026-09-23.md](probe-w4a8-2026-09-23.md).
+
+So the same checkpoint serves both regimes and the activation path is the same
+too. Symmetric checkpoints are still preferable - an asymmetric one forfeits the
+mixed DPAS path outright, and would need a zero-point stream in every kernel -
+but that preference no longer rests on a performance claim.
+
+## Group size affects traffic, and nobody accounts for it
+
+Scales are read alongside weights, so group size is not free:
+
+| Scheme | Bits per weight (weights + fp16 scales) |
+|--------|------------------------------------------|
+| int4, g128 | 4.125 |
+| int4, g64 | 4.25 |
+| int4, g32 | 4.5 |
+| MXFP4 (e8m0 per 32) | 4.25 |
+| FP8 | ~8 |
+
+g32 costs **9% more traffic than g128** for accuracy that may or may not matter
+on a given model. Worth measuring per model rather than assuming smaller is
+better. This project runs g64: finer scale granularity for about 3% more bytes
+than the g128 default, and it matches a 64-element-K tile with inline f16
+scales. Pick the group size your kernels' tile geometry wants.
+
+
+# The target model
+
+The engine supports one model family, `model_type: qwen3_5`, on purpose. A
+general engine cannot hardcode the things this one hardcodes; specialisation is
+the whole strategy.
+
+## The checkpoint
+
+`urakozz/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ` - GPTQ g64 symmetric, int4
+weights, bf16 `lm_head`. Both this engine and vLLM serve the same files, which
+is what makes the comparison in [BENCHMARKS.md](BENCHMARKS.md) fair.
+
+Everything below is read from the snapshot's `config.json` and the safetensors
+headers. **Measured, not assumed.**
+
+```
+model_type              qwen3_5         architectures  Qwen3_5ForConditionalGeneration
+num_hidden_layers       64
+hidden_size             5120
+intermediate_size       17408           <- dense MLP, NO MoE
+vocab_size              248320          <- lm_head rows; tokenizer has 248077 (doc 11)
+head_dim                256
+num_attention_heads     24
+num_key_value_heads     4               <- GQA 6:1
+full_attention_interval 4
+attn_output_gate        true            <- q_proj emits q AND a gate: N = 2 x 24 x 256 = 12288
+tie_word_embeddings     false
+mtp_num_hidden_layers   1
+max_position_embeddings 262144
+rms_norm_eps            1e-6
+dtype                   float16         <- but every unquantised tensor is stored BF16
+
+linear_num_key_heads    16
+linear_num_value_heads  48
+linear_key_head_dim     128
+linear_value_head_dim   128
+linear_conv_kernel_dim  4
+```
+
+Layer pattern is `[LA, LA, LA, FA] x 16` - full attention at layers 3, 7, 11,
+…, 63:
+
+**48 linear-attention (GDN) layers, 16 full-attention layers.**
+
+Quantisation: GPTQ packing produced by AutoRound, int4, **symmetric, group_size
+64**, `desc_act: false`. `lm_head` is **not** quantised. 98 `dynamic` exclusion
+rules keep `mtp.*` and every GDN layer's `in_proj_a`/`in_proj_b` in bf16
+(doc 02).
+
+### Per-layer tensors, from the headers
+
+GDN layer (e.g. layer 0), K to N:
+
+| Tensor | Shape / role | Bytes |
+|---|---|---|
+| `linear_attn.in_proj_qkv` | 5120 → 10240 = q 16x128 ‖ k 16x128 ‖ v 48x128, int4 | 26.2 MB + 1.6 MB scales |
+| `linear_attn.in_proj_z` | 5120 → 6144 (output gate), int4 | 15.7 + 1.0 |
+| `linear_attn.in_proj_a`, `in_proj_b` | 5120 → 48 each, **bf16** (decay / beta per value head) | 0.5 + 0.5 |
+| `linear_attn.conv1d.weight` | `[10240, 1, 4]` bf16 - depthwise, 4 taps, over qkv | 0.08 |
+| `linear_attn.A_log`, `dt_bias` | `[48]` each | - |
+| `linear_attn.norm.weight` | `[128]` - gated RMSNorm per value head | - |
+| `linear_attn.out_proj` | 6144 → 5120, int4 | 15.7 + 1.0 |
+| `mlp.gate_proj`, `up_proj` | 5120 → 17408 each, int4 | 44.6 + 2.8 each |
+| `mlp.down_proj` | 17408 → 5120, int4 | 44.6 + 2.8 |
+| `input_layernorm`, `post_attention_layernorm` | `[5120]` | - |
+
+About **204 MB per GDN layer**, times 48 = 9.8 GB.
+
+Full-attention layer (e.g. layer 3):
+
+| Tensor | Shape / role | Bytes |
+|---|---|---|
+| `self_attn.q_proj` | 5120 → 12288 = 24 heads x 256 x (q ‖ gate), int4 | 31.5 + 2.0 |
+| `self_attn.k_proj`, `v_proj` | 5120 → 1024 = 4 x 256 each, int4 | 2.6 + 0.2 each |
+| `self_attn.q_norm`, `k_norm` | `[256]` - per-head RMSNorm before RoPE | - |
+| `self_attn.o_proj` | 6144 → 5120, int4 | 15.7 + 1.0 |
+| `mlp.*` | as above | 133.7 + 8.4 |
+
+About **198 MB per FA layer**, times 16 = 3.2 GB.
+
+Top level: `embed_tokens` BF16 `[248320, 5120]` 2.54 GB (gathered, about zero
+traffic); `lm_head.weight` BF16 `[248320, 5120]` **2.54 GB, read in full every
+token**; `norm.weight`.
+
+The MTP head, all **bf16**, 0.85 GB: `mtp.fc` `[5120, 10240]` (fusing embedding
+‖ hidden), `pre_fc_norm_embedding`, `pre_fc_norm_hidden`, one full transformer
+layer at the main model's shapes, `mtp.norm`. It shares `embed_tokens` and
+`lm_head` with the main model, so a draft step would read 0.85 + 2.54 GB and
+`lm_head` width would matter twice. This engine does not load it: speculative
+decoding is not built.
+
+### Layer math, verified against the modeling file
+
+From `transformers` 5.15, `models/qwen3_5/modeling_qwen3_5.py`. This is the
+contract the kernels and the CPU oracle (doc 14) must agree on. `x` is one
+token's hidden vector, `⊙` is elementwise, all norms run in fp32.
+
+**RMSNorm is Gemma-style `(1 + w)`.** `Qwen3_5RMSNorm` (used for
+`input_layernorm`, `post_attention_layernorm`, the final `norm`, `q_norm`,
+`k_norm`) computes `x · rsqrt(mean(x²) + 1e-6) ⊙ (1 + w)`. **The `+1` is not in
+the weights**; the loader bakes it in and stores `1 + w` **as fp32**, because
+the reference does the whole product in fp32 and rounding the multiplier back to
+bf16 would add an error it does not have (doc 13). `Qwen3_5RMSNormGated` (the
+GDN output norm) is plain `w` - no `+1` - and multiplies by `silu(z)` *after*
+normalising.
+
+**Decoder layer.** `x += mixer(norm₁(x)); x += mlp(norm₂(x))`, where
+`mlp(h) = W_down · (silu(W_gate h) ⊙ W_up h)`.
+
+**GDN layer** (`Qwen3_5GatedDeltaNet.forward`, decode path):
+
+```
+qkv  = W_qkv h                       # 10240 = q 16x128 | k 16x128 | v 48x128
+z    = W_z   h                       # 6144  = 48x128
+b, a = W_b h, W_a h                  # 48 each, bf16 weights
+qkv  = silu(conv1d_4tap(qkv))        # depthwise over the last 4 tokens; state = previous 3; no bias
+β    = sigmoid(b)                    # [48]
+g    = -exp(A_log) ⊙ softplus(a + dt_bias)      # [48], fp32
+q, k = repeat_interleave(q, 3), repeat_interleave(k, 3)   # v-head h uses k-head h // 3
+q, k = l2norm(q), l2norm(k)          # per head, eps 1e-6;  q *= 1/sqrt(128)
+per v-head h, state S_h in fp32[128 k x 128 v]:
+  S_h  = S_h · exp(g_h)
+  kv   = kᵀ S_h                      # [128 v]
+  Δ    = (v - kv) ⊙ β_h
+  S_h += k ⊗ Δ                       # rank-1 update
+  o_h  = qᵀ S_h                      # [128 v]
+o    = RMSNormGated(o, z)            # per head: w ⊙ (o · rsqrt(mean(o²)+eps)) ⊙ silu(z)
+out  = W_out · o                     # 6144 → 5120
+```
+
+The whole recurrence is 48 independent 128x128 fp32 state updates per layer,
+about 3 MB read and written. `torch_recurrent_gated_delta_rule` is the 51-line
+reference; the chunked form is what prefill uses.
+
+**Full-attention layer** (`Qwen3_5Attention.forward`):
+
+```
+qg = W_q h   viewed as 24 heads x [q 256 | gate 256]   # per-head interleaved, NOT two halves
+k  = W_k h   →  4 x 256 ;  v = W_v h  →  4 x 256
+q, k = RMSNorm_{1+w}(q), RMSNorm_{1+w}(k)                # over 256, per head
+RoPE on the first 64 dims only (partial_rotary_factor 0.25), θ = 1e7,
+  inv_freq_i = θ^(-2i/64), i < 32; rotate_half over the 64-slice (non-interleaved halves);
+  dims 64..255 pass through
+GQA 6:1: q-head j reads kv-head j // 6 ;  scores = q·k / sqrt(256) ; softmax in fp32
+attn = softmax(scores) · v  →  24 x 256 = 6144
+attn = attn ⊙ sigmoid(gate)                            # gate is 6144, head-major
+out  = W_o · attn                                      # 6144 → 5120
+```
+
+`rope_parameters` carries interleaved mRoPE (`mrope_section [11, 11, 10]`). For
+text the model expands one position id to every stream, so
+`apply_interleaved_mrope` copies each frequency onto itself: **plain RoPE**. The
+loader precomputes `cos/sin[max_model_len, 64]` once.
+
+**Head.** `logits = W_lm · RMSNorm_{1+w}(x)`; `lm_head` is a separate tensor
+(`tie_word_embeddings: false`), and only the last token's logits are needed.
+
+**Per-token state the decode list owns:** per GDN layer a conv window
+`[10240 x 3]` bf16 and `S[48 x 128 x 128]` fp32; per FA layer a KV ring
+`[max_model_len x 4 x 256]` x 2 bf16; plus `position`.
+
+### Byte accounting - `W` is measured
+
+Index manifest, 2399 tensors across 6 files, **no duplicated names**, total
+20.03 GB on disk:
+
+| Group | Tensors | GB |
+|---|---|---|
+| `model.language_model.*.qweight` (int4) | 400 | 12.163 |
+| `model.language_model.*.scales` (f16, g64) | 400 | 0.760 |
+| `model.language_model.*.qzeros` | 400 | 0.190 - dropped at load |
+| `model.language_model.*.g_idx` | 400 | 0.012 - dropped at load |
+| norms, conv1d, A_log, dt_bias, in_proj_a/b (bf16) | 449 | 0.052 |
+| `lm_head.weight` (bf16) | 1 | 2.543 |
+| `embed_tokens` (bf16, gathered) | 1 | 2.543 |
+| `mtp.*` (bf16) | 15 | 0.849 |
+| `model.visual.*` - skipped | 333 | 0.921 |
+
+**`W` = 12.163 + 0.760 + 0.052 + 2.543 = 15.519 GB read per decode token.** The
+loader's own report of what it makes resident is **15.540 GB**, the difference
+being tiling pad and fp32-widened norms, itemised in doc 13. Doc 05 uses the
+loader's figure throughout.
+
+Reproduce: `python3 tools/probe/checkpoint_bytes.py <snapshot>`. It reads the
+index and the safetensors headers only, no tensor data, and prints this table,
+`W`, the `lm_head` int4/int8 variants and the MTP head.
+
+### Three facts that drive the design
+
+1. **No MoE.** The hardest kernel family in the larger models of this family is
+   simply absent. No grouped GEMM.
+2. **vLLM is already at 81.7% of the roofline on this model.** 31.01 t/s times
+   15.540 GB is 482 GB/s of a measured 590. Decode is not won by one big lever;
+   it is won by several small ones that multiply (doc 05).
+3. **GDN dominates the layer count, not the byte count.** 48 of 64 layers, and
+   `sycl-tla` has no example for them - but the recurrent state is
+   `48 x 128 x 128 x 4 B` = 3 MB per layer, about 150 MB per token read and
+   written across 48 layers, roughly 2% of `W`. Measured in situ, the GDN step
+   kernel is 1.7% of a decode step and runs at 92% of device bandwidth. **GDN is
+   the kernel that must be *correct*; the linears decide the *speed*.**
+
+### Kernel count, and why it stopped being a worry
+
+At one kernel per op the unfused decode step is about 700 kernels, which at
+design time looked like the dominant fixed cost. Both halves of that framing
+were measured and both were pessimistic. The captured list is **774** launches
+and **19 modules** per token, and the per-launch cost inside a replayed list is
+**0.73 us in situ** - 0.473 ms, about 1.1% of a decode step. Fusion for launch
+count's sake is therefore not a lever, and the launch count moved *up*
+deliberately when splitting a single-work-group kernel in two bought 2.4 ms.
+What those kernels do while they run is the problem; how many there are is not.
+
+### KV and state sizes at the benchmark shape
+
+Per token of context: 16 FA layers x 4 kv heads x 256 x 2 (K, V) x 2 B =
+**64 KB**. At pp4096 + tg256 = 4352 tokens that is 285 MB; at `--max-model-len
+16k` it is 1.07 GB. Attention at depth 4096 reads about 270 MB per token, around
+1.7% of `W`. GDN conv state is 10240 x 3 x 2 B = 61 KB per layer. A ring KV
+buffer sized to `max_model_len` is a rounding error next to the weights; there
+is no memory reason for paged KV with one sequence.
+
+### Tokenizer
+
+`Qwen2Tokenizer`, byte-level BPE, **248 044 base + 33 added tokens = 248 077**;
+`lm_head` is padded to 248 320, so the sampler must never emit ids >= 248 077.
+The chat template is a separate **`chat_template.jinja`** (8.9 KB, not in
+`tokenizer_config.json`) and uses macros, `namespace`, `raise_exception`, the
+`is string` / `is iterable` / `is mapping` tests, thinking mode
+(`enable_thinking`) and tools. `eos_token_id` is the list `[248046, 248044]` =
+`<|im_end|>`, `<|endoftext|>`. Details and the pre-tokenizer regex in
+[11-tokenizer-and-chat-template.md](11-tokenizer-and-chat-template.md).
+
+### One lesson from a checkpoint that did not work
+
+An earlier 9B target (32 layers, 24 GDN + 8 FA, hidden 4096, g128) never loaded
+in vLLM and turned out to be broken beyond that. Its one lasting lesson is in
+the loader: its `model_extra_tensors.safetensors` overlapped the numbered
+shards, so **the loader deduplicates by tensor name and honours the index as the
+manifest**. The 27B happens not to need that rule; the next checkpoint may.
+
+## Benchmark command
+
+Every vLLM number in these docs comes from this, so new ones must too:
+
+```bash
+uvx llama-benchy --base-url http://0.0.0.0:8000/v1 --model "$MODEL" \
+  --pp 4096 --tg 256 --concurrency 1 --depth 1 \
+  --no-cache --exact-tg --latency-mode generation
+```
+
+Prefill is measured directly rather than through `llama-benchy`'s derived `pp`
+figure; the reason, and every measured row, is in [BENCHMARKS.md](BENCHMARKS.md).
+
+
+# Architecture
+
+**A Level Zero command list captured once and replayed for every decode token,
+and a Level Zero walk of our own OpenCL C kernels for prefill.**
+
+## Language and toolchain
+
+- **C++17**, `g++` and CMake for everything on the decode path. `icpx` (oneAPI
+  DPC++) only for the optional SYCL reference backend.
+- **Level Zero** is the runtime. Device kernels are OpenCL C compiled offline
+  with `ocloc` to device binaries and loaded with `zeModuleCreate`.
+- **Python appears exactly once**, in `tools/`, for offline weight conversion,
+  the CPU oracle and benchmark glue. Never in the serving path - Python *is* the
+  overhead being removed.
+- **Linux only.** No Windows or macOS runtime, and no portability shims.
+- **The server never downloads models.** `hf download <repo>` puts them in the
+  standard HuggingFace cache; the loader resolves a repo id against that cache
+  (`refs/main` → snapshot) or takes an absolute snapshot path. A missing
+  snapshot is an error naming the path, not a fetch.
+
+## Why the decode step is the whole design
+
+At batch 1 this card is **host-bound before it is kernel-bound**. Three
+independent pieces of evidence from the vLLM work that preceded this project:
+
+- Two entirely different kernel paths (MXFP4 and GPTQ-int4) land within **1%**
+  of each other, 72.65 against 73.31 t/s. If kernels were the limit they would
+  not agree that closely.
+- Turning XPU graphs off costs about **3x**: the same 27B measured 10.55 t/s
+  without graphs against 31.5 with them.
+- Measured MBU sat at **50-63%** on those models. The card was idle waiting for
+  work.
+
+So the first product was not a faster GEMM. It was a decode step that issues
+**zero host work per token**. That worked, and it is finished: 99.7% of a decode
+step is now inside the GPU fence and the host spends 97 us per token. What
+remains is kernel efficiency, which is a different problem (doc 05).
+
+## Component layout
+
+```
+src/
+  loader/      safetensors mmap, dedup by name, per-layer width metadata,
+               repack into the canonical on-device layout, upload once
+  model/       qwen3_5 graph description: layer types, shapes, weight bindings
+  kernels/     OpenCL C: GEMV, GDN step, conv1d, attention, RMSNorm, RoPE,
+               SiLU, sampling - plus kernels/prefill/ for the pf_* family
+  l0/          the Level Zero wrappers: context, memory, modules, lists, events
+  runtime/     allocations, the captured decode command list, KV cache,
+               sequence state; runtime/prefill/ for the prefill walk
+  server/      HTTP, OpenAI schema, SSE streaming
+  sycl/        the optional sycl-tla reference backend, built only with icpx
+  tokenizer/   leaf: HF `tokenizers` BPE encode/decode, chat template,
+               streaming detokeniser - see doc 11. Host code, request path only
+third_party/   pinned header-only minja and nlohmann/json
+tools/         weight conversion, the CPU oracle, probes, benchmark drivers
+```
+
+Each directory should be understandable without reading the others. The loader
+knows about checkpoint formats and nothing about kernels; the kernels know about
+memory layouts and nothing about files.
+
+## Execution model
+
+Two distinct paths, deliberately not unified.
+
+### Decode: one captured list, replayed
+
+One token, fixed shapes, built **once** into a Level Zero command list and
+replayed. Between replays the host updates **nothing in the list**.
+
+The three values that change per token - KV write offset and position, sequence
+length, and the current token id - live in a small **device-resident control
+block** that every kernel reads and the sampler writes. The sampler stores its
+argmax into `control.cur_token`; the embedding gather at the top of the next
+replay reads it; the last kernel in the list increments `control.pos`. The
+host's per-token work is `zeCommandQueueExecuteCommandLists`, a fence wait, and
+one read of `cur_token` for the stream.
+
+Every buffer address, kernel argument and dispatch dimension is baked in at
+capture time, and the list is **byte-identical on every replay**. That is what
+makes the capture-safety rule below testable: replay the same list twice from
+the same state and diff the outputs.
+
+The captured step is **774 kernels across 19 modules** - 48 GDN layers x 12 +
+16 full-attention layers x 12 + 6 at the token boundary (`embed_gather`, the
+final norm's two launches, `lm_head`, two argmax stages), i.e. 576 + 192 + 6.
+`runtime::build` (`src/runtime/capture.cc`) is the one walk that binds them, and
+`tests/runtime/replay_determinism_test` is the diff above run for real: same
+list, same state, twice, bitwise on the token ids, on a per-layer residual tap
+and on every persistent buffer, then once more from a re-zeroed state.
+
+Level Zero's mutable-command-list extension exists and is the **fallback** for a
+kernel that genuinely cannot read its state from memory, not the design.
+Mutating arguments per token is host work, and host work is what this loop
+exists to remove. A test proves arguments are resolved at append time, which is
+what makes the control block sufficient.
+
+A side effect worth keeping in view: once the host touches nothing between
+tokens, submitting `N` tokens per `zeCommandQueueExecuteCommandLists` is a loop
+unroll rather than a redesign. Streaming wants per-token granularity so nothing
+does it today, but nothing precludes it either.
+
+### Prefill: one in-order Level Zero list, no host waits
+
+Dynamic shapes, so nothing is captured: every argument is resolved per launch.
+A prefill chunk runs on **one in-order asynchronous Level Zero immediate command
+list** (`ZE_COMMAND_QUEUE_FLAG_IN_ORDER`, `MODE_ASYNCHRONOUS`) and makes **no
+SYCL call and no host wait at all**. The int4 weights are dequantised into 1024
+column slabs and multiplied by our own DPAS GEMM, interleaved on that one list.
+Attention and the delta net scan are ours too.
+
+That is the second design of this path, and the first one is worth recording
+because the reason it was replaced is not the obvious one. The original prefill
+called sycl-tla's GEMM from a SYCL queue built by interop from the same
+`ze_context` and `ze_device`, which made the engine's `zeMemAllocDevice`
+pointers valid USM inside it. **The two queues are not orderable against each
+other on this device, and that is a measurement rather than a design
+preference**: `zeDeviceGetCommandQueueGroupProperties` on the B70 reports
+exactly two groups, ordinal 0 COMPUTE+COPY+COOPERATIVE with `numQueues = 1` and
+ordinal 1 COPY-only with `numQueues = 1`, and `(0,1)` and `(1,1)` are both
+refused with `ZE_RESULT_ERROR_INVALID_ARGUMENT`. There is one compute queue, the
+two software queues share it, and no device-side cross-runtime dependency
+primitive exists. So every L0-to-SYCL and SYCL-to-L0 boundary was a **host
+wait**: 656 per chunk at a measured 22.35 us each.
+
+Moving the GEMM onto the Level Zero list deleted all of them. Measured on an
+idle card in one session, both backends:
+
+| | Level Zero | sycl-tla control |
+|---|---:|---:|
+| pp t/s | **1502.83** | 1407.63 |
+| launches per chunk | 8689 | 1201 |
+| host waits per chunk | **0** | 656 |
+| SYCL GEMM calls | **0** | 384 |
+| prefill scratch | 35,651,584 B | 356,515,840 B |
+
+Note the direction of the launch count: the Level Zero walk issues seven times
+as many launches and has *fewer* host stalls, not more. The worry that 8,689
+launches would cost host time in situ does not appear at all.
+
+sycl-tla stays selectable with `--pp-backend sycl-tla` so the control can be
+re-run at any time, and `tests/prefill/prefill_backend_equivalence_test` holds
+the two paths **bitwise equal** on all five case families. The whole project
+also builds with no SYCL component at all.
+
+Two host-side rules follow from the list being asynchronous, and are stated once
+here rather than at each site:
+
+- **A host write to `Control` is always preceded by a drain.** A write racing a
+  launch that reads `pos` would be a bug no test could reproduce.
+  `Engine::prefill` drains before every chunk's `memcpy` of the ids and before
+  both `Control` writes.
+- **`Engine::prefill` lives in its own translation unit**, not in the runtime
+  library every decode binary and test links, so a binary that never calls
+  `prefill()` emits no reference to any prefill symbol. That is what keeps the
+  decode path linkable without the SYCL component present.
+
+### Attention under replay
+
+A captured kernel cannot change its grid as the context grows, and the 16
+full-attention layers read `seq_len` KV entries. Two honest options:
+
+1. **Fixed grid over `max_model_len`, device-side early-out.** Every work-group
+   reads `control.seq_len` and returns if its KV block lies beyond it. One list,
+   simple.
+2. **Context-bucketed lists** - capture one list per bucket and choose by
+   `seq_len`. Fewer idle slots, several lists to keep correct.
+
+**Option 1, and it was measured rather than assumed.** A grid sized for
+`max_len` 16384 against one sized for 4096, at the same depth and the same live
+work, costs **0.046 ms/token - 0.11% of a step** for 3072 extra work-groups,
+about 15 ns per early-outed work-group. Quadrupling the grid again when the
+attention block size was retiled made the launch 39% *faster*, so the fixed grid
+is cheaper than that bound, not more expensive. Context-bucketed lists would buy
+0.11% and cost a captured list per bucket, its memory, and a host-side branch on
+context length in the one loop that currently has no branches at all. GDN layers
+have no such problem: their state is fixed-size.
+
+### Device selection
+
+`--device N` is the single authoritative knob, and it governs **both** execution
+paths so they always land on the same physical card. The precedence contract,
+top wins:
+
+1. **`--device N`** - selects GPU `N`. Where SYCL is involved the engine binds
+   the *same* card by Level Zero handle interop (`sycl::make_device` from the
+   `ze_device_handle_t`), not by trusting a second selector to agree.
+2. **`ONEAPI_DEVICE_SELECTOR=level_zero:N`** - the default when the flag is
+   absent. The SYCL runtime honours it natively; the raw Level Zero path parses
+   it itself, because Level Zero does not read it.
+3. **`ZE_AFFINITY_MASK`** - a Level Zero *driver*-level filter underneath both:
+   it restricts which devices are enumerated at all. We respect it and never set
+   it. Note that under a mask, `--device` and selector indices refer to the
+   masked view, which is the same re-numbering the driver gives everyone.
+
+The gotcha worth stating plainly: a machine with two cards will not necessarily
+give you the same one twice unless the selection is expressed once and shared.
+Two selectors that happen to agree today are not a contract.
+
+### What makes this hard
+
+Kernels must be **capture-safe**: no allocation, no host synchronisation, no
+state that persists across replays. This is not hypothetical. The
+`vllm-xpu-kernels` grouped GEMM had a global atomic tile counter reset *inside*
+the kernel with no device-wide barrier. Under eager launch the timing
+accidentally worked; under graph capture the counter carried the previous
+replay's value and raced into out-of-bounds tile coordinates, producing
+`UR_RESULT_ERROR_DEVICE_LOST` at batch > 1.
+
+**Rule: any kernel that cannot be replayed byte-identically from the same
+command list is a bug, not a limitation.** Design for replay from the first
+kernel.
+
+## The kernel families
+
+Two families, dispatched on `M`, deliberately not one kernel pretending to serve
+both.
+
+**Decode** (`src/kernels/`), all bound by `capture.cc` at fixed `M = 1`:
+
+| Kernel | Notes |
+|--------|-------|
+| `gemv` | the int4 mixers and MLPs, with per-shape split-K |
+| `gemv_bf16` | the `a‖b` projections and the bf16 `lm_head` |
+| `gdn_step` | the recurrent gated delta rule, fused with conv1d, q/k l2norm and the gated RMSNorm |
+| `attn` | split-KV decode attention: per-block partials plus a merge |
+| `prep` | residual fold, RMSNorm finish, SiLU-mul, the gated head |
+| `embed_gather`, `argmax` | the token boundary |
+
+**Prefill** (`src/kernels/prefill/`), every one a separate `ocloc` build, none
+bound by `capture.cc`, `M` a runtime argument in all of them:
+
+| Kernel | What it is |
+|---|---|
+| `pf_embed`, `pf_prep`, `pf_gated_head` | the decode `prep`/`embed` family at runtime `M` and no split-K |
+| `pf_gemv_bf16` | the `a‖b` bf16 projection |
+| `pf_dequant_slab` | one int4 linear into a bf16 column slab |
+| `pf_gemm` | our own DPAS GEMM |
+| `pf_attn_prep`, `pf_attn` | q/k norm, RoPE, the KV write, then the composed attention |
+| `pf_gdn_conv`, `pf_gdn_wy`, `pf_gdn_scan` | the chunked delta net |
+
+The decode kernels' split-K exists to buy hardware threads at `M = 1`. At
+`M = 2048` a `[S][M][N]` partials rectangle at gate‖up's `N = 34816` would be
+multi-terabyte, so prefill is a **second family** compiled without it rather
+than a re-parameterisation of the first. The decode binaries are untouched by
+every prefill change, byte for byte, which is why every prefill lever leaves the
+decode row exactly where it was.
+
+## Server
+
+OpenAI-compatible, single stream. No scheduler, no paged KV, no continuous
+batching. A ring KV buffer sized to `max_model_len` is sufficient when there is
+exactly one sequence.
+
+`src/server/` provides `/v1/models`, `/v1/chat/completions` and
+`/v1/completions`, including OpenAI-shaped errors and SSE responses, against
+`TokIface`, `TemplateIface` and `EngineIface`. `b70-serve` wires those
+interfaces to the real checkpoint tokenizer and template and to one
+`runtime::Engine`, using `Engine::prefill` for every request prompt. Requests
+share one engine through a bounded FIFO; requests beyond the configured waiting
+depth receive 503. The one intentional parsing deviation is that an absent
+`temperature` means greedy sampling. The parser also accepts the `min_tokens`,
+`ignore_eos`, `return_token_ids`, `seed` and `stream_options.include_usage`
+extension fields.
+
+`golden_server_test` proves the server reproduces `b70-decode --ids --prefill`'s
+exact ids on the three golden prompts, both sides on the same engine path.
+
+**HTTP costs nothing measurable.** Decode over HTTP measured 29.902 t/s against
+the same session's CLI control of 29.31, i.e. 102.0%: the per-token host cost of
+detokenising and writing an SSE frame overlaps the next replay and is not merely
+under bar, it is not measurably present. Prefill over HTTP measured 2915.83 ms
+for 4096 tokens against the CLI's 2919.6, a derived cost of -3.77 ms, which is
+indistinguishable from zero against the run-to-run spread both sides show.
+
+Host sampling (temperature, top-k, top-p) is implemented in the CLI's engine
+adapter: the replay's fp32 logits row is read back once per sampled token
+through a reused immediate command list, masked to `vocab_used`, top-k/softmax/
+top-p sampled, and written into `cur_token[0]` - the same protocol `Control`
+already supports for ingest. It measured **0.537 ms/token** against a 0.62 ms
+bar registered before the measurement, so it ships on: any request with
+`temperature > 0` is sampled. Greedy is never slowed, because the readback only
+runs when a request asks for sampling.
+
+Deferring batching is not a shortcut. It isolates the variable being tested,
+which is per-token host and kernel cost, and keeps the first milestone
+reachable.
+
+### Not built: prefix caching
+
+The benchmark runs `--no-cache`, and the KV ring and GDN state are already
+persistent device memory, which is the prerequisite. Two stages would follow, in
+this order:
+
+1. **Session continuation** - keep the last request's final state resident; if
+   the next prompt's token ids start with the previous prompt plus its generated
+   ids, continue from that state and prefill only the new tokens. Covers the
+   multi-turn chat case with no snapshot management at all: a prefix check and a
+   `pos` update.
+2. **Block snapshots** - a pool of `(token-hash-chain, position, GDN state + KV
+   slice)` entries at 1024-token boundaries, LRU, restored then tail-recomputed,
+   which is the vLLM scheme. It pays off only once several concurrent
+   conversations share system prompts, so it belongs with batching.
+
+The server owns the **tokenizer and chat template**. Both are host code on the
+request path: encode once per request, detokenise once per token, off the card's
+critical path and overlapping the next replay. Details in
+[11-tokenizer-and-chat-template.md](11-tokenizer-and-chat-template.md).
+
+
+# Performance model
+
+Where the time goes, what the ceilings are, and which levers are left. Every
+figure is labelled **measured**, **derived** (arithmetic on measured inputs,
+with the inputs shown) or **estimated**. Every measured row and its grade lives
+in [BENCHMARKS.md](BENCHMARKS.md); this document is the reasoning over them.
+
+## The two ceilings
+
+Decode and prefill are bound by different things, which is the whole reason
+[08-decode-vs-prefill.md](08-decode-vs-prefill.md) exists.
+
+### Decode: bandwidth
+
+At batch 1 every weight is read once per token, so
+
+```
+tokens/sec_ceiling = read_bandwidth / bytes_read_per_token = 590 GB/s / W
+```
+
+`590 GB/s` is measured through a plain Level Zero launch (doc 01) - the launch
+path this engine actually submits on. `W` is measured by the loader from what it
+makes resident: **15,539,980,288 B = 15.540 GB per token** (doc 13), which is
+doc 03's 15.519 GB of header arithmetic plus 0.016 GB of tiling pad and 0.005 GB
+of fp32-widened norms.
+
+```
+ceiling = 590 / 15.540 = 37.97 t/s   (26.34 ms/token)   [derived]
+vLLM    =               31.01 t/s -> 482 GB/s -> 81.7% MBU
+this    =               29.45 t/s -> 458 GB/s -> 77.6% MBU   [derived]
+```
+
+**Use 590 GB/s and 15.540 GB, and use them on both sides of any comparison.**
+Doc 01 also recommends 600 GB/s as a general hardware denominator and doc 03's
+header arithmetic gives 15.519 GB; those are the same measurements on different
+denominators, not different measurements, and mixing them inside one comparison
+moves a figure by about 2%.
+
+### Prefill: compute
+
+The forward pass is **48.97 GFLOP/token** (derived from the doc 03 shapes), so
+4096 tokens in 2.4516 s is **81.8 TFLOP/s sustained** (derived). The DPAS pipe
+runs bf16 at **183.45 TFLOP/s measured** (doc 01) and our own GEMM reaches
+**161.7 TFLOP/s measured** on the largest linear, 88.1% of it.
+
+The gap between 81.8 and 161.7 is not kernel quality: it is everything that is
+not the GEMM. The linear path alone is **199 TFLOP of per-request work**, and
+the dequant pass that feeds the GEMM is a second pass over the same weights.
+That is the shape of the remaining prefill headroom, and it is why the three
+rejected optimisations below all attacked the dequant-plus-GEMM pair.
+
+## Where decode time goes
+
+The one full per-kernel in-situ profile of a decode step used Level Zero kernel
+timestamps on the replayed list, with every launch timed in the step it actually
+runs in. It was taken on a **42.141 ms** step, before any of the levers below
+were cut, and it is kept whole because it is what those levers were chosen from.
+
+| part | launches | ms/token | share |
+|---|---|---:|---:|
+| GEMV - the int4 mixers and MLPs and the bf16 `lm_head` | 257 | **29.005** | 68.8% |
+| `attn_decode` | 16 | 5.782 | 13.7% |
+| `prep` family | 241 | 3.573 | 8.5% |
+| the `a‖b` GEMV | 48 | 2.335 | 5.5% |
+| `gdn_step` | 48 | 0.733 | 1.7% |
+| `attn_prep` + `attn_reduce` | 32 | 0.127 | 0.3% |
+| dispatch gap (fence wall minus the sum of kernel durations) | - | 0.473 | 1.1% |
+| host, outside the fence entirely | - | 0.097 | 0.23% |
+| **total** | **645** | **42.141** | 100% |
+
+It is a **partition**: every launch and the host appear once and the rows sum to
+the measured step, which is why they carry three decimals where the prose rounds
+to two. The launch count is 645 because this predates the `prep` split that took
+it to 774.
+
+Four things that table settled.
+
+1. **The host-overhead thesis is finished for this engine.** 99.77% of the step
+   is inside `execute` plus `fence.wait()`; the host spends 97 us per token
+   writing four bytes and submitting. There is no host work left to delete. The
+   thesis was always about vLLM's Python and Triton launch path (doc 09), and
+   replay did exactly what doc 08 said it would - which is precisely why the
+   remaining gap is *not* excusable as overhead. It is kernel time.
+2. **The linears are not the problem.** They run at 89-97% of their per-shape
+   bandwidth ceilings, and `lm_head` alone is 4.376 ms at **581 GB/s, 98.5% of
+   the measured 590**. There is nothing to tune there; there are only bytes to
+   remove.
+3. **`gdn_step` is exonerated.** 48 launches moving 396 MB is 0.67 ms at the
+   roofline, and it measures 0.733 - 1.09x its own traffic floor, at 92% of
+   device bandwidth. The kernel the design worried most about is 1.7% of the
+   step and the best-occupied thing in the engine.
+4. **The occupancy problem is real, and the unit is the subgroup.** The
+   expensive kernels were the ones given one or two work-groups. Giving `a‖b`
+   4x the work-groups at an unchanged subgroup count bought exactly nothing;
+   splitting its K 16 ways, 8 subgroups to 128, took it from 2.335 to
+   **0.256 ms/token**.
+
+### The levers that followed, all measured
+
+| lever | before | after | bench delta |
+|---|---:|---:|---:|
+| `a‖b` GEMV K-split, 8 → 128 subgroups | 2.335 | 0.256 | **-1.875 ms/token** |
+| `prep_res_norm` split into a two-stage reduction, 16 → 320 subgroups | 2.893 | 0.484 | **-2.220 ms/token** |
+| attention block width 256 → 64 | 5.782 | 3.585 | **-1.726 ms/token** |
+
+42.141 → **36.32 ms/token**, +16.1% throughput, 62.5% → 72.5% MBU, and the
+golden gate green at every step. The remaining ladder was then ranked and
+stopped: `gdn_step` at 92% of device bandwidth has 0.06 ms in the whole kernel,
+and the dispatch gap is 0.473 ms, so neither is worth a golden-gate run.
+
+Two things worth knowing about that ladder.
+
+**The launch count went up on purpose.** Splitting `prep_res_norm` added 129
+launches to buy 2.4 ms, at a derived 0.733 us each. Launch count is not the
+lever it was once feared to be, in either direction.
+
+**Attention did not close its prediction.** It was priced at -2.045 ms and
+measured -1.73, 0.32 ms apart, and the difference is recorded as unattributed
+rather than explained away. What is left inside that kernel is a per-launch term
+of about 224 us that four successive cost models failed to explain. The named
+dominant term of the retiled launch is the **KV load path at 55.4%** - 39.2% the
+32-byte load messages themselves, 16.2% cache service - which is
+throughput-shaped rather than a latency chain.
+
+The step has since moved from 36.32 to **33.96 ms/token** (derived from the
+standing 29.45 t/s) through the loader and per-shape retune work recorded in
+BENCHMARKS.md. **Decode trails vLLM by about 5% on the same bytes**, and none of
+the prefill work since moved it, by construction: prefill selects the backend
+and the replayed decode list is byte-identical either way.
+
+## Where prefill time goes
+
+Phase attribution from the Level Zero and sycl-tla backends in one session,
+instrumented (iterate grade by construction, since the extra waits are the
+instrument), one run each, at the 1502.83 t/s state:
+
+| phase | Level Zero ms | share | sycl-tla ms | share |
+|---|---:|---:|---:|---:|
+| `dequant` | 0.0 | 0.0% | 413.3 | 14.3% |
+| `gemm` (sycl-tla) | 0.0 | 0.0% | 1403.2 | 48.7% |
+| `linear_l0` | **1668.9** | **61.2%** | 0.0 | 0.0% |
+| `attn_QK^T` | 84.6 | 3.1% | 83.0 | 2.9% |
+| `attn_softmax` | 60.5 | 2.2% | 60.6 | 2.1% |
+| `attn_PV` | 8.3 | 0.3% | 8.3 | 0.3% |
+| `gdn_scan` | 328.8 | 12.1% | 330.8 | 11.5% |
+| `norm` | 98.4 | 3.6% | 98.7 | 3.4% |
+| `silu` | 99.6 | 3.6% | 98.5 | 3.4% |
+| **total** | **2728.1** | | **2881.1** | |
+
+**The linears are the whole of the backend win**: `linear_l0`'s 1668.9 ms
+replaces `dequant` plus `gemm`'s 1816.5 ms, 8.1% less, and 512 host waits per
+run disappear with them. Every other phase moves by under 2 ms.
+
+Three levers have landed since that table and each is in BENCHMARKS.md with its
+grade: causal `QK^T` (the attention kernel stops computing the masked half),
+SiLU folded into the gate‖up GEMM epilogue, and a split-BF16 delta net scan that
+took `gdn_scan` from about 297 ms to about 127, a 2.33x on its own profile row.
+Prefill now stands at **1670.72 t/s against vLLM's 1610.04** on matched files.
+
+The split-BF16 scan is the **one approximation in the default path**. It is
+gated on tokens and state cosines rather than on `memcmp`, and it is the only
+default in the prefill path that is not bit-identical to what it replaced.
+
+## What was measured and rejected
+
+Negative results with a mechanism, kept because they saved more time than the
+wins did.
+
+| what | why it was rejected |
+|---|---|
+| **Fusing the int4 dequant into the GEMM** | Both variants came out bitwise identical to the two-pass path over all 71,303,168 outputs, and both were slower. The dequant pass already runs at about 546 GB/s, roughly 90% of hardware peak, so there is only 0.826 ms in it at this shape; moving the same arithmetic into the mainloop costs 2.759 ms even when issued exactly once per weight. |
+| **W4A8 on the mixed 4-bit by 8-bit DPAS** | The mixed builtin's K is 32, the same as int8's, so it runs at 2.000x bf16 and not 4x (doc 01). Measured 1.017x the bf16 two-pass control, 0.965x once the activation quantiser it needs is counted, against a 1.53x bar: the per-group rescale costs 3.0 to 3.4 of the 5.440 ms while the matrix math it rescales costs 1.99. Separately, **2.79% relative L2 error** against the bf16 result, worst-row cosine 0.9976, driven by activation outliers. |
+| **Removing barriers from the GDN triangular solve** | The design assumed synchronisation dominated that kernel. Deleting 64 of 128 barriers bought 1.7 ms of a 73.5 ms row, so all 128 are about 4.6% of it and the premise was wrong by roughly 18x. Both barrier-free variants were bit-identical and both were slower. The row is the serialised recurrence itself. |
+| **bf16 intermediate buffers** | Halving the bytes changed nothing: `ocloc` exposes no 16-bit block write wider than 8 rows, so the epilogue is bound by store message count rather than by bytes. |
+| **oneDNN's fused int4 W4A16 matmul** | Measured 98.28 TFLOP/s on gate‖up at M=2048, below the 115.7 TFLOP/s an in-kernel int4 GEMM would need to beat the two-pass path. It also failed a bitwise identity extraction against our dequant oracle on 39.6% of weights, every mismatch a 1-ULP bf16 neighbour. |
+
+The pattern across all five is the same: **the thing that looked like the cost
+was not the cost.** Price the mechanism before building the kernel.
+
+## Specialisations a general engine will not take
+
+Ranked by expected value.
+
+### 1. Quantise `lm_head`
+
+`lm_head.weight` is BF16, 248320 x 5120 = **2.54 GB, 16.4% of `W`**, read in
+full on every token at 98.5% of achievable bandwidth. There is nothing to tune
+and only bytes to remove: at int4 it is 0.675 GB, at int8 1.27 GB. It costs one
+offline conversion pass and no kernel work at all, and it measured **-3.05 ms
+per token at record grade**.
+
+**It is not quoted in any comparison, deliberately.** vLLM cannot load a
+quantised `lm_head`, so a margin measured against it prices an inability of the
+comparison rather than a difference in kernels. The standing numbers in this
+project are byte-matched with bf16 `lm_head` on both sides. The lever is real
+and it is available; it is simply not evidence about this engine against that
+one.
+
+Its accuracy cost is also **unmeasured**. `lm_head` is known to be
+quantisation-sensitive and checkpoint authors routinely decline to quantise it.
+Adopting it needs a perplexity or `lm_eval` comparison against the unquantised
+baseline, and none has been run.
+
+### 2. Pre-swizzle weights at load
+
+Rearranging weights once at load into the exact order the mainloop wants is free
+at run time. Every CUDA backend does it; vLLM's XPU MXFP4 path does not. This
+engine does it, which is why the decode kernel has no layout branch in the hot
+path (doc 02).
+
+### 3. Delete per-step allocations
+
+Static allocation makes per-step allocation zero. `vllm-xpu-kernels`' MoE path
+allocates 5 tensors per layer per step. This matters most for model families
+this engine does not yet serve.
+
+### 4. Exploit 24 MB of L2
+
+Unusually large for this class of card. A 4096x4096 int4 tile is 8 MB, so
+multi-layer weight residency is at least arguable. Unmeasured; measure before
+designing around it.
+
+## The honest projection
+
+Decode's remaining gap to the roofline is **1.29x** (33.96 ms against 26.34),
+and to vLLM it is **1.05x the wrong way**. Prefill is **1.038x ahead** of vLLM
+and at about half of its own DPAS ceiling.
+
+Nothing here supports a claim of several times faster. The MBU argument sets the
+bound: vLLM is already at 81.7% of the measured bandwidth on this model, so
+there is at most a 1.23x of bandwidth left for *anyone*, and the levers that
+reach past it are byte-removal levers (a quantised head) rather than kernel
+levers. Anyone promising more is counting the graphs-off number as the baseline,
+which is not the fair comparison.
+
+Set expectations there and the project stays honest. Learning the metal,
+controlling the dependencies and shipping something that works are what justify
+the effort beyond the multiplier.
+
+## Instrument discipline
+
+Three rules the numbers above rest on, each of which cost a wrong conclusion to
+learn.
+
+- **Measure the instrument before trusting it.** Day-scale drift on a
+  same-checkpoint control is at or under 0.09%. Repeated-run averaging brings
+  the attribution floor to 0.051 ms/step with one unexplained outlier family and
+  0.011 ms without it. Attribute nothing below the floor. Within-process
+  repeatability is *not* the floor: one kernel family reproduced to 0.3% inside
+  a process and landed 31% apart across three.
+- **Pre-register the prediction, then measure.** Five cost models died to single
+  new data points here. A two-point fit always fits; it never explains.
+- **One quantity, one value.** Either a document carries one number for a thing
+  or it carries an explicit reconciliation sentence. Most review findings on
+  this project were that rule being violated by *derived* figures that a literal
+  grep missed.
+
+
+# Prior art: what to borrow, what to avoid
+
+## `sycl-tla` - the kernel templates
+
+A fork of NVIDIA CUTLASS extending CUTLASS and CuTe to Intel GPUs via SYCL.
+Header-only C++ templates. **BMG = Battlemage = the B70**, so every `*_bmg_*`
+example targets this silicon directly.
+
+| Example | Use |
+|---------|-----|
+| `00_bmg_gemm` | Baseline bf16 GEMM - start here to validate the toolchain |
+| `02_bmg_gemm_mixed_dtype` | int4/int8 weights times bf16 activations |
+| `03_bmg_gemm_streamk` | Stream-K, the split-K relative. Read for how `sycl-tla` fills the device when `M x N` tiles are too few; the same problem the decode GEMV solves with split-K |
+| `05_bmg_gemm_with_epilogues` | Fusing SiLU, bias and residual into the GEMM |
+| `06_bmg_flash_attention` | The 16 full-attention layers |
+| `04_bmg_grouped_gemm`, `10_bmg_grouped_gemm_mixed_dtype` | MoE, if a MoE model is ever served |
+| `08_bmg_gemm_f8`, `09_bmg_grouped_gemm_f8` | FP8 - not used; there is no reachable FP8 matmul on this device (doc 01) |
+| `50_xe35_*`, `51_xe35_*` | Block-scaled MX - **Xe3.5, not Battlemage** |
+| `12_xe20_moe_gemm_cute_interface` | Xe2 MoE via the CuTe interface |
+| `examples/cute/tutorial/xe_gemm_quantization.cpp` | Quantised GEMM tutorial - read before writing anything |
+
+It has **no GDN / linear-attention example**, but `vllm-xpu-kernels` does
+(below).
+
+It **does** declare the native int8 x int4 DPAS as CuTe MMA atoms -
+`include/cute/arch/mma_xe.hpp`, `XE_DPAS_TT(d, s8, s4, d)` and every
+`u8/u4/s8/s4` permutation, compiled out only for CRI with the comment "Skip int8
+x int4 for CRI as the dpas is removed". **No mainloop or example consumes
+them**: `include/cutlass/gemm/collective/xe_mma_mixed_input.hpp` still widens
+int4 to 16 bits before the MMA. So the instruction is reachable at the atom
+level and the missing piece is a mainloop, not a driver feature.
+
+That was, for a while, the most attractive-looking opening in this whole
+document. It is closed: the mixed builtin's K is 32, the same as int8's, so it
+runs at 2.000x bf16 rather than 4x, and a W4A8 kernel built on it measured
+slower than the bf16 two-pass control once its activation quantiser was counted
+(docs 01 and 02).
+
+### `vllm-xpu-kernels/csrc/xpu/gdn_attn` - the GDN reference
+
+About 6,000 lines of SYCL for exactly the layer `sycl-tla` lacks:
+
+| File | What |
+|---|---|
+| `gated_delta_rule.hpp` | **Recurrent** gated delta rule, the decode step. SIMD32, 256-thread groups, 4 value-dims per subgroup, takes `ssm_state`, `num_accepted_tokens` (spec-decode aware) and `has_initial_state` |
+| `causal_conv1d.hpp` | Conv1d including the spec-decode variant with state rollback |
+| `xe_2/chunk_gated_delta_rule_kernels_xe2.hpp` | **Chunked** form for prefill, built on CuTe tiled MMA |
+| `xe_2/chunk_causal_conv1d_{,tiled_}xe2.hpp` | Chunked conv1d for prefill |
+| `xe_2/l2norm_kernel.hpp` | The q/k L2 norm GDN applies before the recurrence |
+
+Read the recurrent kernel for the *math* and the index arithmetic; do not lift
+its torch/ATen plumbing. Two of the twelve patches in the postmortem (doc 09)
+touched these files, so their failure modes are already known.
+
+## The other checkouts worth having
+
+| Repo | What it is good for |
+|------|---------------------|
+| `level-zero` | The L0 spec and loader - the command-list API this design lives on |
+| `compute-runtime` | Intel NEO. When L0 behaviour surprises you, the answer is here |
+| `intel-graphics-compiler` | IGC, what `ocloc` runs. Relevant the moment you read generated assembly |
+| `openvino.genai` | A working C++ LLM pipeline. Read its scheduling and KV handling; ignore its model format. Also the reference for the **tokenizer layer**: `openvino_tokenizers` for BPE, `google/minja` for chat templates, and `text_streamer.cpp` for incremental UTF-8-safe detokenisation (doc 11) |
+| `auto-round` | The quantiser we keep, and `auto_round_extension/ark` - the runtime we are replacing |
+| `vllm`, `vllm-xpu-kernels` | The incumbent and the baseline. Their XPU kernels are the reference implementation to beat |
+| **`oneDNN`** | **The most valuable checkout after `sycl-tla`.** Intel's own JIT GEMM generator (`gemmstone`), where OpenVINO's prefill actually runs, and where hardware capability is written down as explicit gates |
+| `openvino` | The GPU plugin: `fully_connected_gpu_gemv.cl` is the decode kernel that beats vLLM. Read it (doc 08) |
+| `model_server` | OpenVINO Model Server, OpenAI-compatible serving on top of OpenVINO. Reference for the HTTP/SSE layer, not for the engine |
+| `oneAPI-samples` | SYCL and L0 idioms with working build recipes. Fastest way to sanity-check a toolchain |
+
+### `oneDNN` - read this one properly
+
+The single richest source for "what does this silicon actually support", because
+it is Intel's own production kernel generator and it encodes hardware capability
+as explicit gates rather than as templates.
+
+| Path | Why |
+|------|-----|
+| `src/gpu/intel/gemm/jit/pd.cpp` | Problem setup, and the s8s4 DPAS gate |
+| `src/gpu/intel/gemm/jit/include/gemmstone/` | The JIT GEMM generator: `problem.hpp`, `strategy.hpp`, `kernel_catalog.hpp` |
+| `.../gemmstone/kernel_catalog.hpp` | Kernel selection tags, including `ReqXe2Block2D`, i.e. Xe2-specific 2D block loads |
+| `src/gpu/intel/matmul/grouped_micro_gemm.{hpp,cpp}` | Micro-GEMM for grouped and small problems, the closest thing to a small-`M` strategy |
+| `src/gpu/intel/sdpa/micro.cpp` | Fused attention via micro-kernels, a different approach to `sycl-tla`'s flash attention |
+
+`gemmstone`'s `problem.hpp` gates several quantised paths on `HW::Xe3p` and
+`ProductFamily::CRI`, features Battlemage does **not** have. Reading those gates
+is the cheapest way to learn what this card cannot do, before discovering it in
+a benchmark.
+
+vLLM's XPU W4A16 prefill also reaches this readable Apache-2.0 stack rather than
+an opaque proprietary GEMM: `XPUwNa16LinearKernel.apply_weights` routes to
+`torch.ops._xpu_C.int4_gemm_w4a16`, then the vLLM XPU oneDNN matmul entry and
+its M-keyed primitive cache.
+
+We measured that path directly rather than inferring from it. oneDNN's fused
+int4 W4A16 matmul reaches **98.28 TFLOP/s** on gate‖up at M=2048, below the
+115.7 TFLOP/s an in-kernel int4 GEMM would need to beat our two-pass path, and
+it failed a bitwise identity extraction against our dequant oracle on 39.6% of
+weights, every mismatch a 1-ULP bf16 neighbour. Details in
+[probe-prefill-vllm-parity-2026-09-14.md](probe-prefill-vllm-parity-2026-09-14.md).
+
+## Traps inherited from the vLLM XPU work
+
+Hard-won, expensive to rediscover, all of them hit in production on this
+hardware.
+
+### Kernels must be capture-safe by construction
+
+The `vllm-xpu-kernels` Xe2 grouped GEMM used a persistent work-steal scheduler
+whose **global atomic tile counter was reset from inside the kernel**, guarded
+only by "group 0, lane 0", with no device-wide barrier. Eager launch timing
+accidentally separated the reset from the steals; SYCL-graph capture and replay
+does not, so the counter carried the previous replay's value, producing
+out-of-bounds tile coordinates and `UR_RESULT_ERROR_DEVICE_LOST` at batch > 1.
+
+The fix was 14 lines: drop the atomic work-steal for a deterministic grid-stride
+loop with identical tile coverage. **Design every kernel this way from the
+start.**
+
+### `UR_RESULT_ERROR_UNSUPPORTED_FEATURE` under capture is a real failure mode
+
+ARK's int8 `woqgemm` runs correctly in eager mode at the exact shapes needed and
+fails under XPU graph capture. A kernel working eagerly proves nothing about
+whether it can be replayed. **Test capture from day one**, not as a late
+optimisation.
+
+### Torch's inductor had an XPU-only pessimisation
+
+torch 2.14 defaults `pre_grad_fusion_options` to
+`{'batch_linear_lhs': {'devices': ('xpu',), 'min_fuse_set_size': 2}}` - XPU-only,
+and it cost about 30% of decode on this workload. Not directly relevant once
+torch is gone, but a standing reminder that vendor defaults are tuned for
+someone else's shapes.
+
+### Non-contiguous tensors reach kernels that assume contiguity
+
+torch 2.14 and later return a non-contiguous `in_proj_qkvz`; the GDN SYCL kernel
+indexes raw pointers and asserts. A from-scratch loader controls layout end to
+end and should never be in this position, but it is a reminder that **GDN
+kernels index raw pointers**, so layout invariants must be explicit and
+asserted.
+
+### Measured facts about the incumbent MoE path
+
+From reading the kernel source. Do not re-derive:
+
+- `XpuFusedMoe` is **not fused**: per MoE layer per step it issues
+  `remap_hidden_states`, a grouped GEMM, `silu_and_mul`, a second grouped GEMM
+  and `moe_gather` - 4 kernel launches and 5 allocations. At 40 layers that is
+  160 launches and 200 allocations per decode step.
+- Every work-group scans **all** experts, reading `rows_per_expert[i]` from
+  global memory, even when only 8 are non-empty.
+- The path that actually runs is **W4A16** (bf16 activations), not W4A4.
+- At M=1 the dispatcher picks a work-group tile of `Shape<_8, _64, _32>` with 64
+  threads and **no split-K anywhere**. At `N = 4096` that is 64 work-groups for
+  32 subslices and 256 EUs, which under-fills the device - and that applies to
+  the dense models too, independently of host overhead.
+- XPU is the **only** MXFP4 backend doing zero weight and scale repacking; every
+  CUDA and ROCm backend pre-swizzles.
+
+## What not to borrow
+
+**Do not fork `vllm-xpu-kernels`.** It was considered and rejected: it inherits
+the capture-safety defects above, contradicts the goal of owning the stack, and
+forfeits most of the host-side win that is the entire point. Read it, benchmark
+against it, do not depend on it.
+
+
+# Open questions
+
+What is genuinely not known, ranked by how much the answer would change the
+design. Nothing here is settled, and nothing here should become an assumption in
+a design document without being measured first.
+
+Questions that have been answered are not listed. Their answers live where they
+are used: the DPAS rate landscape in [01-hardware.md](01-hardware.md), the
+format decisions in [02-formats.md](02-formats.md), the time decomposition and
+the rejected optimisations in [05-perf-model.md](05-perf-model.md), the
+execution model in [04-architecture.md](04-architecture.md).
+
+## 1. Why is decode still about 5% behind vLLM, on the same bytes?
+
+The standing rows are **29.45 t/s against 31.01**, byte-matched, on a roofline
+of 37.97. This is the project's largest open question and it has resisted the
+obvious answers.
+
+What is ruled out, each by measurement:
+
+- **Host overhead.** 99.77% of the step is inside the GPU fence and the host
+  spends 97 us per token. There is nothing left to delete.
+- **The linears.** They run at 89-97% of their per-shape bandwidth ceilings, and
+  `lm_head` alone runs at 98.5% of the measured 590 GB/s.
+- **`gdn_step`.** 1.7% of the step at 1.09x its own traffic floor, 92% of device
+  bandwidth.
+- **Launch count.** The in-situ dispatch gap is 0.473 ms, about 1.1% of a step.
+- **The attention grid's early-out.** 0.11% of a step for 3072 idle
+  work-groups.
+
+What remains is the attention kernel's unexplained per-launch term, below, plus
+the accumulation of several kernels each within a few percent of their own
+ceilings. A 5% gap made of ten 0.5% terms is a different problem from a 5% gap
+with one cause, and which of the two this is has not been established.
+
+## 2. The 224 us per-launch term in `attn_decode`
+
+**Four successive cost models have died on this kernel.** Two attention models
+died to a third depth point, a per-work-group occupancy ceiling died to a
+bit-identical rewrite, and a fill-fraction model and its refit died to a block
+sweep.
+
+What is measured: the retiled launch costs 224.046 us, its dominant named term
+is the **KV load path at 55.4%** - 39.2% the 32-byte load messages themselves,
+16.2% cache service - and the shape is throughput-bound rather than a latency
+chain. What is not measured is a model that predicts the launch time from the
+shape, which is what any further lever here would have to be designed against.
+
+A methodology warning that belongs with it: **a "hold the address constant"
+ablation is not a cache ablation.** A loop-invariant address over a `restrict`
+pointer is legally hoistable, IGC hoisted it, and that turned a cache-miss probe
+into a message-count probe and inverted the answer. Make the hot address a
+function of the loop variable.
+
+## 3. Is W4A4 reachable, and what does it cost in accuracy?
+
+`i4_i4_matrix_mad_k64` measures **733.80 TIOP/s, 4.000x bf16**, and the assembly
+shows `:s4` on both operands of a single `dpas.8x8`, so it is a genuine
+single-instruction rate and not an emulation. The unsigned form measures
+identically, so an asymmetric checkpoint's packing costs nothing.
+
+**It is the only DPAS lever on this device worth more than 2x.** Everything
+narrower buys nothing further, and FP4 is refused by the backend outright.
+
+Unknown, and in this order:
+
+- What 4-bit activations cost in output quality. The W4A8 probe already measured
+  **2.79% relative L2 error** from int8 activations alone, driven by outliers,
+  which is not encouraging for int4.
+- Whether a W4A4 kernel would keep the production GEMM's 88.1% efficiency. If it
+  did, the rate would be about 646 TIOP/s - an estimate by proportion with no
+  kernel written.
+- Whether the per-group rescale that sank W4A8 sinks this too. That cost was
+  3.0 to 3.4 ms of a 5.440 ms kernel, and it does not obviously get cheaper.
+
+The order matters: measure the accuracy on a probe before writing a mainloop.
+That is the mistake W4A8 made and it cost a kernel.
+
+## 4. Is W8A8 worth anything for prefill?
+
+int8 XMX has 2x bf16 throughput and prefill is compute-bound. The rate is now
+known exactly - `i8_i8_k32` at 366.90 TIOP/s - and it is **the same rate as the
+mixed 4-bit form**, so W8A8 and W4A8 share one ceiling.
+
+That makes W8A8 strictly worse than W4A8 on weight bytes for the same compute
+ceiling, and W4A8 already lost. The remaining argument for W8A8 is that it needs
+no per-group weight rescale, which is the term that sank W4A8 - but it would
+need the checkpoint re-quantised to int8, and it still pays the activation
+quantiser and the activation-outlier accuracy cost. Nobody has priced that
+combination.
+
+## 5. How much accuracy does quantising `lm_head` cost?
+
+**The speed half is closed and the accuracy half has never been run.**
+
+At int4 the head is 2.543 GB to 0.675 GB per token, worth a measured -3.05 ms
+per token at record grade. `lm_head` is known to be quantisation-sensitive and
+checkpoint authors routinely decline to quantise it, so this needs a perplexity
+or `lm_eval` comparison against the unquantised baseline before anyone adopts
+it.
+
+**The clean experiment does not exist yet**, and that is the useful part of this
+entry. Comparing a self-quantised checkpoint against a published one confounds
+the head with everything else that differs between two quantiser runs:
+`quant_method` spelling, `packing_format`, whether `g_idx` is shipped at all,
+whether exclusions are regexes or per-module objects, how many `mtp` tensors
+there are, and the published checkpoint's own unpublished tuning
+hyper-parameters. The experiment that answers the title question is **one pair
+quantised by the same script and version, differing only in whether the head is
+packed**.
+
+## 6. Can 24 MB of L2 be exploited deliberately?
+
+Unusually large for this class of card. A 4096x4096 int4 tile is 8 MB, so
+multi-layer weight residency is arguable. Whether it is achievable or whether
+the replacement policy defeats it is unknown. Measure before designing around
+it.
+
+One data point in the opposite direction: L2 did absorb a 6x KV reread in the
+attention kernel before register-packed GQA removed the reread. That says the
+cache helps when you do not plan for it, not that it can be planned around.
+
+## 7. The two cards are not interchangeable, and only prefill sees it
+
+Same binary, same checkpoint, same ten minutes: prefill loses 3.2% to 3.4% on
+the second card and decode loses 0.2% to 0.4%. The separation is far outside the
+spreads and reproduces on two checkpoints.
+
+That is a difference in sustained compute rather than in bandwidth, seen by the
+compute-bound workload and not by the bandwidth-bound one. **Unattributed**:
+neither card drives a display, both report identical unprivileged PCIe link
+fields, and the frequency interface needs root. Until it is explained, every
+series row in [BENCHMARKS.md](BENCHMARKS.md) is taken on one named card and says
+so.
+
+## 8. The split-BF16 scan's remaining single-precision operand
+
+The delta net scan is the one approximation in the default prefill path. It is
+gated on tokens and state cosines rather than bitwise, and it holds: 93 of 93
+determined rows exact, state cosines 0.9997 and better against a 0.999 bar.
+
+**One honest limit**: `vn` inside the A2 term is still a single BF16 operand,
+measured harmless on three prompts of one checkpoint and not proven in general.
+Whether a longer prompt, a different checkpoint or a different numerical regime
+reaches it is untested. Details in
+[prefill-gdn-scan-split-fix-2026-09-23.md](prefill-gdn-scan-split-fix-2026-09-23.md).
+
+## 9. The profiler cannot see inside the prefill walk
+
+`--profile` builds two captured steps and grades one against the other. The
+prefill walk is not a capture and never will be, because its arguments are
+resolved per launch, so the profile events have nothing to attach to.
+
+**A cheap version exists and is priced.** `B70_PREFILL_PROFILE=1` times every
+drain in the walk, which is a complete attribution when there is a drain at
+every boundary. Its own overhead measures -2.0%, inside the run-to-run spread.
+What it cannot do is separate two Level Zero kernels appended back to back
+without inserting a drain between them - which it does, in profile mode only,
+and which is why the profiled total is an upper bound.
+
+**The full version is one task and is not scheduled**: an optional event pool
+signalled per launch, giving device timestamps without extra drains. What is
+*not* recommended is capturing the walk. Arguments change per chunk and per
+layer, so there is nothing to capture.
+
+## 10. Can a SYCL kernel be appended to a raw Level Zero command list at all?
+
+The decode list deliberately contains no SYCL kernels, which sidesteps this, and
+prefill now runs its own GEMM on the Level Zero list rather than sycl-tla's,
+which sidesteps it again. So this is no longer on any critical path.
+
+It is kept because it is cheap and it settles a real architectural question:
+take a `sycl-tla` example, extract its `ze_kernel_handle_t` via
+`sycl::get_native<backend::ext_oneapi_level_zero>` on a named kernel bundle,
+append it to a regular command list, replay twice, diff. That would say whether
+the two toolchains can ever share one list, which matters the moment a kernel
+family exists that is genuinely easier to write in CuTe.
+
+
+# Why decode and prefill want opposite kernels
+
+This is the central insight of the project. Everything else follows from it.
+
+Read this before writing a kernel. If you only understand one document here,
+make it this one.
+
+## The two regimes
+
+A transformer layer's linear ops are `Y = X · W`, where `X` is `M x K` and `W`
+is `K x N`. `M` is the number of tokens being processed at once.
+
+| | Prefill | Decode (batch 1) |
+|---|---|---|
+| `M` | thousands | **1** |
+| Bound by | compute | **memory bandwidth** |
+| Weight reuse | high - `M` rows share each weight tile | **zero** - every weight byte used once |
+| Arithmetic intensity | about `M` FLOP/byte | about 2 FLOP/byte |
+| Right instruction | XMX / DPAS systolic array | scalar or vector FMA |
+| Right parallelism | tile over `M x N` | **split-K**, or nothing fills the device |
+
+**XMX is a matrix-matrix engine.** Feeding it `M = 1` means an 8-row systolic
+tile does one useful row and seven wasted ones. The array is not slow, it is
+starved. At `M = 1` you do not want a matrix engine at all; you want to stream
+weights at full bandwidth and multiply-accumulate as they arrive.
+
+This is why "use XMX harder" is the wrong instinct for decode, and why a kernel
+that ignores XMX can beat one that uses it.
+
+## What OpenVINO does - verified in source
+
+**Decode.** A dedicated GEMV kernel,
+`src/plugins/intel_gpu/src/kernel_selector/cl_kernels/fully_connected_gpu_gemv.cl`,
+selected only when the batch dimension is exactly 1.
+
+How it works:
+
+- `intel_reqd_sub_group_size(16)` - SIMD16, and it `#error`s on anything else.
+- `sub_group_block_read` for weights - coalesced, full-width DRAM streaming.
+- int4 dequantised **inline in the accumulation loop**, stepping by
+  `DECOMPRESSION_GROUP_SIZE`. No separate dequant pass, no temporary buffer.
+- Activations held in registers and `sub_group_broadcast`-ed to all lanes; the
+  vector is tiny and fully reused.
+- Accumulation is **plain scalar FMA on `half`**.
+- The outer loop runs a per-work-group K-range, i.e. **split-K**. That is what
+  fills 256 EUs when the output is only a few thousand elements.
+
+**There is not a single `matrix_mad` or DPAS intrinsic in any OpenVINO `.cl`
+kernel.** Its own OpenCL kernels never touch XMX. For decode that is a correct
+and deliberate choice.
+
+**Prefill.** Delegated to oneDNN, which does support compressed weights and does
+use XMX.
+
+## What vLLM does - verified from the kernel source
+
+At `M = 1` the `vllm-xpu-kernels` dispatcher selects an 8-row policy:
+
+- work-group tile **8 x 64 x 32**, 64 threads per work-group;
+- grid is `sm_count * 8` persistent work-groups;
+- **no split-K anywhere**.
+
+So a vector problem runs on a matrix kernel: **seven of eight tile rows are
+wasted**, and with no split-K the output dimension alone cannot fill the
+machine.
+
+Two independent confirmations that this, and not kernel quality, is the limit:
+
+1. MXFP4 (72.65 t/s) and GPTQ-int4 (73.31 t/s) are two completely different
+   kernel paths and land **within 1%**. Both are throttled by the same
+   structural problem.
+2. Adding GEMV kernels to that stack recovered **+16%** decode at concurrency 2.
+
+Measured MBU of 50-63% on those models is the direct consequence.
+
+## The gap neither engine serves: M = 2..8
+
+| `M` | OpenVINO | vLLM | Reality |
+|-----|----------|------|---------|
+| 1 | dedicated GEMV | 8-row tile, 7/8 wasted | bandwidth-bound |
+| **2-8** | **falls off to oneDNN** | tile partly used | **bandwidth-bound, weights amortisable** |
+| large | oneDNN | XMX tiles | compute-bound |
+
+OpenVINO's GEMV is hard-gated at `M == 1`, so the moment speculative decoding
+produces two or more tokens it drops onto a general path. vLLM's tile only
+becomes fully utilised *at* `M = 8`.
+
+**This is an opportunity nobody has taken, including us.** Weights dominate
+decode traffic and activations are negligible, so a **weight-stationary kernel
+parameterised on `M ∈ [1,8]`** would amortise the entire weight read across `M`
+tokens: stream each weight tile once, multiply it into `M` activation vectors
+held in registers. It would compound with speculative decoding rather than
+competing with it, because speculation's whole cost today is paying full weight
+traffic on every draft step.
+
+This engine does not build it. There is no speculative decoding here, so `M` is
+always 1 on the decode path, and the kernel family is compiled for that.
+
+## Design rules that follow
+
+1. **Two kernel families, dispatched on `M`.** Never one kernel pretending to
+   serve both. This engine has exactly that: a decode family compiled with
+   split-K at `M = 1`, and a `pf_*` prefill family compiled without split-K with
+   `M` as a runtime argument. The decode binaries are byte-identical across
+   every prefill change.
+2. **The decode kernel must split K.** Without it the device cannot be filled at
+   realistic output sizes, whatever else is right. **Confirmed on this
+   silicon**: at N = 5120, the worst fill case at 320 subgroups, the int4 GEMV
+   runs at **259 GB/s (43% of 600) at S = 1 and 533 GB/s (89%) at S = 16**, and
+   261 to 531 GB/s for `down` at K = 17408. Split-K is worth about **2x** at
+   that shape.
+
+   It is not universal and it does not track `N` monotonically: at N = 14336 and
+   N = 16384 the grid already fills the device and S = 1 is the *best* setting
+   rather than merely an acceptable one, while `gate‖up` at N = 34816 still
+   needs S = 4 despite having 2176 subgroups. **Subgroup count is necessary, not
+   sufficient - measure per shape** (doc 12).
+3. **Dequantise inline in the accumulation loop, at decode.** Never a separate
+   pass, never a temporary buffer; that would double the traffic that is the
+   entire budget. **At prefill the opposite is true**, and it was measured:
+   fusing the dequant into the GEMM produced bitwise-identical output and was
+   slower, because the separate dequant pass already runs at about 90% of
+   hardware peak and moving the same arithmetic into the mainloop costs more
+   than the traffic it removes (doc 05).
+4. **Weight-stationary, activation-broadcast.** Weights are the traffic;
+   activations are free. Structure every decode kernel around that asymmetry.
+
+## Prefill: the path we took, and the one that did not work
+
+Both vLLM and OpenVINO run prefill as **W4A16**, bf16 activations against int4
+weights. On Xe2 that means the weights are **upconverted to 16 bits in the
+mainloop** before the systolic array sees them.
+
+Battlemage does have a **native mixed int8 x int4 DPAS** that skips the
+upconversion, gated only on the int4 matrix having no zero points, which
+symmetric checkpoints satisfy. That looked like the clearest candidate for
+beating both engines rather than matching one.
+
+**It was built and it lost.** The mixed builtin's K is 32, the same as int8's,
+so it runs at 2.000x bf16 and not 4x; the per-group rescale it needs costs more
+than the instruction rate buys; and int8 activations cost 2.79% relative L2
+error from outliers. Docs [01](01-hardware.md), [02](02-formats.md) and
+[probe-w4a8-2026-09-23.md](probe-w4a8-2026-09-23.md) carry the numbers.
+
+What did work was less exotic and more structural: **stay at W4A16 and own the
+whole walk.** Dequantise int4 into bf16 column slabs, multiply with our own DPAS
+GEMM written for this card, and interleave both on one in-order Level Zero list
+so a prefill chunk makes no SYCL call and never waits on the host. That is worth
+6.76% over calling sycl-tla's GEMM from a SYCL queue, and it is what puts
+prefill ahead of vLLM.
+
+## Summary: where each engine wins
+
+| | vLLM | OpenVINO | This project |
+|---|---|---|---|
+| Decode `M=1` | 8-row tile, no split-K | dedicated GEMV | GEMV with per-shape split-K |
+| Decode `M=2..8` | tile partly used | falls off to oneDNN | **not built - the standing opportunity** |
+| Prefill | W4A16 XMX tiles | W4A16 via oneDNN | W4A16, own DPAS GEMM, zero host waits |
+
+Prefill is ahead, decode is about 5% behind, and the `M ∈ [1,8]` kernel that
+motivated the original thesis remains unwritten on every engine on this
+silicon.
+
+## Still open
+
+Why OpenVINO's prefill is slower than vLLM's is **not established**. oneDNN does
+use XMX and does handle int4, so "it does not use XMX" is not the explanation:
+both engines upconvert int4 in a W4A16 mainloop. The remaining plausible causes,
+untested, are that oneDNN's generic path is less tuned for Battlemage than
+`sycl-tla`'s Battlemage-specific tiles, and that layout reorders cost an extra
+pass. Profile both before assuming a design.
+
+
+# Postmortem: months of patching vLLM's XPU kernels
+
+**This document is the strongest argument for why this project exists.**
+
+Before writing a line of new code, understand what was already tried on this
+exact hardware, at what cost, and why it did not work. The failure was not
+incompetence: the patches were real optimisations, several of them upstream PRs.
+It was **optimising the wrong layer**.
+
+## What was done
+
+A stack of **12 patches** applied to `vllm-xpu-kernels` and built from source
+(`docker/patches/kernels-*.patch` in the vLLM tree):
+
+```
+01-pr457-grouped-gemm-capture-safe    07-gate-up-sparse-dispatch
+02-pr476-gdn-conv1d                   08-grouped-gemv-w4a16
+03-pr477-gdn-decode                   09-gate-up-gemv
+04-pr494-fused-moe-gate-up            10-gemv-w8a16-fp8
+05-gate-up-grid-stride-capture-fix    11-dense-gemv-w4a16
+06-sparse-expert-dispatch             12-gemv-row-gate
+```
+
+Grouped-GEMM capture fixes, GDN conv1d and decode optimisations, fused MoE
+gate/up, sparse expert dispatch, and a family of GEMV kernels. Each was built,
+benchmarked, and attributed individually.
+
+## The result
+
+**The patch stack was a prefill win and a decode loss. Pristine `p0` was the
+fastest decode configuration on both quantisations.**
+
+MXFP4 (`--max-num-seqs 2`, pp4096/tg256):
+
+| | p0 | v5 (01-05) | v6 (01-06) | v11 (all) |
+|---|---|---|---|---|
+| pp4096 c1 | 9250 | 9251 | 9573 | **10032 (+8.5%)** |
+| tg256 c1 | **72.65** | 67.51 | 66.13 | 68.67 |
+| tg256 c2 | **119.74** | 113.06 | 109.38 | 97.20 (**−18.8%**) |
+
+GPTQ-int4:
+
+| | p0 | v5 | v11 |
+|---|---|---|---|
+| pp4096 c1 | 9232 | 9834 | **10123 (+9.7%)** |
+| tg256 c1 | **73.31** | 69.90 | 70.86 |
+| tg256 c2 | **120.97** | 118.60 | 102.04 (**−15.6%**) |
+
+Months of kernel work bought **+9% prefill** and cost **up to −19% decode**.
+
+## Why it failed - the diagnosis
+
+**The bottleneck was never the kernels.** Three independent signals, all available
+before the work started:
+
+1. Two completely unrelated kernel paths - MXFP4 via `XPUExpertsMxFp4` and
+   GPTQ-int4 via `XPUExpertsWNA16` - land **within 1%** of each other (72.65 vs
+   73.31). Independent implementations do not agree that closely unless something
+   outside both is the limit.
+2. Turning XPU graphs off costs **~3×** (same model: 10.55 vs 31.5 t/s). That
+   entire factor is host-side.
+3. Measured MBU is **50-63%**. The silicon is idle 40% of the time.
+
+Optimising a kernel that is idle 40% of the time waiting for the host cannot
+produce more than a few percent - and if it perturbs kernel selection, it can
+easily lose more than it gains. Which is exactly what happened.
+
+The structural error is documented in [08-decode-vs-prefill.md](08-decode-vs-prefill.md):
+at `M = 1` vLLM runs an **8-row matrix tile with no split-K** on a vector problem.
+No amount of tuning inside that kernel fixes the shape of the choice.
+
+## Specific findings worth keeping
+
+### The GEMV auto-select threshold was the concurrency killer
+
+Patches 08-11 added GEMV kernels with an auto-select threshold of
+`avg rows/expert <= 2` (`grouped_gemm_xe2_interface.hpp`, `grouped_gemv_mode()`).
+Too permissive: at concurrency 2 GEMV still engaged and lost to the DPAS tiles.
+
+Setting `VLLM_XPU_GROUPED_GEMV=0` on the v11 image recovered decode
+**GPTQ 102.0 → 118.5 (+16%)** and **MXFP4 97.2 → 112.3 (+15%)** *while keeping*
+the prefill gain. Patch 12's row-gate later achieved the same with no env var.
+
+**Lesson: a kernel that is right at `M = 1` and wrong at `M = 2` needs a correct
+gate, and the gate is as important as the kernel.** This directly motivates
+parameterising on `M ∈ [1,8]` rather than switching between two kernels at a
+threshold.
+
+### "int4-only" optimisations were not int4-only
+
+v11 moved MXFP4 numbers (+8.5% prefill c1, −18.8% decode c2) even though the GEMV
+path should have been inert there - patches 09/10 edit shared
+`fused_moe_gate_up_impl.cpp` headers that the MXFP4 dispatch compiles through.
+**Shared headers make "this only affects X" claims false by default.**
+
+### Capture-safety bugs are real and silent
+
+`#457`: the Xe2 grouped GEMM's global atomic tile counter was reset **inside the
+kernel**, guarded only by "group 0, lane 0", with no device-wide barrier. Eager
+launch timing accidentally separated reset from steals; graph capture/replay did
+not → counter carried the previous replay's value → out-of-bounds tiles →
+`UR_RESULT_ERROR_DEVICE_LOST` at batch > 1. **This is why `--max-num-seqs` could
+not exceed 2.**
+
+`patch 06`: `_compact_experts` ran `index_select` on raw `topk_ids`, which hold
+**−1 padding** in the dummy batches used for graph capture →
+`ScatterGatherKernels.cpp:233 Assertion idx_dim >= 0` and a wedged engine.
+
+**Both bugs were invisible in eager mode and only appeared under capture.**
+
+### Attribution is harder than it looks
+
+`v0.1.12` → `v0.1.12.1` is **0 commits / 0 files changed** - the `.1` tag is a
+rebuild with different build configuration. A source build of `v0.1.12` measured
+against the released `.1` wheel therefore mixes a build-config delta into what
+looks like a patch effect. **Always measure a pristine source build as the
+control**, never the released wheel.
+
+Similarly, patch 13 (oneDNN 3.13) was a **perf no-op** across three models - every
+decode number within noise. Take it for correctness, not speed.
+
+### Prefill is noisy, decode is not
+
+Decode reproduces to <0.1% between runs; prefill varies up to 4% run-to-run on
+MXFP4. Do not chase a 3% prefill "gain".
+
+## Environment traps (cost days, will recur)
+
+- **ARK must be built from source.** The prebuilt `auto_round_kernel` wheel links
+  `libsycl.so.8` (oneAPI 2025.2); the current stack is `libsycl.so.9`. A binary
+  wheel cannot be relinked.
+- **BuildKit discards all completed work if the docker *client* dies**, even
+  finished layers. A plain `docker build` over ssh dies with the ssh session and
+  can silently lose six hours or more. Detach it.
+- **`docker builder prune` deletes cache mounts**: the uv wheel cache, cargo and
+  ccache. Use `docker buildx prune --filter type=regular` instead, and never
+  `docker volume prune`, which takes unrelated named volumes with it.
+- **Build job count is a phase transition, not a dial.** On a 44-thread, 121 GB
+  host building this torch stack: 8 jobs peaks at 52 GB with zero swap and is
+  fastest; 16 swaps 90-115 GB and is slower despite the extra lanes; 32 is a
+  thrash livelock. Exceeding RAM stalls compilers mid-inflation, so fat template
+  translation units linger and residency compounds. Our own tree has no such
+  problem and builds happily at full width.
+- **ccache works on `-fsycl` TUs** (1292/1292 cacheable, ~99.5% hit warm), taking
+  the host C++ phase from ~7.2h to ~5 min. Device codegen (ocloc, 2405 kernels,
+  ~20 min) is **not** cacheable.
+- **The Rust tokenizer has its own Cargo cache.** `cmake/tokenizer.cmake` finds
+  `cargo` (preferring `~/.cargo/bin`) and builds the pinned `tokenizers` crate
+  into `build/tokenizer-rs`. `B70_TOKENIZER=AUTO` enables it when Cargo is
+  usable; set `ON` to require it or `OFF` to omit the component.
+- **Checkpoint metadata lies.** Published AutoRound checkpoints have declared MTP
+  tensors quantised while shipping them unquantised, breaking load. Verify
+  `block_name_to_quantize` / `extra_config` against the tensors actually present
+  before blaming the runtime.
+
+## The conclusion this project is built on
+
+> Kernel micro-optimisation on a host-bound workload produced a **net-negative**
+> decode result over months of effort.
+
+Fix the host first. Write kernels second - and write them for the right value of
+`M`. That ordering is the entire thesis, and it was paid for.
+
+
+# The box
+
+This engine is developed on a laptop and built, tested and benchmarked on a
+separate Linux machine with the cards in it - "the box" throughout these docs,
+and `$BOX` in every command. Nothing here requires that arrangement, but
+everything here assumes it, and a few of the consequences are worth writing
+down.
+
+The one this was developed on is a Dell T5810 workstation with two cards in it.
+
+## What the box has to be
+
+| | |
+|---|---|
+| OS | Linux. Ubuntu is what this was developed against; no Windows or macOS runtime exists |
+| CPU / RAM | 44 threads, 121 GB. The engine's own build is comfortable at full width; the reference vLLM container's torch build is not (doc 09) |
+| GPU | **2 x Intel Arc Pro B70**, 32 GB each. One is enough; the second is useful as an idle control |
+| Driver | `libze_intel_gpu`, IGC and `intel-ocloc`. The B70 is `bmg-g31`, so kernels build with `ocloc -device bmg-g31` |
+| Level Zero | headers and loader from the distribution packages |
+| Host compilers | `g++` 15.2 and CMake 4.2 or later, plus `ccache` |
+| Rust | needed for the pinned `tokenizers` crate (doc 11). A user-local `rustup` with `--profile minimal` is enough; the build looks in `~/.cargo/bin` first and never changes `PATH`. The crate builds `oniguruma` from source through `cc`, so a working `/usr/bin/cc` is required |
+| oneAPI | only for the optional sycl-tla reference backend. `icpx` is usually **not** on `PATH` in a non-interactive shell, so source the environment script or use the full path |
+
+The C++ side builds **natively on the host**. No container is needed for
+anything except the Python CPU oracle and the reference vLLM stack.
+
+`tools/box.sh` and the benchmark helpers take the machine from
+`BOX=user@host`; there is no default address worth writing down.
+
+## Driving a remote build
+
+`tools/box.sh` syncs the tree, configures, builds and runs `ctest` over ssh.
+Set `BOX=user@host` before using it; `REMOTE_DIR`, `JOBS`, `BUILD_DIR` and
+`CMAKE_ARGS` override the rest.
+
+```sh
+tools/box.sh sync                 # rsync the tree
+tools/box.sh build                # sync + cmake configure + build
+tools/box.sh test [regex]         # sync + build + ctest, optionally -R regex
+tools/box.sh run <cmd...>         # run a command in the remote tree
+tools/box.sh pull <path>          # copy a generated file back
+```
+
+Two properties of that script are load-bearing rather than incidental.
+
+- **It syncs without `.git`.** So the remote tree cannot name the commit it is
+  building. Anything that wants to record a revision has to be substituted by
+  the *local* shell before the command crosses the ssh boundary.
+- **A second build directory lives beside the first.** The no-SYCL
+  configuration (`cmake -DB70_PREFILL=OFF`) is a `BUILD_DIR` rather than a
+  hardcoded path, so one tree serves every configuration.
+
+**Long jobs must survive the ssh session.** Detach them
+(`setsid nohup <script> >/dev/null 2>&1 </dev/null &`) and poll the log. This is
+not fastidiousness: BuildKit discards *all* completed work, including finished
+layers, if the docker client dies, and a dropped connection can silently lose
+hours.
+
+## Device selection, and the gotcha
+
+A box with two cards will not hand you the same one twice unless you say which.
+Where one card also drives a display, the render nodes do not map to selector
+indices the way you would guess, and the display card is not the one you want
+under a benchmark.
+
+The contract is in [04-architecture.md](04-architecture.md) and it is worth
+repeating here because it is the thing that silently invalidates a measurement:
+
+1. `--device N` wins, and it governs **both** execution paths, so a SYCL
+   backend binds the same physical card by Level Zero handle rather than by a
+   second selector agreeing.
+2. `ONEAPI_DEVICE_SELECTOR=level_zero:N` is the fallback. The SYCL runtime
+   honours it natively; the raw Level Zero path parses it itself, because Level
+   Zero does not read it.
+3. `ZE_AFFINITY_MASK` sits underneath both as a driver-level filter on which
+   devices are enumerated at all. Under a mask, every index above refers to the
+   masked view.
+
+**The two cards are not interchangeable.** Same binary, same checkpoint, same
+ten minutes: prefill loses 3.2% to 3.4% on the second card while decode loses
+only 0.2% to 0.4%. That is a difference in sustained compute rather than in
+bandwidth, and it is unattributed (doc 07). Every series row in
+[BENCHMARKS.md](BENCHMARKS.md) is therefore taken on one named card and says
+which.
+
+## Why an idle box matters
+
+A benchmark row only counts as a record when the box is provably idle: zero
+containers and zero processes holding a DRM file descriptor on any card,
+verified before *and* after the run set. The harness measures that condition
+itself and prints the grade it earned; a grade is quoted as printed and never
+upgraded by hand. The grade ladder is in [BENCHMARKS.md](BENCHMARKS.md).
+
+Idleness matters **unevenly**, and both halves are measured:
+
+- **A CPU compile does not contend with decode.** Under a 12-core compile the
+  decode step read 36.27 ms/token against an idle median of 36.32, 0.14% apart,
+  because the step is 99.7% inside the GPU fence. That is why a loaded box
+  downgrades a row's grade without invalidating it.
+- **A CPU compile absolutely contends with the CPU oracle.** Regenerating one
+  golden set took 25 min 14 s under a 12-core compile against 18 min 16 s on an
+  idle box, 28% slower. Anything that runs on the CPU pays full price.
+
+Desktop session daemons routinely hold a DRM file descriptor without submitting
+any work. They still cost the row its record grade, because "submitted no work"
+is a corroboration and not a proof.
+
+## The reference stack
+
+The vLLM container that produces the baseline numbers, the exact serve command
+and the exact bench command all live in [BENCHMARKS.md](BENCHMARKS.md). Two
+things about running it are worth knowing before you do.
+
+- **Read the vLLM version string the server prints, never the image tag.** A tag
+  gets rebuilt. One tag in this project's history carried two builds 149 commits
+  apart under the same name, and a number attributed to the wrong one is
+  unrecoverable later.
+- **`--compilation-config '{"inductor_compile_config":{"pre_grad_fusion_options":{}}}'`
+  is required**, not optional. torch 2.14 defaults that option to an XPU-only
+  `batch_linear_lhs` fusion that costs about 30% of decode on this workload.
+
+A golden set belongs to its container as well as to its checkpoint: the oracle
+is `transformers` running inside whichever image made the dump, so two sets
+dumped under different images are not interchangeable evidence even for the same
+weights. Record the image beside each set.
+
+## Gotchas that cost time
+
+- **`docker stop` does not immediately free the container name.** A follow-up
+  `docker run --name X` can fail with exit 125; `docker rm -f X` first.
+- **Never `docker volume prune`** on a box that also runs anything else. It
+  takes unrelated named volumes with it.
+- **Model load for a 27B is 2 to 4 minutes in the reference stack**, and graph
+  capture plus compile adds another 2 to 4. Budget about 8 minutes from launch
+  to a servable endpoint. Our own loader takes 13.6 s on a warm page cache.
+- **A consumer NVMe can drop out under APST.** One did, and the fix was
+  `nvme_core.default_ps_max_latency_us=0` on the kernel command line. If the box
+  loses its disk after a kernel update, check that first.
+
+
+# Tokenizer and chat template
+
+`/v1/chat/completions` cannot exist without a byte-level BPE encoder, a Jinja
+chat template, and a detokeniser that streams partial UTF-8 safely. All three
+are host code, and all three are places where owning the dependencies and
+shipping something that works pull in opposite directions.
+
+## What the checkpoint ships
+
+Read from the checkpoint snapshot:
+
+| File | Contents |
+|---|---|
+| `tokenizer.json` | HF `tokenizers` format, `tokenizer_class: Qwen2Tokenizer`. BPE with **248 044 vocab + 247 587 merges**, plus **33 added tokens** → 248 077 ids |
+| `chat_template.jinja` | the chat template, **8.9 KB, a separate file** - `tokenizer_config.json` has no `chat_template` key |
+| `tokenizer_config.json` | `eos_token <\|im_end\|>`, `pad_token <\|endoftext\|>`, no `bos_token` |
+| `generation_config.json` | `eos_token_id: [248046, 248044]` = `<\|im_end\|>`, `<\|endoftext\|>` - **both** stop generation; `bos_token_id 248044`; sampling defaults `temperature 1.0, top_k 20, top_p 0.95` |
+| `config.json` | `vocab_size 248320` - `lm_head` is **padded by 243 rows**; the sampler must mask ids ≥ 248 077 |
+
+Pre-tokenizer (verbatim from `tokenizer.json`): a `Split` with the regex
+
+```
+(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?\p{L}+|\p{N}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+
+```
+
+followed by `ByteLevel` (`add_prefix_space: false`, `use_regex: false`);
+decoder is `ByteLevel`. This is the Qwen2 pattern - note `\p{N}` matches
+**single** digits (not runs of three as in GPT-4's pattern) and the
+`(?i:…)` contraction group needs case-insensitive matching. A hand-written
+matcher must reproduce exactly this, including the `\s+(?!\S)` lookahead.
+
+
+### `pretokenize_regex` discrepancy
+
+The checkpoint's `tokenizer_config.json` `pretokenize_regex` contains `\p{M}`
+twice where `tokenizer.json` does not. Both patterns are verbatim:
+
+`tokenizer.json`:
+
+```
+(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?\p{L}+|\p{N}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+
+```
+
+`tokenizer_config.json`:
+
+```
+(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?[\p{L}\p{M}]+|\p{N}| ?[^\s\p{L}\p{M}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+
+```
+
+The crate reads `tokenizer.json`; the committed parity corpus is the arbiter.
+Any future hand-written BPE must match `tokenizer.json`'s pattern, not the
+config's.
+
+Added tokens: `<|endoftext|>`, `<|im_start|>`, `<|im_end|>`, `<think>`,
+`</think>`, `<tool_call>`, `</tool_call>`, `<tool_response>`,
+`</tool_response>`, the FIM set, and the vision/audio/TTS markers.
+
+Template features: ChatML (`<|im_start|>role\n…<|im_end|>`), **thinking mode**
+wired to `enable_thinking`, **tools**, and multimodal content handling that
+calls `raise_exception` on images in system messages. It uses Jinja
+`macro`, `namespace`, `is string` / `is iterable` / `is mapping` tests and
+`raise_exception` - all of which `minja` supports, but verify against *this*
+file in the acceptance test rather than assuming.
+
+## Where it sits in the request path
+
+```
+request JSON ─► chat template ─► BPE encode ─► prompt token ids ─► prefill
+                                                                     │
+SSE chunk ◄── UTF-8-safe incremental detokenise ◄── token id ◄── decode replay
+```
+
+- **Encode**: once per request, on the host, before prefill. Cost is
+  irrelevant against a 4k-token prefill.
+- **Detokenise**: once per generated token. Also host work, but **off the GPU's
+  critical path** - it overlaps the next replay. It must not block the submit.
+- **Stop check**: compare each token id against the `eos_token_id` list, plus
+  user `stop` strings matched on the decoded text.
+
+Nothing here touches the decode command list. The control block (doc 04)
+carries `cur_token` out; the host detokenises it while the next replay runs.
+
+## Options for the BPE encoder
+
+| Option | Parity with HF | Dependency cost | Static binary? | Verdict |
+|---|---|---|---|---|
+| **HF `tokenizers` (Rust) via C FFI** | exact - it *is* the reference | a Rust toolchain in the build; a 16 MB static archive | yes (a Rust static lib links fine) | **what is built** |
+| `tokenizers-cpp` (MLC) | exact - wraps the same Rust crate, adds SentencePiece | same Rust dep plus a C++ shim we'd only half use | yes | acceptable; buys little over the crate directly |
+| `openvino_tokenizers` | exact | drags in the OpenVINO runtime, the thing this project exists to not depend on | no | rejected |
+| **Hand-written byte-level BPE in C++** | must be *proven* - the pre-tokenizer regex and Unicode categories are where ports diverge | zero; needs a Unicode-aware regex (or a hand-compiled matcher for Qwen's fixed pattern) | yes | **the end state if owning every dependency matters**, not the starting point |
+
+
+### What is built
+
+**The first option**: HF `tokenizers` (Rust) via C FFI, as the leaf
+`src/tokenizer/` library, behind a four-function C interface (`encode`,
+`decode`, `token_to_piece`, `free`) so that nothing else knows which
+implementation is behind it. The crate is pinned to `tokenizers 0.22.2`; its
+C++ RAII wrapper is `tok::Tokenizer`. The committed Python-reference corpus has
+10,240 cases and reports zero encode and zero decode mismatches.
+
+The release static archive is 16,217,384 bytes and a fresh Cargo build takes
+50.36 s. Normal CMake builds cache Cargo outputs in `build/tokenizer-rs`;
+`B70_TOKENIZER` is `AUTO` by default and may be set to `ON` to require the
+component or `OFF` to omit it.
+
+Replace it with a hand-written BPE only once the parity test proves the
+replacement. **The parity test is the deliverable that makes the swap safe**, so
+it was written first and it is kept forever.
+
+`chat::Template` runs over `google/minja` and `nlohmann/json v3.12.0`, both
+pinned by source URL and header SHA-256 in `third_party/VERSIONS`. The
+`transformers` parity vectors for the gate checkpoint match byte for byte:
+thinking on is 565 bytes, thinking off is 367 bytes, and the one-function tools
+case is 1547 bytes.
+
+The checkpoint's `chat_template.jinja` SHA-2

@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 246: mtp_verify_deep_test
+1/1 Test #246: mtp_verify_deep_test .............   Passed  1116.98 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    = 1116.98 sec*proc (1 test)
+mtp           = 1116.98 sec*proc (1 test)
+
+Total Test time (real) = 1117.03 sec

@@ -1,0 +1,7 @@
+=== 2026-12-25 19:14:18, on mains, battery 93%: b390-port at 0daac92d, tree changes 0 ===
+before: MemAvailable 35.20 GiB, MemFree 32.27, GPUActive 1.26, pool 21.61, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7069, thp-fallback 22129, kswapd-scanned 97198748, blocks8-9-10 687 2066 5480
+muse_verify_rows_bitwise_test: exit 0 after 921 s; 1/1 Test #834: muse_verify_rows_bitwise_test ....   Passed  920.76 sec
+  after it: MemAvailable 49.02 GiB, MemFree 44.10, GPUActive 1.26, pool 7.98, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7069, thp-fallback 22129, kswapd-scanned 97198748, blocks8-9-10 1234 2477 8484
+muse_dflash_test: exit 0 after 96 s; 1/1 Test #838: muse_dflash_test .................   Passed   95.43 sec
+  after it: MemAvailable 40.38 GiB, MemFree 35.23, GPUActive 1.26, pool 16.59, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7069, thp-fallback 22129, kswapd-scanned 97198748, blocks8-9-10 1353 2509 6194
+END 2026-12-25 19:31:15, battery 98%

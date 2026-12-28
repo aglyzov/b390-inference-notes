@@ -1,0 +1,12 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 247: pool_test
+1/1 Test #247: pool_test ........................   Passed  364.03 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    = 364.03 sec*proc (1 test)
+mtp           = 364.03 sec*proc (1 test)
+pool          = 364.03 sec*proc (1 test)
+
+Total Test time (real) = 364.07 sec

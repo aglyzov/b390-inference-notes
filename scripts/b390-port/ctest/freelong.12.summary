@@ -1,0 +1,10 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 69: pf_attn_prep_sg_q16kv2_test
+1/1 Test #69: pf_attn_prep_sg_q16kv2_test ......   Passed   16.15 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+prefill    =  16.15 sec*proc (1 test)
+
+Total Test time (real) =  16.18 sec

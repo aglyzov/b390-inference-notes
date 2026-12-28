@@ -1,0 +1,10 @@
+scratch_reserve_test: a kernel with scratch by construction, read where the driver counts it
+
+The test's small kernel was df_candidate_stage1, which spills on a B70 and
+not on a B390, where IGC keeps it in registers; and it read the process's
+device memory from fdinfo's drm-total-vram, a line a card without memory of
+its own does not have. scratch_spill (tests/kernels/scratch_spill.cl) needs
+2,048 B of scratch a hardware thread on every die, as private memory, and
+the reader falls back to drm-total-gtt. The growth limit is below a B390's
+7,684 KiB as well as a B70's 32 MiB.
+

@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Launch intel-arc-inference-server (b70-serve) on Inkling-2-Mini (Thinking
+# Machines' release): OpenAI- and Anthropic-compatible APIs, with a drafter
+# or without it.
+# The model is thinkingmachines/Inkling-2-Mini (20.19 GB of safetensors, not a
+# GGUF), shared under ~/local/models: a looped mixture of experts (24 layers
+# run as 48 visits, 128 experts, 8 per token; 20 sliding-window layers of 1,024
+# tokens and 4 of full attention) with its vision tower and its own drafter
+# head (mtp.safetensors: "DSpark") in the same folder. The engine keeps the
+# release's expert codes (NVFP4 and MXFP8), so its output is the release's.
+# The engine is the B390 port on branch b390-port of
+# ~/local/src/intel-arc-inference-server, built for this GPU
+# (~/local/inference/port-b390-notes.md).
+# Memory: the engine holds whatever the host has available when it starts -
+# nothing is kept back - within MAX_VRAM_GB if set, which bounds the video
+# memory it holds (on this GPU that is the host's RAM): weights, KV cache,
+# prompt-pass buffers and the prefix cache alike. It does not bound the
+# rest of the server's RAM (tokenizer, load buffers).
+# The prefix cache is sized last, from what the buffers leave (inside the cap).
+# CTX is the model's trained context, 1,048,576, by default: its 20 sliding
+# layers keep a fixed window, so a longer context costs only the 4 full
+# layers' K/V (bf16: 16 GiB at the full length; --kv-cache int8 halves it).
+# "auto" is the same here.
+# PREFILL=l0-int8 is the int8 prompt pass: faster on this GPU and lossy (close
+# to the bf16 pass, not identical). It keeps an int8 copy of every prompt
+# linear and turns the int8 KV cache on.
+# Measured 2026-12-28 under MAX_VRAM_GB=36 PREFIX=4 CTX=40960 (the
+# comparison's settings): plain 26.4-26.9 GiB held and 27.6-28.2 GiB left to
+# the host, with the drafter 27.1-27.5 and 27.1-27.5; ready in 19-46 s. The
+# defaults (the trained context, int8 KV, a cap of 40) are not measured: the
+# first try of them, uncapped, is what ran the machine out of memory.
+# No kernel limit on GPU memory is in force on this machine as of
+# 2026-12-24 (~/local/inference/memory.md).
+# Memory an earlier engine run freed stays in the kernel's GPU pool
+# (/proc/meminfo's GPUReclaim), which MemAvailable leaves out. The engine
+# counts it, and a new load takes those pages first: no drain before a
+# start.
+# Environment overrides:
+#   CTX (default 1048576, the model's trained context; "auto"),
+#   MAX_VRAM_GB (default 40, a cap: the engine holds at most that many GiB, its
+#     prefix cache last and only from what the cap leaves; unset it only knowing
+#     why it is set: uncapped, with the trained context and the prefix cache on
+#     auto, the engine pinned 31 GiB of cache first and then ran this 62 GiB
+#     machine out of memory on 2026-12-28 12:07. The engine's --max-vram-gb,
+#     also reachable as B70_MAX_VRAM_GB or as an extra argument), PORT (default
+#     8080), HOST (default 127.0.0.1), SPEC (default dflash: incoai's DFlash 2
+#     drafter in upstream's W4A16 g64 export, up to 7 drafts a round; mtp: the
+#     release's own DSpark drafter, up to 7; off),
+#   DRAFT (the drafter's folder; the BF16 release beside it loads too, as
+#     int8), PREFILL (default l0, the bf16 prompt pass; l0-int8 for the int8
+#     one),
+#   KV (default: the engine's), PREFIX (prefix cache in GiB; default auto),
+#   PREFIX_SPLIT_LAST (default 0; 1 for coding agents that drop the model's
+#   reasoning from the history - leave off for benchmarks).
+# Extra arguments are passed to b70-serve.
+# Run one engine at a time: this refuses while b70-serve, b70-decode or B-Line's xenithium-server is running
+# (~/local/bin/engine-running).
+# Stop it with ONE Ctrl-C or SIGTERM (pkill -TERM -x b70-serve): the server
+# ends every request at its next step and shuts its GPU work down in order.
+# A second signal ends it at once without freeing the GPU's memory.
+set -euo pipefail
+
+MODEL="${MODEL:-$HOME/local/models/Inkling-2-Mini}"
+DRAFT="${DRAFT:-$HOME/local/models/Inkling-2-Mini-DFlash2-W4A16-g64-AutoRound}"
+ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
+CTX="${CTX:-1048576}"
+MAX_VRAM_GB="${MAX_VRAM_GB:-40}"
+PORT="${PORT:-8080}"
+HOST="${HOST:-127.0.0.1}"
+SPEC="${SPEC:-dflash}"
+KV="${KV:-int8}"
+PREFIX="${PREFIX:-auto}"
+PREFILL="${PREFILL:-l0}"
+PREFIX_SPLIT_LAST="${PREFIX_SPLIT_LAST:-0}"
+
+running=$("$HOME/local/bin/engine-running")   # b70-serve, b70-decode, B-Line's xenithium-server; set -e stops here if the helper cannot run
+if [[ -n "$running" ]]; then
+  echo "run-b70-inkling: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+if [[ ! -x "$ENGINE" ]]; then
+  echo "run-b70-inkling: engine not built: $ENGINE (see ~/local/inference/port-b390-notes.md)" >&2
+  exit 1
+fi
+if [[ ! -r "$MODEL/config.json" ]]; then
+  echo "run-b70-inkling: model not found: $MODEL (~/local/inference/models.md)" >&2
+  exit 1
+fi
+if [[ "$SPEC" == dflash && ! -r "$DRAFT/config.json" ]]; then
+  echo "run-b70-inkling: drafter not found: $DRAFT (SPEC=mtp runs the release's own, SPEC=off none)" >&2
+  exit 1
+fi
+if [[ -n "$MAX_VRAM_GB" ]] && ! [[ "$MAX_VRAM_GB" =~ ^[0-9]+$ ]]; then
+  echo "run-b70-inkling: MAX_VRAM_GB must be a whole number of GiB, got '$MAX_VRAM_GB'" >&2
+  exit 1
+fi
+
+# The HF cache layout under ~/local/models (a repo id and a drafter are looked up there; nothing is in ~/.cache).
+export HF_HOME="${HF_HOME:-$HOME/local/models/hf-cache}"
+
+args=("$MODEL" --host "$HOST" --port "$PORT" --max-len "$CTX" --prefix-cache-gb "$PREFIX" --prefill-backend "$PREFILL")
+if [[ -n "$KV" ]]; then
+  args+=(--kv-cache "$KV")
+fi
+if [[ -n "$MAX_VRAM_GB" ]]; then   # MAX_VRAM_GB= (empty): no cap
+  args+=(--max-vram-gb "$MAX_VRAM_GB")
+fi
+if [[ "$SPEC" == dflash ]]; then
+  args+=(--spec dflash --draft-model "$DRAFT")
+elif [[ "$SPEC" != auto ]]; then
+  args+=(--spec "$SPEC")
+fi
+if [[ "$PREFIX_SPLIT_LAST" == 1 ]]; then
+  args+=(--prefix-split-last)
+fi
+
+# If the machine runs out of memory, the kernel must kill this engine first and not the desktop: its victim score is
+# raised below (on 2026-12-28 12:07 an uncapped start ran the machine out and the kernel took Firefox, plasmashell and
+# OpenCode before the engine: ~/local/inference/memory.md).
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (2026-12-28 12:07: memory.md)
+exec systemd-inhibit --what=idle --mode=block --who="${USER}" \
+  --why="b70-serve: Inkling-2-Mini on the Arc B390 (keep going)" -- \
+  "$ENGINE" "${args[@]}" "$@"

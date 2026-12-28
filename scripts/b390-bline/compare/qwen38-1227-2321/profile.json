@@ -1,0 +1,1 @@
+{"profile": "qwen38", "long": ["long", "long32k"], "block": "dflash", "labels": {"bline_mtp": "B-Line MTP 3", "bline_block": "B-Line DFlash 2", "port_block": "port DFlash 2", "port_dflash": "port DFlash 2"}}

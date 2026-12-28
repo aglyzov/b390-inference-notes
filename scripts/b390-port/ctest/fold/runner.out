@@ -1,0 +1,9 @@
+=== 2026-12-25 15:15:16, on battery, battery 69%, MemAvailable 46 GiB: b390-fold, 7 commits, one build each ===
+commit 3 a7da3303 Hardware gate: a B390 plans against what the host has available: build exit 0 in 192 s
+    host tests: 314 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU plannable_memory_test: ctest exit 0, 1/1 plannable_memory_test ............ Passed 0.71 sec
+    GPU golden_server_test: ctest exit 0, 
+commit 7 7b770340 pf_colmax_rot: no scratch on ptl-h: build exit 0 in 199 s
+    host tests: 315 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU prefill_scratch_test: ctest exit 0, 1/1 prefill_scratch_test ............. Passed 0.13 sec
+END 2026-12-25 15:22:41, battery 62%

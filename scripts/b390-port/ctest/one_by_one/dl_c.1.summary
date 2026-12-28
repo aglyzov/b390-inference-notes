@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 702: expert_fp_release_test
+1/1 Test #702: expert_fp_release_test ...........   Passed    0.10 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.12 sec

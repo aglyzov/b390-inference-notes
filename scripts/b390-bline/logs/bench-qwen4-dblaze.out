@@ -1,0 +1,65 @@
+xenithium-bench: http://127.0.0.1:8092/v1, model xenithium, context 40960, KV pool 40960; suite custom (5 scenarios) -> /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-213641-qwen4-dblaze
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics yes
+  runs on: 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. quality: the short questions done
+  .. calibrated prose text: 3.35 characters per token
+  .. quality: the long-context questions done
+
+== Answer quality (greedy, one checkable answer per question)   [quality: 31 s, 34 requests]
+  category    correct  score %
+  arithmetic  6/6      -
+  reasoning   6/6      -
+  code        6/6      -
+  extraction  6/6      -
+  format      6/6      -
+  context     4/4      -
+  all         -        100
+  note: server: 5.68 tokens per speculative step over 365 steps
+  note: server: its prefix cache served 24000 of 42677 prompt tokens
+  .. calibrated code text: 2.98 characters per token
+  .. needle: 32,000 tokens done
+
+== A fact stated once in a long document (found = 1)   [needle: 16 s, 1 requests]
+  depth   found  prompt tokens  TTFT ms  prefill tok/s
+  32,000  1/1    31,396         12,705   2,471
+  note: skipped (past the endpoint's context of 40,960 tokens): 128,000, 250,000
+  note: server: 2.25 tokens per speculative step over 4 steps
+  note: server: its prefix cache served 0 of 39446 prompt tokens
+  .. repeat: done
+
+== The same request again (identical = 1)   [repeat: 33 s, 9 requests]
+  case                                         identical
+  greedy                                       2/2
+  sampled, one seed                            2/2
+  greedy, 16,000 tokens (then from the cache)  2/2
+  note: server: 3.89 tokens per speculative step over 461 steps
+  note: server: its prefix cache served 31872 of 48495 prompt tokens
+  .. structured: done
+
+== JSON-schema constrained output   [structured: 15 s, 3 requests]
+  schema     decode tok/s  TTFT ms  tok/update  update gap ms  valid JSON
+  catalogue  44.3          95.7     2.41        54.3           3/3
+  note: server: 2.39 tokens per speculative step over 271 steps
+  note: server: its prefix cache served 0 of 120 prompt tokens
+  .. tool-calls: read-file right
+  .. tool-calls: search-code right
+  .. tool-calls: run-tests right
+  .. tool-calls: weather right
+  .. tool-calls: ticket right
+  .. tool-calls: no-tool right
+
+== An agent's tool calls (function calling, greedy)   [tool-calls: 8 s, 11 requests]
+  task         TTFT ms  reply ms  right call  valid arguments  answer TTFT ms  answer right  all right %
+  read-file    448      448       1/1         1/1              310             1/1           -
+  search-code  465      465       1/1         1/1              359             1/1           -
+  run-tests    507      507       1/1         1/1              361             1/1           -
+  weather      577      577       1/1         1/1              299             1/1           -
+  ticket       701      701       1/1         1/1              330             1/1           -
+  no-tool      287      347       1/1         -                -               1/1           -
+  all          -        -         -           -                -               -             100
+  note: server: 5.47 tokens per speculative step over 74 steps
+  note: server: its prefix cache served 0 of 6485 prompt tokens
+
+xenithium-bench: done in 103 s, 0 failed request(s); run /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-213641-qwen4-dblaze

@@ -1,0 +1,94 @@
+=== decode speed, tok/s: greedy ids after the same prompt (the port's server reads the same text) ===
+prompt    B-Line plain      B-Line MTP 3      port b70-decode   port srv plain    port MTP head     port DSpine 16    B-Line DSpine b16 
+prose     7.5               13.9              6.5               7.2               11.9              13.5              15.8              
+code      7.5               22.2              6.8               7.2               27.8              40.5              37.8              
+cjk       7.6               10.8              7.2               7.2               10.9              12.6              11.8              
+--- tokens a step: the prompts in the order above ---
+prose      B-Line MTP 3 2.29 | port MTP head 2.03 (1 without a draft) | port DSpine 16 2.06 (1 without a draft) | B-Line DSpine b16 2.51
+code       B-Line MTP 3 3.56 | port MTP head 9.85 | port DSpine 16 7.11 | B-Line DSpine b16 6.10
+cjk        B-Line MTP 3 1.86 | port MTP head 1.97 | port DSpine 16 1.94 | B-Line DSpine b16 2.00
+--- first token, s ---
+prose      B-Line plain 0.174 | B-Line MTP 3 0.177 | port srv plain 0.240 | port MTP head 0.270 | port DSpine 16 0.250 | B-Line DSpine b16 0.177
+code       B-Line plain 0.190 | B-Line MTP 3 0.196 | port srv plain 0.240 | port MTP head 0.250 | port DSpine 16 0.290 | B-Line DSpine b16 0.193
+cjk        B-Line plain 0.177 | B-Line MTP 3 0.181 | port srv plain 0.230 | port MTP head 0.230 | port DSpine 16 0.250 | B-Line DSpine b16 0.177
+long       B-Line plain 3.217 | port srv plain 4.030
+long32k    B-Line plain 41.331 | port srv plain 54.950
+--- the prompt pass, tok/s ---
+port.bench.bf16    2000: 430, 8000: 679, 32000: 604
+port.bench.int8    2000: 1012, 8000: 1065, 32000: 981
+bline.plain        long       2820 tokens to the first token in 3.22 s = 877 tok/s
+port srv plain     long       2800 ids read, first token after 4.03 s = 695 tok/s
+bline.plain        long32k    32768 tokens to the first token in 41.33 s = 793 tok/s
+port srv plain     long32k    32769 ids read, first token after 54.95 s = 596 tok/s
+
+=== a drafter against the plain run of its engine (greedy: every id the same) ===
+  bline.mtp    prose     against plain: identical, 128 ids
+  bline.mtp    code      against plain: identical, 128 ids
+  bline.mtp    cjk       against plain: identical, 128 ids
+  bline.dspine prose     against plain: identical, 128 ids
+  bline.dspine code      against plain: identical, 128 ids
+  bline.dspine cjk       against plain: identical, 128 ids
+  serve.mtp    prose     against plain: identical, 128 ids
+  serve.mtp    code      against plain: identical, 128 ids
+  serve.mtp    cjk       against plain: identical, 128 ids
+  serve.dflash prose     against plain: identical, 128 ids
+  serve.dflash code      against plain: identical, 128 ids
+  serve.dflash cjk       against plain: identical, 128 ids
+
+=== the same prompt, token for token: where two runs first differ ===
+prose      bline.plain  against port.off    : the first 4 of 128 and 128 ids alike
+    ...e ferry warmed its engines. By seven the market would be loud again. By eight the first tr
+    bline.plain: 'The harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the first buses would b'
+    port.off: 'awlers would be back with the day’s catch. By nine the whole town would be awake, and the harbour would be a place of noise and motion and money.\n\nBut at dawn it was just water and light and the smell of salt.\n\nI stood on the quay'
+prose      bline.plain  against bline.mtp   : the first 128 of 128 and 128 ids alike
+prose      serve.off    against serve.mtp   : the first 128 of 128 and 128 ids alike
+prose      serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+prose      bline.plain  against bline.dspine: the first 128 of 128 and 128 ids alike
+code       bline.plain  against port.off    : the first 41 of 128 and 128 ids alike
+    ...   return [min(max(v, lo), hi) for v in values]\n\ndef clamp3(values, lo, hi):\n    return [v
+    bline.plain: " if lo <= v <= hi else max(lo, min(hi, v)) for v in values]\n\nif __name__ == '__main__':\n    import timeit\n    values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n    lo, hi = 3, 7\n    print(clamp"
+    port.off: 'def clamp(values, lo, hi):\n    out = []\n    for v in values:\n        if v < lo:\n            out.append(lo)\n        elif v > hi:\n            out.append(hi)\n        else:\n            out.append(v)\n    return out\n\ndef clamp2(values, '
+code       bline.plain  against bline.mtp   : the first 128 of 128 and 128 ids alike
+code       serve.off    against serve.mtp   : the first 128 of 128 and 128 ids alike
+code       serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+code       bline.plain  against bline.dspine: the first 128 of 128 and 128 ids alike
+cjk        bline.plain  against port.off    : the first 9 of 128 and 128 ids alike
+    ...清晨的码头很安静，只能听见缆绳摩擦系缆桩的声音。海鸥在防波堤上换着位置，渡轮正在预热引擎。🌊⛴️\n\n我站在船舷边，看着对
+    bline.plain: '岸的轮廓一点点清晰起来。风从水面吹过来，带着一点咸味。\n\n## 渡轮\n\n渡轮是那种老式的，船身刷着蓝白相间的漆，有些地方已经剥落了。甲板上铺着防滑的橡胶垫，踩上去有点软。\n\n船开了。\n\n水在船尾分开，又合拢。对岸的码头慢慢变小，变成一条线。\n\n我找了个靠窗的位置坐下。玻璃上有一层薄薄的水汽，用手指划一下，能看见外面的海。\n\n## 海\n\n海'
+    port.off: '清晨的码头很安静，只能听见缆绳摩擦系缆桩的声音。海鸥在防波堤上换着位置，渡轮正在预热引擎。🌊⛴️\n\n我站在船舷边，看着水面被晨光染成浅金色。船要开了，我忽然想起昨天在岸上吃的那碗面。\n\n那家面馆藏在老街的巷子里，招牌上的漆都剥落了大半。老板娘把面端上来的时候，汤面上漂着几片葱花，热气把她的眼镜都熏模糊了。\n\n我吃了三碗。\n\n不是面有多好吃，是那种热乎劲儿。汤是现熬的，面是手擀的，连醋都是她自己酿的。老板娘看我一个人，多给我加了一勺肉，说：“一个人也要'
+cjk        bline.plain  against bline.mtp   : the first 128 of 128 and 128 ids alike
+cjk        serve.off    against serve.mtp   : the first 128 of 128 and 128 ids alike
+cjk        serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+cjk        bline.plain  against bline.dspine: the first 128 of 128 and 128 ids alike
+
+=== every sequence under B-Line's model (teacher forcing): its own first choice against the token taken ===
+  bline.dspine     cjk       128 tokens: B-Line would have taken 125 ( 98 %), 128 in its top five, 0.69 nats a token; first choices: 29545 -0.09, 271 -2.90, 198 -4.40
+  bline.dspine     code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.23 nats a token; first choices: 271 -0.70, 1358 -1.20, 248044 -1.82
+  bline.dspine     prose     128 tokens: B-Line would have taken 124 ( 97 %), 128 in its top five, 0.76 nats a token; first choices: 3113 -1.39, 271 -2.02, 1690 -2.52
+  bline.plain      cjk       128 tokens: B-Line would have taken 125 ( 98 %), 128 in its top five, 0.69 nats a token; first choices: 29545 -0.09, 271 -2.90, 198 -4.40
+  bline.plain      code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.23 nats a token; first choices: 271 -0.70, 1358 -1.20, 248044 -1.82
+  bline.plain      long       16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 0.01 nats a token; first choices: 760 -0.09, 271 -3.02, 248046 -4.71
+  bline.plain      long32k    16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 1.08 nats a token; first choices: 20 -0.00, 21 -9.38, 17 -12.38
+  bline.plain      prose     128 tokens: B-Line would have taken 124 ( 97 %), 128 in its top five, 0.76 nats a token; first choices: 3113 -1.39, 271 -2.02, 1690 -2.52
+  port.dflash      cjk       128 tokens: B-Line would have taken 111 ( 87 %), 128 in its top five, 0.86 nats a token; first choices: 29545 -0.09, 271 -2.90, 198 -4.40
+  port.dflash      code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.18 nats a token; first choices: 271 -0.70, 1358 -1.20, 248044 -1.82
+  port.dflash      prose     128 tokens: B-Line would have taken 119 ( 93 %), 128 in its top five, 0.75 nats a token; first choices: 3113 -1.39, 271 -2.02, 1690 -2.52
+  port.mtp         cjk       128 tokens: B-Line would have taken 111 ( 87 %), 128 in its top five, 0.86 nats a token; first choices: 29545 -0.09, 271 -2.90, 198 -4.40
+  port.mtp         code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.18 nats a token; first choices: 271 -0.70, 1358 -1.20, 248044 -1.82
+  port.mtp         prose     128 tokens: B-Line would have taken 119 ( 93 %), 128 in its top five, 0.75 nats a token; first choices: 3113 -1.39, 271 -2.02, 1690 -2.52
+  port.off         cjk       128 tokens: B-Line would have taken 111 ( 87 %), 128 in its top five, 0.86 nats a token; first choices: 29545 -0.09, 271 -2.90, 198 -4.40
+  port.off         code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.18 nats a token; first choices: 271 -0.70, 1358 -1.20, 248044 -1.82
+  port.off         long       16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 0.01 nats a token; first choices: 760 -0.09, 271 -3.02, 248046 -4.71
+  port.off         long32k    16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 1.08 nats a token; first choices: 20 -0.00, 21 -9.38, 17 -12.38
+  port.off         prose     128 tokens: B-Line would have taken 119 ( 93 %), 128 in its top five, 0.75 nats a token; first choices: 3113 -1.39, 271 -2.02, 1690 -2.52
+  serve.dflash     cjk       128 tokens: B-Line would have taken 114 ( 89 %), 128 in its top five, 0.85 nats a token; first choices: 695 -3.55, 95815 -3.68, 1517 -3.99
+  serve.dflash     code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.15 nats a token; first choices: 1302 -0.77, 248044 -1.89, 2 -2.64
+  serve.dflash     prose     128 tokens: B-Line would have taken 116 ( 91 %), 128 in its top five, 0.89 nats a token; first choices: 40 -2.21, 760 -2.53, 3850 -3.40
+  serve.mtp        cjk       128 tokens: B-Line would have taken 114 ( 89 %), 128 in its top five, 0.85 nats a token; first choices: 695 -3.55, 95815 -3.68, 1517 -3.99
+  serve.mtp        code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.15 nats a token; first choices: 1302 -0.77, 248044 -1.89, 2 -2.64
+  serve.mtp        prose     128 tokens: B-Line would have taken 116 ( 91 %), 128 in its top five, 0.89 nats a token; first choices: 40 -2.21, 760 -2.53, 3850 -3.40
+  serve.off        cjk       128 tokens: B-Line would have taken 114 ( 89 %), 128 in its top five, 0.85 nats a token; first choices: 695 -3.55, 95815 -3.68, 1517 -3.99
+  serve.off        code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.15 nats a token; first choices: 1302 -0.77, 248044 -1.89, 2 -2.64
+  serve.off        long       16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 0.01 nats a token; first choices: 760 -0.08, 271 -3.02, 248046 -5.08
+  serve.off        long32k    16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 1.08 nats a token; first choices: 21 -0.00, 23 -12.25, 198 -13.25
+  serve.off        prose     128 tokens: B-Line would have taken 116 ( 91 %), 128 in its top five, 0.89 nats a token; first choices: 40 -2.21, 760 -2.53, 3850 -3.40

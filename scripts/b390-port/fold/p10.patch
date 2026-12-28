@@ -1,0 +1,97 @@
+diff --git a/src/cli/b70_serve.cc b/src/cli/b70_serve.cc
+index 1374ad17..3ba96228 100644
+--- a/src/cli/b70_serve.cc
++++ b/src/cli/b70_serve.cc
+@@ -2,7 +2,6 @@
+ // engines, picked by config.json's model_type; with --parallel tp over runtime::TpEngine, Qwen3.8 with every layer
+ // split over two B70s.
+ #include <algorithm>
+-#include <limits>
+ #include <array>
+ #include <chrono>
+ #include <filesystem>
+@@ -543,14 +542,13 @@ std::unique_ptr<PinnedAlloc> make_prefix_alloc(l0::Context& context, bool prefix
+   // A B390's cache is the same RAM its card's plan comes out of: under a limit (l0::Context::memory_limit) the
+   // cache takes no more than the limit leaves beside what is on the card now, `left`.
+   const uint64_t limit = l0::is_b390(context.props().deviceId) ? l0::Context::memory_limit() : 0;
+-  const uint64_t left = limit != 0 ? cli::left_of_limit(limit, l0::held_memory())
+-                                     : std::numeric_limits<uint64_t>::max();
+-  const uint64_t may = std::min(host.available, left);   // the most the cache may take
++  const uint64_t left = cli::left_of_limit(limit, l0::held_memory());
++  const uint64_t may = cli::prefix_cache_may(host.available, limit, l0::held_memory());   // the most the cache may take
++  const bool by_limit = limit != 0 && left < host.available;   // the limit leaves less than the host has
+   const std::string limit_why =
+-      left < host.available
+-          ? std::format(", {:.1f} GiB left of the {:.0f} GiB limit", double(left) / double(cli::kGiB),
+-                          double(limit) / double(cli::kGiB))
+-          : std::string();
++      by_limit ? std::format(", {:.1f} GiB left of the {:.0f} GiB limit", double(left) / double(cli::kGiB),
++                              double(limit) / double(cli::kGiB))
++               : std::string();
+   std::string prefix_why = "explicit";
+   if (prefix_auto) {
+     cli::HostMemory sized = host;
+@@ -559,7 +557,7 @@ std::unique_ptr<PinnedAlloc> make_prefix_alloc(l0::Context& context, bool prefix
+     prefix_cache_gb = c.gib;
+     prefix_why = c.why + limit_why;
+   } else if (prefix_cache_gb > 0 && host.known && (uint64_t(prefix_cache_gb) << 30) > may) {
+-    if (left < host.available)
++    if (by_limit)
+       std::print(stderr,
+                  "warning: --prefix-cache-gb {:d} takes more than the limit leaves: of the {:.0f} GiB "
+                  "--memory-gb allows, {:.1f} GiB are on the card\n",
+diff --git a/src/cli/prefix_cache_size.h b/src/cli/prefix_cache_size.h
+index 336d0ed2..aa1bbee7 100644
+--- a/src/cli/prefix_cache_size.h
++++ b/src/cli/prefix_cache_size.h
+@@ -11,7 +11,7 @@
+ //     of headroom for the server, the tokenizer, the OS and whatever else runs there,
+ // and turns the cache off below 4 GiB, where it would hold too little history to matter.
+ // On a B390, whose card's memory is the host's RAM, a limit (l0::Context::memory_limit) covers the cache too:
+-// `auto` is sized on no more than the limit leaves beside what is on the card (left_of_limit).
++// `auto` is sized on what the cache may take under it (prefix_cache_may).
+ // Header-only and device-free: tests/cli/prefix_cache_size_test.cc feeds it /proc/meminfo
+ // text.
+ #include <algorithm>
+@@ -73,6 +73,11 @@ inline HostMemory host_memory() {
+ 
+ // What a limit of `limit` bytes leaves beside the `held` bytes on the card now.
+ inline uint64_t left_of_limit(uint64_t limit, uint64_t held) { return limit > held ? limit - held : 0; }
++// What the prefix cache may take of the host's `available` RAM: all of it, and under a limit (bytes; 0, none) no
++// more than it leaves beside the `held` bytes on the card.
++inline uint64_t prefix_cache_may(uint64_t available, uint64_t limit, uint64_t held) {
++  return limit != 0 ? std::min(available, left_of_limit(limit, held)) : available;
++}
+ 
+ struct PrefixCacheChoice {
+   uint32_t gib = 0;   // 0 = off
+diff --git a/tests/cli/prefix_cache_size_test.cc b/tests/cli/prefix_cache_size_test.cc
+index 682abdd1..62476c85 100644
+--- a/tests/cli/prefix_cache_size_test.cc
++++ b/tests/cli/prefix_cache_size_test.cc
+@@ -1,6 +1,5 @@
+ // cli::auto_prefix_cache (b70-serve --prefix-cache-gb auto): the prefix cache is pinned
+ // SYSTEM RAM, sized min(32 GiB, half the RAM, available - 8 GiB), off below 4 GiB.
+-#include <algorithm>
+ #include <cstdint>
+ #include <cstdio>
+ #include <string>
+@@ -32,11 +31,16 @@ int main() {
+   CHECK_EQ(cli::auto_prefix_cache({}).gib, 0u);               // unknown: off
+   CHECK(cli::auto_prefix_cache({}).why.find("unknown") != std::string::npos);
+   CHECK(cli::auto_prefix_cache(gib(32, 11)).why.find("off") != std::string::npos);
+-  // A B390 under a limit: the cache is sized on no more than the limit leaves beside what is on the card
++  // A B390 under a limit: the cache is sized on what the limit leaves beside what is on the card, or on what the
++  // host has, whichever is less; none given, on what the host has
+   CHECK_EQ(cli::left_of_limit(20 * cli::kGiB, 5 * cli::kGiB), 15 * cli::kGiB);
+   CHECK_EQ(cli::left_of_limit(20 * cli::kGiB, 25 * cli::kGiB), 0u);
++  CHECK_EQ(cli::prefix_cache_may(30 * cli::kGiB, 20 * cli::kGiB, 5 * cli::kGiB), 15 * cli::kGiB);   // the limit leaves 15
++  CHECK_EQ(cli::prefix_cache_may(10 * cli::kGiB, 20 * cli::kGiB, 5 * cli::kGiB), 10 * cli::kGiB);   // the host has less
++  CHECK_EQ(cli::prefix_cache_may(30 * cli::kGiB, 20 * cli::kGiB, 25 * cli::kGiB), 0u);              // the limit is full
++  CHECK_EQ(cli::prefix_cache_may(30 * cli::kGiB, 0, 5 * cli::kGiB), 30 * cli::kGiB);                // no limit
+   cli::HostMemory on_card = gib(64, 30);
+-  on_card.available = std::min(on_card.available, cli::left_of_limit(20 * cli::kGiB, 5 * cli::kGiB));
++  on_card.available = cli::prefix_cache_may(on_card.available, 20 * cli::kGiB, 5 * cli::kGiB);
+   CHECK_EQ(cli::auto_prefix_cache(on_card).gib, 7u);    // the 15 GiB the limit leaves, less the 8 GiB headroom
+   CHECK_EQ(cli::auto_prefix_cache(gib(64, 30)).gib, 22u);   // no limit: the host's 30 GiB less the headroom
+   std::puts("prefix_cache_size_test OK");

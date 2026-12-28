@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 652: qwen4exp_media_host_test
+1/1 Test #652: qwen4exp_media_host_test .........   Passed    0.00 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+qwen4exp    =   0.00 sec*proc (1 test)
+vision      =   0.00 sec*proc (1 test)
+
+Total Test time (real) =   0.04 sec

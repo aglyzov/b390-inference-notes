@@ -1,0 +1,13 @@
+pf_colmax_rot: no scratch on ptl-h
+
+On ptl-h (the B390) pf_colmax_rot, which keeps 64 floats a thread, is
+compiled at 128 GRF and spills 64 B a thread, in pf_requant_rot_L0 and _L1:
+a prompt-pass kernel with scratch, which prefill_scratch_test refuses the
+build for (a prompt pass after a decode list with a larger scratch once took
+the card). The two binaries are built with -cl-intel-256-GRF-per-thread on
+that die: no spill, the same arithmetic. bmg-g31 compiles them clean without
+the option, as do the _PAD and L4 forms on ptl-h.
+
+With that the int8 prompt pass runs on a B390; docs/01-hardware.md has its
+figures beside the bf16 pass's.
+

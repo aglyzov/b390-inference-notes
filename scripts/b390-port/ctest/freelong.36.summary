@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 78: gdn_chunk_cap4096_test
+1/1 Test #78: gdn_chunk_cap4096_test ...........   Passed    8.00 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   8.02 sec

@@ -1,0 +1,1 @@
+{"profile": "inkling", "long": ["long", "long32k"], "block": "dblaze", "prompts": "/home/smart/local/inference/scripts/b390-bline/prompts/inkling", "texts": "bline", "labels": {"bline_mtp": "B-Line DFlare 5", "bline_block": "B-Line DBlaze-FT-V4", "port_block": "port DBlaze-FT-V4", "port_dflash": "port DFlash 2", "port_mtp": "port dec DSpark"}}

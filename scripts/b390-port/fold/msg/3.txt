@@ -1,0 +1,26 @@
+Hardware gate: a B390 plans against what the host has available
+
+A B390's memory is the host's RAM, which Level Zero reports as 58 GiB of
+device memory: the whole machine, desktop included. What the engine plans
+against, l0::Context::memory_bytes(), is on a B390 the lesser of that and
+of MemAvailable, read once, when the hardware gate first asks: what the
+engine then takes lowers MemAvailable, and a plan was built on the earlier
+figure. Nothing is kept back. The card line says the memory is the host's,
+and a model that does not fit says so instead of offering a second card.
+
+l0::meminfo_kib reads a line's figure of /proc/meminfo: this figure and the
+one that decides on 2 MiB pages for locked host memory had a reader of the
+file each.
+
+plannable_memory_test fails without the change on a B390: with 8 GiB of
+the host's memory taken the plan is still the device's 62 GB, and read at
+each question the figure rises with what the host gets back. The test takes
+those 8 GiB from the host, so on a host with under 12 GiB to spare it skips
+(77).
+
+golden_server_test skips on a B390 as well (77), saying why. It runs
+b70-decode beside b70-serve, and the server has taken all the host had
+available. With the server stopped first (B70_SERVE_DECODE_AFTER=1) the
+decoder is refused too: memory an engine freed stays in the driver's
+reclaimable pool (GPUReclaim in /proc/meminfo), which MemAvailable does not
+count.

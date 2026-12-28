@@ -1,0 +1,7 @@
+end:   MemAvailable 53.04 GiB, GPUReclaim 0.06 GiB (freed 35072 MiB)
+=== 2026-12-28 03:22:38, the port's server for the texts: on mains, battery 100%; before the start GPUActive 1.68 GiB, pool 0.06 GiB, MemAvailable 53.04 GiB
+ready after 19 s; then GPUActive 21.04 GiB, pool 0.00 GiB, MemAvailable 33.40 GiB
+decoded 25 sequences, judged 9 pairs
+after it GPUActive 21.04 GiB, pool 0.00 GiB, MemAvailable 33.29 GiB
+stopped: b70-serve gone within 2 s of the signal; GPUActive 1.68 GiB, pool 14.84 GiB, MemAvailable 38.42 GiB
+END 2026-12-28 03:22:58, on mains, battery 100%

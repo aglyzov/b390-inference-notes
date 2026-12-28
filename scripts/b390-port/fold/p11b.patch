@@ -1,0 +1,13 @@
+diff --git a/src/cli/b70_serve.cc b/src/cli/b70_serve.cc
+index 3ba96228..603d9b05 100644
+--- a/src/cli/b70_serve.cc
++++ b/src/cli/b70_serve.cc
+@@ -560,7 +560,7 @@ std::unique_ptr<PinnedAlloc> make_prefix_alloc(l0::Context& context, bool prefix
+     if (by_limit)
+       std::print(stderr,
+                  "warning: --prefix-cache-gb {:d} takes more than the limit leaves: of the {:.0f} GiB "
+-                 "--memory-gb allows, {:.1f} GiB are on the card\n",
++                 "memory limit, {:.1f} GiB are on the card\n",
+                  prefix_cache_gb, double(limit) / double(cli::kGiB),
+                  double(limit - left) / double(cli::kGiB));
+     else

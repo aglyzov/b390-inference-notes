@@ -1,0 +1,3 @@
+muse_dflash_test                               rc=8     79s  batt 97%  pool 16GiB  Test #818: muse_dflash_test .................***Failed 78.71 sec
+muse_verify_rows_bitwise_test                  rc=8     85s  batt 97%  pool 14GiB  Test #817: muse_verify_rows_bitwise_test ....***Failed 84.73 sec
+END after 2 tests (13:55:37, battery 97%)

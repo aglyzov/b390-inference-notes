@@ -1,0 +1,74 @@
+[
+ {
+  "prompt": "prose",
+  "a": "bline.plain",
+  "b": "bline.mtp",
+  "common": 128,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 128,
+  "head_end": "that strange, shifting colour, as if the sea itself had been dyed with something that didn\u2019t want to",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "prose",
+  "a": "bline.plain",
+  "b": "bline.dblaze",
+  "common": 128,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 128,
+  "head_end": "that strange, shifting colour, as if the sea itself had been dyed with something that didn\u2019t want to",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "code",
+  "a": "bline.plain",
+  "b": "bline.mtp",
+  "common": 66,
+  "n_a": 66,
+  "n_b": 66,
+  "same_positions": 66,
+  "head_end": "5\n    hi = 10\n    print(clamp(values, lo, hi))\n\n\nif __name__ == \"__main__\":\n    main()\n<|endoftext|>",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "code",
+  "a": "bline.plain",
+  "b": "bline.dblaze",
+  "common": 66,
+  "n_a": 66,
+  "n_b": 66,
+  "same_positions": 66,
+  "head_end": "5\n    hi = 10\n    print(clamp(values, lo, hi))\n\n\nif __name__ == \"__main__\":\n    main()\n<|endoftext|>",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "cjk",
+  "a": "bline.plain",
+  "b": "bline.mtp",
+  "common": 128,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 128,
+  "head_end": "\u2022 \u5f00\u901a\u65e5\u671f\uff1a 2026\u5e742\u670810\u65e5\n\u2022 \u822a\u7a0b\u65f6\u95f4\uff1a \u7ea61\u5c0f\u65f6\n\u2022 \u822a\u7ebf\u8d70\u5411\uff1a \u4e1c\u6e2f \u2192 \u5927\u9e7f\u5c9b \u2192 \u77f3\u57ce\n\n\ud83d\udcdc \u5386\u53f2\u4e0e\u80cc\u666f\n2026\u5e742\u670810\u65e5\uff0c\u4e1c\u6e2f\u8fd0\u901a\u8239\u52a1\u6709\u9650\u516c\u53f8\u6b63\u5f0f\u5f00\u901a\u4e1c\u6e2f\u81f3\u77f3\u57ce\u822a\u7ebf\u3002\u8be5\u822a\u7ebf\u7684",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "cjk",
+  "a": "bline.plain",
+  "b": "bline.dblaze",
+  "common": 128,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 128,
+  "head_end": "\u2022 \u5f00\u901a\u65e5\u671f\uff1a 2026\u5e742\u670810\u65e5\n\u2022 \u822a\u7a0b\u65f6\u95f4\uff1a \u7ea61\u5c0f\u65f6\n\u2022 \u822a\u7ebf\u8d70\u5411\uff1a \u4e1c\u6e2f \u2192 \u5927\u9e7f\u5c9b \u2192 \u77f3\u57ce\n\n\ud83d\udcdc \u5386\u53f2\u4e0e\u80cc\u666f\n2026\u5e742\u670810\u65e5\uff0c\u4e1c\u6e2f\u8fd0\u901a\u8239\u52a1\u6709\u9650\u516c\u53f8\u6b63\u5f0f\u5f00\u901a\u4e1c\u6e2f\u81f3\u77f3\u57ce\u822a\u7ebf\u3002\u8be5\u822a\u7ebf\u7684",
+  "a_from": "",
+  "b_from": ""
+ }
+]

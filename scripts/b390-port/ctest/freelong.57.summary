@@ -1,0 +1,14 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 477: qwen4exp_pf_glue_x3_i8_against_test
+1/1 Test #477: qwen4exp_pf_glue_x3_i8_against_test ...***Skipped   2.38 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+prefill     =   2.38 sec*proc (1 test)
+qwen4exp    =   2.38 sec*proc (1 test)
+
+Total Test time (real) =   2.42 sec
+
+The following tests did not run:
+	477 - qwen4exp_pf_glue_x3_i8_against_test (Skipped)

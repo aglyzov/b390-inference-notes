@@ -1,0 +1,35 @@
+end:   MemAvailable 53.09 GiB, GPUReclaim 0.01 GiB (freed 30720 MiB)
+=== 2026-12-28 11:16:55, the port's server, --spec off: on battery, battery 74%; before the start GPUActive 1.69 GiB, pool 0.01 GiB, MemAvailable 53.09 GiB
+ready after 19 s; then GPUActive 26.87 GiB, pool 0.00 GiB, MemAvailable 27.61 GiB
+served as: Inkling-2-Mini
+11:b70-serve: Inkling-2-Mini on http://127.0.0.1:8093, Inkling 2 Mini (inkling2 chat format), 1 card, max_len 40960, eos [200006], prefill l0 (chunk 4096), spec off, kv cache bf16
+12:b70-serve: ready on http://127.0.0.1:8093 - model Inkling-2-Mini; parallel 1 card; speculative decoding off; context 40960 ids; prefix cache 4 GiB of system RAM
+  serve off    prose     {'completion_tokens': 128, 'prompt_tokens': 50, 'total_tokens': 178} | 128 ids kept | begins: ' By eight the ferry would be full. By nine the whole town wo'
+  serve off    code      {'completion_tokens': 128, 'prompt_tokens': 76, 'total_tokens': 204} | 128 ids kept | begins: '\n\ndef lerp(a, b, t):\n    return a + (b - a) * t\n\ndef lerp_co'
+  serve off    cjk       {'completion_tokens': 128, 'prompt_tokens': 46, 'total_tokens': 174} | 128 ids kept | begins: '️\n\n我把行李放在座位上，打开手机看了一眼航班和船期。时间不多，但足够把心收回来。我想起上次离开这座城市时，也是这样站在'
+  serve off    long      {'completion_tokens': 16, 'prompt_tokens': 3940, 'total_tokens': 3956} | 16 ids kept | begins: '\n\n\n=== repetition 21, prose ===\nThe harbour at dawn was quie'
+  serve off    long32k   {'completion_tokens': 16, 'prompt_tokens': 33862, 'total_tokens': 33878} | 16 ids kept | begins: ' is\n`sha256:9b0a0b...` (full'
+after the requests GPUActive 26.38 GiB, pool 0.00 GiB, MemAvailable 28.22 GiB
+stopped: b70-serve gone within 2 s of the signal; GPUActive 1.69 GiB, pool 20.65 GiB, MemAvailable 32.65 GiB
+  port server off       prose     request: prompt 50 ids (0 cached, 50 read), first token after 0.34 s = 145 t/s read; 128 ids generated in 5.74 s = 22.1 t/s
+  port server off       code      request: prompt 76 ids (0 cached, 76 read), first token after 0.52 s = 147 t/s read; 128 ids generated in 4.91 s = 25.9 t/s
+  port server off       cjk       request: prompt 46 ids (0 cached, 46 read), first token after 0.30 s = 153 t/s read; 128 ids generated in 4.99 s = 25.4 t/s
+  port server off       long      request: prompt 3940 ids (0 cached, 3940 read), first token after 2.86 s = 1379 t/s read; 16 ids generated in 0.69 s = 21.8 t/s
+  port server off       long32k   request: prompt 33862 ids (0 cached, 33862 read), first token after 27.43 s = 1235 t/s read; 16 ids generated in 0.83 s = 18.0 t/s
+end:   MemAvailable 53.21 GiB, GPUReclaim 0.00 GiB (freed 31232 MiB)
+=== 2026-12-28 11:18:31, the port's server, --spec dflash: on battery, battery 73%; before the start GPUActive 1.68 GiB, pool 0.00 GiB, MemAvailable 53.21 GiB
+ready after 46 s; then GPUActive 27.51 GiB, pool 0.00 GiB, MemAvailable 27.09 GiB
+served as: Inkling-2-Mini
+8:card: model 17.915 GB, kv 2.013 GB, decode state 0.032 GB, prefill scratch 2.283 GB, int8 0.000 GB, drafter 0.470 GB, total 22.713 GB of 38.655 GB
+10:spec: DFlash 2 (packed int4 g64) from /home/smart/local/models/Inkling-2-Mini-DFlash2-W4A16-g64-AutoRound/, up to 7 drafts a step (the K a request's acceptance picks), 0.47 GB of card memory; prompt lookup inside it on
+12:b70-serve: Inkling-2-Mini on http://127.0.0.1:8093, Inkling 2 Mini (inkling2 chat format), 1 card, max_len 40960, eos [200006], prefill l0 (chunk 4096), spec DFlash 2 (packed int4 g64), kv cache bf16
+13:b70-serve: ready on http://127.0.0.1:8093 - model Inkling-2-Mini; parallel 1 card; speculative decoding dflash, K <= 7 adaptive per request, lookup inside dflash; context 40960 ids; prefix cache 4 GiB of system RAM
+  serve dflash prose     {'completion_tokens': 128, 'prompt_tokens': 50, 'total_tokens': 178} | 128 ids kept | begins: ' By eight the ferry would be full. By nine the whole town wo'
+  serve dflash code      {'completion_tokens': 128, 'prompt_tokens': 76, 'total_tokens': 204} | 128 ids kept | begins: '\n\ndef lerp(a, b, t):\n    return a + (b - a) * t\n\ndef lerp_co'
+  serve dflash cjk       {'completion_tokens': 128, 'prompt_tokens': 46, 'total_tokens': 174} | 128 ids kept | begins: '️\n\n我把行李放在座位上，打开手机看了一眼航班和船期。时间不多，但足够把心收回来。我想起上次离开这座城市时，也是这样站在'
+after the requests GPUActive 27.06 GiB, pool 0.00 GiB, MemAvailable 27.48 GiB
+stopped: b70-serve gone within 2 s of the signal; GPUActive 1.69 GiB, pool 21.29 GiB, MemAvailable 31.96 GiB
+  port server dflash    prose     request: prompt 50 ids (0 cached, 50 read), first token after 0.45 s = 111 t/s read; 128 ids generated in 2.93 s = 43.3 t/s
+  port server dflash    code      request: prompt 76 ids (0 cached, 76 read), first token after 0.61 s = 125 t/s read; 128 ids generated in 2.62 s = 48.4 t/s
+  port server dflash    cjk       request: prompt 46 ids (0 cached, 46 read), first token after 0.35 s = 130 t/s read; 128 ids generated in 5.63 s = 22.5 t/s
+END 2026-12-28 11:19:42, on battery, battery 73%

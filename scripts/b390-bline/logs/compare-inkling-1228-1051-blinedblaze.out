@@ -1,0 +1,11 @@
+end:   MemAvailable 53.29 GiB, GPUReclaim 0.01 GiB (freed 30976 MiB)
+=== 2026-12-28 11:14:36, B-Line, the DBlaze-FT-V4 drafter (/home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/DBlaze-FT-V4) in place of the MTP head: on battery, battery 75%; before the start GPUActive 1.69 GiB, pool 0.01 GiB, MemAvailable 53.29 GiB
+ready after 95 s; then GPUActive 21.30 GiB, pool 0.00 GiB, MemAvailable 33.17 GiB
+6:inkling2: native DFlare drafter loaded (/home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/DBlaze-FT-V4/mtp.safetensors, depth=5, weights=int4-w4g128, shared_lm_head=1)
+  bline dblaze prose     first token 0.215 s | prompt 50 | 18.1 tok/s | 8 ids kept
+  bline dblaze prose     first token 0.243 s | prompt 50 | 35.2 tok/s | 128 ids kept
+  bline dblaze code      first token 0.286 s | prompt 76 | 28.9 tok/s | 128 ids kept
+  bline dblaze cjk       first token 0.221 s | prompt 46 | 12.4 tok/s | 128 ids kept
+after the DBlaze-FT-V4 requests GPUActive 21.28 GiB, pool 0.03 GiB, MemAvailable 33.18 GiB
+stopped with exit 0
+END 2026-12-28 11:16:44, on battery, battery 74%

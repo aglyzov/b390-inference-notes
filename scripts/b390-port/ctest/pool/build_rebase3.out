@@ -1,0 +1,21 @@
+=== 2026-12-27 20:54:29: b390-port at d5dc858e, 0 files changed in the tree ===
+[1826/1838] Building CXX object tests/CMakeFiles/muse_pool_test.dir/runtime/muse_pool_test.cc.o
+[1827/1838] Linking CXX executable tests/muse_rows_exact_test
+[1828/1838] Linking CXX executable tests/muse_pool_test
+[1829/1838] Building CXX object tests/CMakeFiles/inkling_server_test.dir/server/inkling_server_test.cc.o
+[1830/1838] Linking CXX executable tests/inkling_server_test
+[1831/1838] Building CXX object tests/CMakeFiles/qwen4exp_adapter_compile.dir/cli/qwen4exp_adapter_compile.cc.o
+[1832/1838] Building CXX object tests/CMakeFiles/engine_features_test.dir/cli/engine_features_test.cc.o
+[1833/1838] Linking CXX executable tests/engine_features_test
+[1834/1838] Building CXX object tests/CMakeFiles/d1_audio_server_test.dir/server/d1_audio_server_test.cc.o
+[1835/1838] Linking CXX executable tests/d1_audio_server_test
+[1836/1838] Building CXX object tests/CMakeFiles/muse_server_test.dir/server/muse_server_test.cc.o
+[1837/1838] Linking CXX executable tests/muse_server_test
+main build: ninja exit 0 after 366 s
+main build, host tests: ctest exit 0; 348 passed, 0 skipped, 0 failed (100% tests passed out of 348)
+[471/474] Linking CXX executable tests/engine_features_test
+[472/474] Building CXX object tests/CMakeFiles/muse_server_test.dir/server/muse_server_test.cc.o
+[473/474] Linking CXX executable tests/muse_server_test
+kernels-off build: exit 0 after 170 s
+kernels-off build, host tests: ctest exit 0; 348 passed, 0 skipped, 0 failed (100% tests passed out of 348)
+END 2026-12-27 21:06:13, battery 34%

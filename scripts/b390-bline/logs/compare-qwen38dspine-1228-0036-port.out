@@ -1,0 +1,11 @@
+=== 2026-12-28 00:35:38, the port by b70-decode on /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ: on mains, battery 100%; before it GPUActive 1.86 GiB, pool 9.05 GiB, MemAvailable 45.04 GiB
+end:   MemAvailable 53.93 GiB, GPUReclaim 0.00 GiB (freed 40192 MiB)
+port dflash.prose: exit 0 in 70 s; generate: 128 ids, 14.49 t/s, 69.04 ms/token (--spec dflash, K 15, greedy); GPUActive 1.84 GiB, pool 22.43 GiB, MemAvailable 31.67 GiB
+{"wall_s": 70.4, "gen_tokens": 128, "tok_s": 14.49, "ms_per_token": 69.04}
+end:   MemAvailable 54.01 GiB, GPUReclaim 0.00 GiB (freed 40448 MiB)
+port dflash.code: exit 0 in 75 s; generate: 128 ids, 49.56 t/s, 20.18 ms/token (--spec dflash, K 15, greedy); GPUActive 1.86 GiB, pool 4.90 GiB, MemAvailable 49.16 GiB
+{"wall_s": 74.8, "gen_tokens": 128, "tok_s": 49.56, "ms_per_token": 20.18}
+end:   MemAvailable 53.90 GiB, GPUReclaim 0.23 GiB (freed 40192 MiB)
+port dflash.cjk: exit 0 in 46 s; generate: 128 ids, 11.96 t/s, 83.60 ms/token (--spec dflash, K 15, greedy); GPUActive 1.97 GiB, pool 29.28 GiB, MemAvailable 24.66 GiB
+{"wall_s": 46.1, "gen_tokens": 128, "tok_s": 11.96, "ms_per_token": 83.6}
+END 2026-12-28 00:39:25, on mains, battery 100%

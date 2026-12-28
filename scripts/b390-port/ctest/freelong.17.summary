@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 60: pf_dequant_slab_test
+1/1 Test #60: pf_dequant_slab_test .............   Passed    1.44 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   1.48 sec

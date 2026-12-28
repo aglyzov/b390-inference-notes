@@ -1,0 +1,55 @@
+xenithium-bench: http://127.0.0.1:8093/v1, model Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ, context 40960, KV pool not reported; suite custom (5 scenarios) -> /home/smart/local/inference/scripts/b390-bline/bench-runs/20261228-011205-port-qwen38
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics no
+  runs on: not reported (pass --gpu NAME, --tp N)
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. quality: the short questions done
+  .. calibrated prose text: 3.34 characters per token
+  .. quality: the long-context questions done
+
+== Answer quality (greedy, one checkable answer per question)   [quality: 146 s, 34 requests]
+  category    correct  score %
+  arithmetic  6/6      -
+  reasoning   6/6      -
+  code        6/6      -
+  extraction  6/6      -
+  format      6/6      -
+  context     4/4      -
+  all         -        100
+  .. calibrated code text: 2.98 characters per token
+  .. needle: 32,000 tokens done
+
+== A fact stated once in a long document (found = 1)   [needle: 67 s, 1 requests]
+  depth   found  prompt tokens  TTFT ms  prefill tok/s
+  32,000  1/1    31,292         54,411   575
+  note: skipped (past the endpoint's context of 40,960 tokens): 128,000, 250,000
+  .. repeat: done
+
+== The same request again (identical = 1)   [repeat: 101 s, 9 requests]
+  case                                         identical
+  greedy                                       2/2
+  sampled, one seed                            2/2
+  greedy, 16,000 tokens (then from the cache)  2/2
+  .. structured: done
+
+== JSON-schema constrained output   [structured: 38 s, 3 requests]
+  schema     decode tok/s  TTFT ms  tok/update  update gap ms  valid JSON
+  catalogue  21.6          8.32     1           0.01           3/3
+  .. tool-calls: read-file right
+  .. tool-calls: search-code right
+  .. tool-calls: run-tests right
+  .. tool-calls: weather right
+  .. tool-calls: ticket right
+  .. tool-calls: no-tool right
+
+== An agent's tool calls (function calling, greedy)   [tool-calls: 20 s, 11 requests]
+  task         TTFT ms  reply ms  right call  valid arguments  answer TTFT ms  answer right  all right %
+  read-file    3,863    3,863     1/1         1/1              393             1/1           -
+  search-code  3,815    3,815     1/1         1/1              283             1/1           -
+  run-tests    1,003    1,003     1/1         1/1              266             1/1           -
+  weather      1,366    1,366     1/1         1/1              260             1/1           -
+  ticket       1,602    1,602     1/1         1/1              180             1/1           -
+  no-tool      392      554       1/1         -                -               1/1           -
+  all          -        -         -           -                -               -             100
+
+xenithium-bench: done in 372 s, 0 failed request(s); run /home/smart/local/inference/scripts/b390-bline/bench-runs/20261228-011205-port-qwen38

@@ -1,0 +1,17 @@
+end:   MemAvailable 53.96 GiB, GPUReclaim 0.00 GiB (freed 39936 MiB)
+=== 2026-12-28 01:00:55, the port's server, --spec dflash: on mains, battery 100%; before the start GPUActive 1.85 GiB, pool 0.00 GiB, MemAvailable 53.95 GiB
+ready after 40 s; then GPUActive 41.12 GiB, pool 0.02 GiB, MemAvailable 14.48 GiB
+served as: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ
+21:  mtp                     0 B    0.000 GB   (not loaded; --spec mtp loads it)
+29:plan at max_len 40960: model 16.823 GB, kv 2.684 GB, decode state 0.684 GB, prefill scratch 1.030 GB, int8 0.000 GB, drafter 2.396 GB, total 23.618 GB of 38.655 GB; + reserve 1.250 GB = 24.868 GB (RoPE 0.010 GB in model, lazy 0.225 GB in
+33:weights 16.8 GB, KV cache 2.7, decode state 0.7, DFlash drafter 2.4, prefill scratch 1.8,
+36:memory: model 16.823 GB, kv 2.684 GB, decode state 0.684 GB, prefill scratch 14.481 GB, int8 0.000 GB, drafter 2.396 GB, total 37.068 GB of 38.655 GB
+  serve dflash prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: 'I had been in the town for three days, long enough to learn '
+  serve dflash code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  serve dflash cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '我站在船舷边，看着对岸的轮廓一点点清晰起来。风把头发吹乱了，也没人管。\n船靠岸的时候，我跳下舷梯，脚踩在湿漉漉的石板上。'
+after the requests GPUActive 41.33 GiB, pool 0.05 GiB, MemAvailable 14.21 GiB
+stopped: b70-serve gone within 3 s of the signal; GPUActive 1.80 GiB, pool 28.26 GiB, MemAvailable 25.97 GiB
+  port server dflash    prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.25 s = 174 t/s read; 128 ids generated in 9.42 s = 13.5 t/s
+  port server dflash    code      request: prompt 62 ids (0 cached, 62 read), first token after 0.29 s = 215 t/s read; 128 ids generated in 3.14 s = 40.5 t/s
+  port server dflash    cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.25 s = 157 t/s read; 128 ids generated in 10.08 s = 12.6 t/s
+END 2026-12-28 01:02:12, on mains, battery 100%

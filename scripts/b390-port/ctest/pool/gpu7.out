@@ -1,0 +1,7 @@
+=== 2026-12-25 21:33:11, on mains, battery 100%: b390-port at 0daac92d, tree changes 0 ===
+before: MemAvailable 34.32 GiB, MemFree 30.67, GPUActive 1.29, pool 21.63, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2551 3049 3731
+plannable_memory_test: exit 0 after 3 s; 1/1 Test #7: plannable_memory_test ............   Passed    3.20 sec
+  after it: MemAvailable 34.39 GiB, MemFree 30.75, GPUActive 1.29, pool 21.63, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2551 3077 3717
+golden_server_test: exit 0 after 82 s; 1/1 Test #251: golden_server_test ...............   Passed   81.43 sec
+  after it: MemAvailable 35.24 GiB, MemFree 33.50, GPUActive 1.30, pool 21.67, stall avg10=0.29, servers 0, decoders 0, kswapd-runs 8209, thp-fallback 28096, kswapd-scanned 115280188, blocks8-9-10 649 2482 4776
+END 2026-12-25 21:34:36, battery 100%

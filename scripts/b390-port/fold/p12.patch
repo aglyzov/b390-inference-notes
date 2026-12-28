@@ -1,0 +1,49 @@
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 037ee3cb..beb67a85 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -2033,12 +2033,13 @@ if(B70_TOKENIZER_ENABLED)
+ 
+   add_executable(golden_server_test server/golden_server_test.cc)
+   target_include_directories(golden_server_test PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/tests)
+-  target_link_libraries(golden_server_test PRIVATE b70_server)
++  # b70_l0 for the GPU list (l0::Context::gpu_infos): the test skips on a B390
++  target_link_libraries(golden_server_test PRIVATE b70_server b70_l0)
+   add_dependencies(golden_server_test b70-serve b70-decode)
+   add_test(NAME golden_server_test COMMAND golden_server_test
+     $<TARGET_FILE:b70-serve> $<TARGET_FILE:b70-decode> ${CMAKE_SOURCE_DIR}/tests/golden/prompts
+     ${B70_TEST_SNAPSHOT})
+-  set_tests_properties(golden_server_test PROPERTIES TIMEOUT 600)
++  set_tests_properties(golden_server_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+ 
+   # Host sampling: the sampler function alone, over
+   # synthetic logits rows -- no device, no checkpoint, no Engine instantiated.
+diff --git a/tests/server/golden_server_test.cc b/tests/server/golden_server_test.cc
+index 3cb612a9..6af74fb9 100644
+--- a/tests/server/golden_server_test.cc
++++ b/tests/server/golden_server_test.cc
+@@ -23,6 +23,9 @@
+ #include <nlohmann/json.hpp>
+ #include <spawn.h>
+ 
++#include "l0/context.h"
++#include "l0/gpu_info.h"
++
+ extern char** environ;
+ 
+ namespace {
+@@ -214,6 +217,14 @@ int main(int argc, char** argv) {
+ 
+   pid_t server = -1;
+   try {
++    // An Arc B390 plans against what the host has available: b70-serve takes all of it, so b70-decode has no room
++    // beside it; and with the server stopped first, its memory stays in the driver's pool (/proc/meminfo's GPUReclaim),
++    // which that figure leaves out. Skipped there.
++    const std::vector<l0::GpuInfo> gpus = l0::Context::gpu_infos();
++    if (!gpus.empty() && l0::is_b390(gpus[0].device_id)) {
++      std::printf("SKIP: an Arc B390's memory is the host's; the server and b70-decode cannot be resident together\n");
++      return 77;
++    }
+     const std::string serve = argv[1];
+     const std::string decode = argv[2];
+     const std::string prompts = argv[3];

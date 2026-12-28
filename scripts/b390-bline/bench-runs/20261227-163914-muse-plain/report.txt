@@ -1,0 +1,18 @@
+xenithium-bench run 20261227-163914-muse-plain
+  endpoint http://127.0.0.1:8092/v1, model xenithium, context 40,960 tokens, KV pool 40,960 tokens
+  runs on 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1, suite custom, seed 1, sampling T 0.70 / top-p 0.95 / top-k 20, thinking default, replies natural, corpus engine v4 13373ca1b8581df7, 330 s
+
+== Prompt processing by depth (prefix cache defeated)   [prefill: 121 s, 6 requests]
+  kind  depth   prompt tokens  TTFT ms  prefill tok/s
+  code  2,000   2,109          2,659    793
+  code  8,000   8,001          9,233    866
+  code  32,000  31,043         39,158   793
+  note: skipped (past the endpoint's context of 40,960 tokens): 64,000, 128,000, 250,000
+  note: server: its prefix cache served 0 of 89936 prompt tokens
+
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 209 s, 3 requests]
+  depth   prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000  32,341         41,717        7.20          1.01        138            637          32,256
+  note: skipped (past the endpoint's context of 40,960 tokens): 109,000, 250,000
+  note: server: its prefix cache served 64512 of 97023 prompt tokens

@@ -1,0 +1,16 @@
+b70-serve: on a B390 the prefix cache fits the VRAM limit
+
+The prefix cache is pinned host memory, which on a B390 is the same RAM the
+card's plan comes out of, so the VRAM limit has to cover it too or the limit
+is not one. cli::prefix_cache_may says what the cache may take: what the
+host has available and, under a limit, no more than the limit leaves beside
+what the process holds (l0::held_memory: every allocation through l0::Mem,
+counted where they are made and freed). `auto` is sized on it and says so; a
+size given explicitly beyond it is pinned as asked, with a warning that
+names the VRAM limit. The server and tests/cli/prefix_cache_size_test.cc
+call that one function: the test covers the limit's leaving less than the
+host has, the host's having less, a limit already full and none given.
+
+The driver's own per-process figures (/proc/<pid>/fdinfo) are not that
+number: a fresh 256 MiB allocation adds 256 GiB to them, and a freed
+allocation does not come off.

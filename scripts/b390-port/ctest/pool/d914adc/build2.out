@@ -1,0 +1,21 @@
+=== 2026-12-25 17:47:16: b390-port at 7b770340, 6 files changed in the tree ===
+[725/737] Linking CXX executable tests/dflash_sampled_slots_test
+[726/737] Building CXX object tests/CMakeFiles/inkling2_tp_pool_test.dir/runtime/inkling2_tp_pool_test.cc.o
+[727/737] Building CXX object tests/CMakeFiles/vision_sidecar_test.dir/vision/sidecar_test.cc.o
+[728/737] Building CXX object tests/CMakeFiles/inkling2_slots_test.dir/cli/inkling2_slots_test.cc.o
+[729/737] Linking CXX executable tests/vision_sidecar_test
+[730/737] Linking CXX executable tests/inkling2_tp_pool_test
+[731/737] Linking CXX executable tests/inkling2_slots_test
+[732/737] Building CXX object tests/CMakeFiles/qwen4exp_adapter_compile.dir/cli/qwen4exp_adapter_compile.cc.o
+[733/737] Building CXX object tests/CMakeFiles/golden_server_test.dir/server/golden_server_test.cc.o
+[734/737] Linking CXX executable tests/golden_server_test
+[735/737] Building CXX object tests/CMakeFiles/d1_audio_server_test.dir/server/d1_audio_server_test.cc.o
+[736/737] Linking CXX executable tests/d1_audio_server_test
+main build: ninja exit 0 after 166 s
+main build, host tests: ctest exit 0; 318 passed, 0 skipped, 0 failed (100% tests passed out of 318)
+[167/170] Linking CXX executable tests/engine_adapter_test
+[168/170] Building CXX object src/cli/CMakeFiles/b70-serve.dir/b70_serve.cc.o
+[169/170] Linking CXX executable src/cli/b70-serve
+kernels-off build: exit 0 after 104 s
+kernels-off build, host tests: ctest exit 0; 318 passed, 0 skipped, 0 failed (100% tests passed out of 318)
+END 2026-12-25 17:52:31, battery 81%

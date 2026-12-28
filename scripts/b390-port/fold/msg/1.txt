@@ -1,0 +1,8 @@
+Hardware gate: the Arc B390 passes and runs the ptl-h build only
+
+The B390 (0xB080) is Panther Lake's integrated Xe3 GPU: experimental, one
+card, with the system's memory as its own. Its kernels are built for ocloc
+device ptl-h. A binary of another die still loads there - the runtime
+compiles it again from the IR a binary carries - so the build's target is
+checked from the kernel directory's stamp for every card, as it was for the
+D270, instead of waiting for an error that does not come.

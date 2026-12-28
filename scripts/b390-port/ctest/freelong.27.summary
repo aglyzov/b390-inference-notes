@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 91: attn_verify_dpas_test
+1/1 Test #91: attn_verify_dpas_test ............   Passed   56.32 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  56.39 sec

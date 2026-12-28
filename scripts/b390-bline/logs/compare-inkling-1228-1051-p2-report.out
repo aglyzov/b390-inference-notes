@@ -1,0 +1,34 @@
+=== decode speed, tok/s: greedy ids after the same prompt (the port's server reads the same text) ===
+prompt    B-Line plain      B-Line DFlare 5   port srv plain    port DFlash 2     B-Line DBlaze-FT-V4
+prose     17.6              38.3              24.1              48.3              35.1              
+code      18.1              29.3              23.8              47.2              27.4              
+cjk       18.6              12.5              24.5              24.6              13.4              
+--- tokens a step: the prompts in the order above ---
+prose      B-Line DFlare 5 4.00 | port DFlash 2 4.57 | B-Line DBlaze-FT-V4 4.00
+code       B-Line DFlare 5 3.20 | port DFlash 2 4.57 | B-Line DBlaze-FT-V4 3.20
+cjk        B-Line DFlare 5 1.31 | port DFlash 2 1.06 (93 without a draft) | B-Line DBlaze-FT-V4 1.36
+--- first token, s ---
+prose      B-Line plain 0.214 | B-Line DFlare 5 0.221 | port srv plain 0.320 | port DFlash 2 0.340 | B-Line DBlaze-FT-V4 0.238
+code       B-Line plain 0.263 | B-Line DFlare 5 0.310 | port srv plain 0.550 | port DFlash 2 0.720 | B-Line DBlaze-FT-V4 0.239
+cjk        B-Line plain 0.224 | B-Line DFlare 5 0.209 | port srv plain 0.320 | port DFlash 2 0.310 | B-Line DBlaze-FT-V4 0.208
+long       B-Line plain 6.107 | port srv plain 2.870
+long32k    B-Line plain 60.545 | port srv plain 27.150
+--- the prompt pass, tok/s ---
+bline.plain        long       3940 tokens to the first token in 6.11 s = 645 tok/s
+port srv plain     long       3940 ids read, first token after 2.87 s = 1371 tok/s
+bline.plain        long32k    33862 tokens to the first token in 60.54 s = 559 tok/s
+port srv plain     long32k    33862 ids read, first token after 27.15 s = 1247 tok/s
+
+=== a drafter against the plain run of its engine (greedy: every id the same) ===
+  bline.mtp    prose     against plain: ALIKE ONLY THE FIRST 21 of 128 and 128
+  bline.mtp    code      against plain: ALIKE ONLY THE FIRST 31 of 128 and 128
+  bline.mtp    cjk       against plain: ALIKE ONLY THE FIRST 43 of 128 and 128
+  bline.dblaze prose     against plain: ALIKE ONLY THE FIRST 21 of 128 and 128
+  bline.dblaze code      against plain: ALIKE ONLY THE FIRST 31 of 128 and 128
+  bline.dblaze cjk       against plain: ALIKE ONLY THE FIRST 46 of 128 and 128
+  serve.dflash prose     against plain: identical, 128 ids
+  serve.dflash code      against plain: identical, 128 ids
+  serve.dflash cjk       against plain: identical, 128 ids
+
+=== the same prompt, token for token: where two runs first differ ===
+  (no pairs.json in this folder: its texts were not made)

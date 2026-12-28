@@ -1,0 +1,34 @@
+end:   MemAvailable 52.65 GiB, GPUReclaim 0.00 GiB (freed 31744 MiB)
+=== 2026-12-28 11:19:55, B-Line for the decoding and the scoring: on battery, battery 73%; before the start GPUActive 1.69 GiB, pool 0.00 GiB, MemAvailable 52.65 GiB
+ready after 41 s; then GPUActive 20.83 GiB, pool 0.00 GiB, MemAvailable 33.74 GiB
+decoded 31 sequences, judged 12 pairs
+  bline.dblaze     cjk       128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.75 nats a token
+  bline.dblaze     code      128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.17 nats a token
+  bline.dblaze     prose     128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.24 nats a token
+  bline.plain      cjk       128 tokens: the model would have taken 123 of them ( 96 %), 128 lie in its top five; 0.89 nats a token
+  bline.plain      code      128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.17 nats a token
+  bline.plain      long       16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 0.01 nats a token
+  bline.plain      long32k    16 tokens: the model would have taken  13 of them ( 81 %),  16 lie in its top five; 1.69 nats a token
+  bline.plain      prose     128 tokens: the model would have taken 127 of them ( 99 %), 128 lie in its top five; 0.25 nats a token
+  port.dflash      cjk       128 tokens: the model would have taken 123 of them ( 96 %), 128 lie in its top five; 0.85 nats a token
+  port.dflash      code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.16 nats a token
+  port.dflash      prose     128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.24 nats a token
+  port.mtp         cjk       128 tokens: the model would have taken 123 of them ( 96 %), 128 lie in its top five; 0.85 nats a token
+  port.mtp         code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.16 nats a token
+  port.mtp         prose     128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.24 nats a token
+  port.off         cjk       128 tokens: the model would have taken 123 of them ( 96 %), 128 lie in its top five; 0.85 nats a token
+  port.off         code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.16 nats a token
+  port.off         long       16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 0.01 nats a token
+  port.off         long32k    16 tokens: the model would have taken   9 of them ( 56 %),  16 lie in its top five; 1.76 nats a token
+  port.off         prose     128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.24 nats a token
+  serve.dflash     cjk       128 tokens: the model would have taken 123 of them ( 96 %), 128 lie in its top five; 0.85 nats a token
+  serve.dflash     code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.16 nats a token
+  serve.dflash     prose     128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.24 nats a token
+  serve.off        cjk       128 tokens: the model would have taken 123 of them ( 96 %), 128 lie in its top five; 0.85 nats a token
+  serve.off        code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.16 nats a token
+  serve.off        long       16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 0.01 nats a token
+  serve.off        long32k    16 tokens: the model would have taken   9 of them ( 56 %),  16 lie in its top five; 1.75 nats a token
+  serve.off        prose     128 tokens: the model would have taken 128 of them (100 %), 128 lie in its top five; 0.24 nats a token
+after it GPUActive 20.83 GiB, pool 0.03 GiB, MemAvailable 33.60 GiB
+stopped with exit 0
+END 2026-12-28 11:32:39, on battery, battery 63%

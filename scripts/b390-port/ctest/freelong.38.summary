@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 76: gdn_scan_default_dispatch_test
+1/1 Test #76: gdn_scan_default_dispatch_test ...   Passed    0.94 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.98 sec

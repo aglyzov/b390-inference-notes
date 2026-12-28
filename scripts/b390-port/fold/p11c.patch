@@ -1,0 +1,15 @@
+diff --git a/docs/01-hardware.md b/docs/01-hardware.md
+index e1654919..9bf8af35 100644
+--- a/docs/01-hardware.md
++++ b/docs/01-hardware.md
+@@ -95,8 +95,8 @@ and keeps nothing back: on a 64 GB host with the desktop running, about 57 GB. `
+ caps what it may hold in all: weights, KV cache, prompt-pass buffers and `b70-serve`'s prefix cache alike, which is
+ sized last, from what the buffers leave. The startup line shows the figure, and names the limit when it is what the
+ figure is: `card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 32.2 GB, of the host's memory, by
+---memory-gb`. With Qwen3.8-27B at a 64k context and no limit the server holds about 45 GiB and leaves such a host
+-about 8 GiB.
++the memory limit`. With Qwen3.8-27B at a 64k context and no limit the server holds about 45 GiB and leaves such a
++host about 8 GiB.
+ 
+ Memory an earlier run freed stays in the driver's reclaimable pool (`GPUReclaim` in `/proc/meminfo`; measured on
+ Linux 7.4), which `MemAvailable` does not count, so the next start plans against the smaller figure and may refuse

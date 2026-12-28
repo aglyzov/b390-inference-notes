@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 780: d1_audio_server_test
+1/1 Test #780: d1_audio_server_test .............   Passed   10.82 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  10.82 sec*proc (1 test)
+lfm3          =  10.82 sec*proc (1 test)
+
+Total Test time (real) =  10.83 sec

@@ -1,0 +1,10 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 139: replay_determinism_test
+1/1 Test #139: replay_determinism_test ..........   Passed   52.32 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  52.32 sec*proc (1 test)
+
+Total Test time (real) =  52.34 sec

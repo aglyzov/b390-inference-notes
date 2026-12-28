@@ -1,0 +1,37 @@
+end:   MemAvailable 53.87 GiB, GPUReclaim 0.00 GiB (freed 39936 MiB)
+=== 2026-12-28 00:40:48, B-Line for the decoding and the scoring: on mains, battery 100%; before the start GPUActive 1.81 GiB, pool 0.00 GiB, MemAvailable 53.87 GiB
+ready after 69 s; then GPUActive 28.44 GiB, pool 0.04 GiB, MemAvailable 27.15 GiB
+decoded 34 sequences, judged 15 pairs
+  bline.dspine     cjk       128 tokens: the model would have taken 125 of them ( 98 %), 128 lie in its top five; 0.69 nats a token
+  bline.dspine     code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.23 nats a token
+  bline.dspine     prose     128 tokens: the model would have taken 124 of them ( 97 %), 128 lie in its top five; 0.76 nats a token
+  bline.plain      cjk       128 tokens: the model would have taken 125 of them ( 98 %), 128 lie in its top five; 0.69 nats a token
+  bline.plain      code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.23 nats a token
+  bline.plain      long       16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 0.01 nats a token
+  bline.plain      long32k    16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 1.08 nats a token
+  bline.plain      prose     128 tokens: the model would have taken 124 of them ( 97 %), 128 lie in its top five; 0.76 nats a token
+  port.dflash      cjk       128 tokens: the model would have taken 111 of them ( 87 %), 128 lie in its top five; 0.86 nats a token
+  port.dflash      code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.18 nats a token
+  port.dflash      prose     128 tokens: the model would have taken 119 of them ( 93 %), 128 lie in its top five; 0.75 nats a token
+  port.mtp         cjk       128 tokens: the model would have taken 111 of them ( 87 %), 128 lie in its top five; 0.86 nats a token
+  port.mtp         code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.18 nats a token
+  port.mtp         prose     128 tokens: the model would have taken 119 of them ( 93 %), 128 lie in its top five; 0.75 nats a token
+  port.off         cjk       128 tokens: the model would have taken 111 of them ( 87 %), 128 lie in its top five; 0.86 nats a token
+  port.off         code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.18 nats a token
+  port.off         long       16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 0.01 nats a token
+  port.off         long32k    16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 1.08 nats a token
+  port.off         prose     128 tokens: the model would have taken 119 of them ( 93 %), 128 lie in its top five; 0.75 nats a token
+  serve.dflash     cjk       128 tokens: the model would have taken 114 of them ( 89 %), 128 lie in its top five; 0.85 nats a token
+  serve.dflash     code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.15 nats a token
+  serve.dflash     prose     128 tokens: the model would have taken 116 of them ( 91 %), 128 lie in its top five; 0.89 nats a token
+  serve.mtp        cjk       128 tokens: the model would have taken 114 of them ( 89 %), 128 lie in its top five; 0.85 nats a token
+  serve.mtp        code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.15 nats a token
+  serve.mtp        prose     128 tokens: the model would have taken 116 of them ( 91 %), 128 lie in its top five; 0.89 nats a token
+  serve.off        cjk       128 tokens: the model would have taken 114 of them ( 89 %), 128 lie in its top five; 0.85 nats a token
+  serve.off        code      128 tokens: the model would have taken 126 of them ( 98 %), 128 lie in its top five; 0.15 nats a token
+  serve.off        long       16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 0.01 nats a token
+  serve.off        long32k    16 tokens: the model would have taken  16 of them (100 %),  16 lie in its top five; 1.08 nats a token
+  serve.off        prose     128 tokens: the model would have taken 116 of them ( 91 %), 128 lie in its top five; 0.89 nats a token
+after it GPUActive 28.46 GiB, pool 0.18 GiB, MemAvailable 26.89 GiB
+stopped with exit 0
+END 2026-12-28 01:00:43, on mains, battery 100%

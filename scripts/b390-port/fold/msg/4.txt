@@ -1,0 +1,18 @@
+A limit on what the engine may hold: --max-vram-gb, B70_MAX_VRAM_GB
+
+The engine takes a card's memory, or on a B390 all the host has available,
+and keeps nothing back. --max-vram-gb N caps the video memory (VRAM) it may
+hold, GiB: weights, the KV cache and the prompt-pass buffers. The cap comes
+from the command line or from B70_MAX_VRAM_GB; the flag wins, and 0 on it is
+no limit. l0::Context::memory_bytes() is then the lesser of the card's
+figure and of the cap, for the hardware gate and for every plan, and the
+card line names the cap when it is what the figure is: "by the VRAM limit",
+whichever of the two gave it. Both programs apply it before anything asks a
+card.
+
+The cap is of video memory and its names say so: the engine holds memory on
+the host as well that it does not touch, the tokenizer, the load's buffers
+and the host experts of the MoE models. cli/vram_limit.h is header-only and
+device-free. vram_limit_test covers the parsing, the precedence and the call
+into the engine; a bad value on the flag is refused by the flags parser like
+any integer's. hardware_pair_test covers the card line.

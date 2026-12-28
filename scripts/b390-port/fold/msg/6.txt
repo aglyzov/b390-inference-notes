@@ -1,0 +1,6 @@
+Docs: the Arc B390
+
+docs/01-hardware.md gets the card's section: it runs alone on the ptl-h
+build, built from source; its memory is the host's, so the plan is what the
+host has available, within --max-vram-gb; and the numbers measured on one.
+The card lists in the README and the two usage texts name it.

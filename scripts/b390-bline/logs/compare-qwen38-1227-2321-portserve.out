@@ -1,0 +1,52 @@
+end:   MemAvailable 53.90 GiB, GPUReclaim 0.02 GiB (freed 35584 MiB)
+=== 2026-12-28 00:28:30, the port's server, --spec off: on mains, battery 100%; before the start GPUActive 1.81 GiB, pool 0.02 GiB, MemAvailable 53.90 GiB
+ready after 40 s; then GPUActive 39.89 GiB, pool 0.00 GiB, MemAvailable 15.71 GiB
+served as: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ
+21:  mtp                     0 B    0.000 GB   (not loaded; --spec mtp loads it)
+42:b70-serve: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ on http://127.0.0.1:8093, max_len 40960, eos [248046, 248044], prefill backend l0, mtp 0, lm_head int8, kv cache bf16
+43:b70-serve: ready on http://127.0.0.1:8093 - model Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ; parallel 1 card; speculative decoding off; context 40960 ids; prefix cache 4 GiB of system RAM
+  serve off    prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: 'I had been in the town for three days, long enough to learn '
+  serve off    code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  serve off    cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '我站在船舷边，看着对岸的轮廓一点点清晰起来。风把头发吹乱了，也没人管。\n船靠岸的时候，我跳下舷梯，脚踩在湿漉漉的石板上。'
+  serve off    long      {'completion_tokens': 16, 'prompt_tokens': 2800, 'total_tokens': 2816} | 16 ids kept | begins: 'The harbour at dawn was quiet enough to hear the ropes creak'
+  serve off    long32k   {'completion_tokens': 16, 'prompt_tokens': 32769, 'total_tokens': 32785} | 16 ids kept | begins: '6 is\n`222222222222'
+after the requests GPUActive 40.07 GiB, pool 0.05 GiB, MemAvailable 15.42 GiB
+stopped: b70-serve gone within 2 s of the signal; GPUActive 1.86 GiB, pool 30.80 GiB, MemAvailable 23.34 GiB
+  port server off       prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.24 s = 180 t/s read; 128 ids generated in 17.76 s = 7.2 t/s
+  port server off       code      request: prompt 62 ids (0 cached, 62 read), first token after 0.24 s = 254 t/s read; 128 ids generated in 17.70 s = 7.2 t/s
+  port server off       cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.23 s = 168 t/s read; 128 ids generated in 17.66 s = 7.2 t/s
+  port server off       long      request: prompt 2800 ids (0 cached, 2800 read), first token after 4.03 s = 695 t/s read; 16 ids generated in 2.48 s = 6.1 t/s
+  port server off       long32k   request: prompt 32769 ids (0 cached, 32769 read), first token after 54.95 s = 596 t/s read; 16 ids generated in 2.79 s = 5.4 t/s
+end:   MemAvailable 53.75 GiB, GPUReclaim 0.00 GiB (freed 43520 MiB)
+=== 2026-12-28 00:31:38, the port's server, --spec mtp: on mains, battery 100%; before the start GPUActive 1.84 GiB, pool 0.00 GiB, MemAvailable 53.74 GiB
+ready after 40 s; then GPUActive 41.41 GiB, pool 0.00 GiB, MemAvailable 14.25 GiB
+served as: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ
+41:spec: round costs from the model's table (a verify of 2 / 3 / 4 rows 1.04 / 1.07 / 1.10 plain steps, the draft pass 0.13 a draft), not timed: a request's ids do not depend on the machine's timing
+43:b70-serve: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ on http://127.0.0.1:8093, max_len 40960, eos [248046, 248044], prefill backend l0, mtp auto, max 3, lm_head int8, kv cache bf16
+45:spec mtp: prompt lookup inside MTP - ENTER a match of >= 8 ids, STAY while a verify keeps >= 3 (and a match of >= 3 remains), K 3 lookup drafts
+46:spec mtp: long lookup runs - up to 63 drafts in one 64-row verify while a run keeps them (64 rows up to 90112 keys, 32 rows beyond); a match of >= 2 ids enters when the head's first two drafts agree with it; the 32- and 64-row lists capt
+  serve mtp    prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: 'I had been in the town for three days, long enough to learn '
+  serve mtp    code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  serve mtp    cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '我站在船舷边，看着对岸的轮廓一点点清晰起来。风把头发吹乱了，也没人管。\n船靠岸的时候，我跳下舷梯，脚踩在湿漉漉的石板上。'
+after the requests GPUActive 41.42 GiB, pool 0.03 GiB, MemAvailable 14.17 GiB
+stopped: b70-serve gone within 3 s of the signal; GPUActive 1.81 GiB, pool 20.45 GiB, MemAvailable 33.79 GiB
+  port server mtp       prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.27 s = 160 t/s read; 128 ids generated in 10.70 s = 11.9 t/s
+  port server mtp       code      request: prompt 62 ids (0 cached, 62 read), first token after 0.25 s = 249 t/s read; 128 ids generated in 4.57 s = 27.8 t/s
+  port server mtp       cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.23 s = 166 t/s read; 128 ids generated in 11.63 s = 10.9 t/s
+end:   MemAvailable 53.52 GiB, GPUReclaim 0.11 GiB (freed 40448 MiB)
+=== 2026-12-28 00:33:12, the port's server, --spec dflash: on mains, battery 100%; before the start GPUActive 1.81 GiB, pool 0.13 GiB, MemAvailable 53.53 GiB
+ready after 42 s; then GPUActive 41.16 GiB, pool 0.00 GiB, MemAvailable 13.88 GiB
+served as: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ
+21:  mtp                     0 B    0.000 GB   (not loaded; --spec mtp loads it)
+29:plan at max_len 40960: model 16.823 GB, kv 2.684 GB, decode state 0.558 GB, prefill scratch 1.030 GB, int8 0.000 GB, drafter 1.656 GB, total 22.752 GB of 38.655 GB; + reserve 1.250 GB = 24.002 GB (RoPE 0.010 GB in model, lazy 0.225 GB in
+33:weights 16.8 GB, KV cache 2.7, decode state 0.6, DFlash drafter 1.7, prefill scratch 1.8,
+36:memory: model 16.823 GB, kv 2.684 GB, decode state 0.558 GB, prefill scratch 15.382 GB, int8 0.000 GB, drafter 1.656 GB, total 37.104 GB of 38.655 GB
+  serve dflash prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: 'I had been in the town for three days, long enough to learn '
+  serve dflash code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  serve dflash cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '我站在船舷边，看着对岸的轮廓一点点清晰起来。风把头发吹乱了，也没人管。\n船靠岸的时候，我跳下舷梯，脚踩在湿漉漉的石板上。'
+after the requests GPUActive 41.37 GiB, pool 0.07 GiB, MemAvailable 14.10 GiB
+stopped: b70-serve gone within 3 s of the signal; GPUActive 1.81 GiB, pool 9.09 GiB, MemAvailable 45.12 GiB
+  port server dflash    prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.26 s = 168 t/s read; 128 ids generated in 7.77 s = 16.3 t/s
+  port server dflash    code      request: prompt 62 ids (0 cached, 62 read), first token after 0.26 s = 242 t/s read; 128 ids generated in 3.42 s = 37.1 t/s
+  port server dflash    cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.25 s = 159 t/s read; 128 ids generated in 13.00 s = 9.8 t/s
+END 2026-12-28 00:34:32, on mains, battery 100%

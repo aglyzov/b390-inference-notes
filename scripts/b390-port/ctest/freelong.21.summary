@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 14: pf_int8_test
+1/1 Test #14: pf_int8_test .....................   Passed    6.41 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   6.45 sec

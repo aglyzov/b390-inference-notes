@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 17: linear_i8_test
+1/1 Test #17: linear_i8_test ...................   Passed    2.75 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   2.79 sec

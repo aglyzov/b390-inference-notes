@@ -1,0 +1,34 @@
+=== 2026-12-28 02:44:16, the port by b70-decode on /home/smart/local/models/Muse-Glimmer-1.5-30B-INT4: on mains, battery 100%; before it GPUActive 1.62 GiB, pool 22.17 GiB, MemAvailable 31.42 GiB
+end:   MemAvailable 53.36 GiB, GPUReclaim 0.00 GiB (freed 43776 MiB)
+port off.prose: exit 0 in 39 s; tg: 127 ids in 16858.2 ms (7.53 t/s, 132.74 ms/tok); GPUActive 1.61 GiB, pool 14.84 GiB, MemAvailable 38.67 GiB
+{"wall_s": 39.1, "prompt_pass": [[43, 211.63]], "gen_tokens": 127, "tok_s": 7.53, "ms_per_token": 132.74}
+end:   MemAvailable 53.28 GiB, GPUReclaim 0.00 GiB (freed 43776 MiB)
+port off.code: exit 0 in 38 s; tg: 127 ids in 17086.2 ms (7.43 t/s, 134.54 ms/tok); GPUActive 1.61 GiB, pool 14.84 GiB, MemAvailable 38.77 GiB
+{"wall_s": 38.3, "prompt_pass": [[54, 283.15]], "gen_tokens": 127, "tok_s": 7.43, "ms_per_token": 134.54}
+end:   MemAvailable 52.90 GiB, GPUReclaim 0.00 GiB (freed 43776 MiB)
+port off.cjk: exit 0 in 38 s; tg: 127 ids in 16902.9 ms (7.51 t/s, 133.09 ms/tok); GPUActive 1.62 GiB, pool 14.84 GiB, MemAvailable 38.68 GiB
+{"wall_s": 37.8, "prompt_pass": [[44, 259.12]], "gen_tokens": 127, "tok_s": 7.51, "ms_per_token": 133.09}
+end:   MemAvailable 53.23 GiB, GPUReclaim 0.00 GiB (freed 43520 MiB)
+port dflash.prose: exit 0 in 36 s; tg: 127 ids in 11116.7 ms (11.42 t/s, 87.53 ms/tok) | dflash 69 rounds, 58/338 drafts accepted (17.2; GPUActive 1.59 GiB, pool 16.80 GiB, MemAvailable 36.27 GiB
+{"wall_s": 35.7, "prompt_pass": [[43, 234.69]], "gen_tokens": 127, "tok_s": 11.42, "ms_per_token": 87.53}
+end:   MemAvailable 53.18 GiB, GPUReclaim 0.03 GiB (freed 43264 MiB)
+port dflash.code: exit 0 in 34 s; tg: 127 ids in 4565.0 ms (27.82 t/s, 35.95 ms/tok) | dflash 26 rounds, 101/214 drafts accepted (47.2; GPUActive 1.61 GiB, pool 16.80 GiB, MemAvailable 36.72 GiB
+{"wall_s": 33.7, "prompt_pass": [[54, 266.92]], "gen_tokens": 127, "tok_s": 27.82, "ms_per_token": 35.95}
+end:   MemAvailable 53.13 GiB, GPUReclaim 0.06 GiB (freed 43008 MiB)
+port dflash.cjk: exit 0 in 46 s; tg: 127 ids in 17487.4 ms (7.26 t/s, 137.70 ms/tok) | dflash 125 rounds, 2/13 drafts accepted (15.4%; GPUActive 1.62 GiB, pool 16.80 GiB, MemAvailable 36.68 GiB
+{"wall_s": 45.7, "prompt_pass": [[44, 228.77]], "gen_tokens": 127, "tok_s": 7.26, "ms_per_token": 137.7}
+port uncapped.prose: exit 0; ; GPUActive 1.61 GiB, pool 16.80 GiB, MemAvailable 36.57 GiB
+end:   MemAvailable 53.10 GiB, GPUReclaim 0.08 GiB (freed 42752 MiB)
+port off.long: exit 0 in 71 s; tg: 15 ids in 2000.5 ms (7.50 t/s, 133.37 ms/tok); GPUActive 1.61 GiB, pool 30.58 GiB, MemAvailable 23.07 GiB
+{"wall_s": 70.7, "prompt_pass": [[3240, 497.35]], "gen_tokens": 15, "tok_s": 7.5, "ms_per_token": 133.37}
+end:   MemAvailable 53.11 GiB, GPUReclaim 0.30 GiB (freed 43008 MiB)
+port off.long32k: exit 0 in 123 s; tg: 15 ids in 2059.8 ms (7.28 t/s, 137.32 ms/tok); GPUActive 1.69 GiB, pool 18.62 GiB, MemAvailable 35.20 GiB
+{"wall_s": 123.5, "prompt_pass": [[29946, 480.63]], "gen_tokens": 15, "tok_s": 7.28, "ms_per_token": 137.32}
+end:   MemAvailable 53.11 GiB, GPUReclaim 0.00 GiB (freed 43776 MiB)
+port bench.bf16: exit 0 in 199 s; ; GPUActive 1.68 GiB, pool 3.82 GiB, MemAvailable 50.08 GiB
+{"wall_s": 199.2}
+end:   MemAvailable 53.40 GiB, GPUReclaim 0.00 GiB (freed 43264 MiB)
+port bench.int8: exit 0 in 107 s; ; GPUActive 1.68 GiB, pool 14.92 GiB, MemAvailable 38.97 GiB
+{"wall_s": 107.1}
+--- the bench rows ---
+END 2026-12-28 02:58:56, on mains, battery 100%

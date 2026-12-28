@@ -1,0 +1,20 @@
+    Start  3: copy_test
+1/8 Test  #3: copy_test ........................   Passed    0.22 sec
+    Start  4: launch_test
+2/8 Test  #4: launch_test ......................   Passed    0.10 sec
+    Start  5: scratch_reserve_test
+3/8 Test  #5: scratch_reserve_test .............   Passed    0.10 sec
+    Start  6: scratch_size_test
+4/8 Test  #6: scratch_size_test ................   Passed    0.78 sec
+    Start  7: arg_capture_test
+5/8 Test  #7: arg_capture_test .................   Passed    0.08 sec
+    Start  8: event_test
+6/8 Test  #8: event_test .......................   Passed    0.09 sec
+    Start  9: host_lock_test
+7/8 Test  #9: host_lock_test ...................   Passed    0.11 sec
+    Start 10: context_test
+8/8 Test #10: context_test .....................   Passed    0.16 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   1.70 sec

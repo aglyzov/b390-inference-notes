@@ -1,0 +1,11 @@
+end:   MemAvailable 53.67 GiB, GPUReclaim 0.10 GiB (freed 768 MiB)
+=== 2026-12-28 00:39:26, B-Line, the DSpine b16 drafter (/home/smart/local/models/b-line/Qwen3.8-27B-DSpine-b16) in place of the MTP head: on mains, battery 100%; before the start GPUActive 1.95 GiB, pool 0.10 GiB, MemAvailable 53.68 GiB
+ready after 35 s; then GPUActive 31.78 GiB, pool 0.01 GiB, MemAvailable 23.48 GiB
+8:server: qwen35 model loaded in 21.3 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8, prefill chunk 2048 (attention int8-fast, W4 a8), lm_head int8, draft rows auto, W4 split 1024 items; DFlash 2 drafter /home/smart/local/models/b-line/
+  bline dspine prose     first token 0.164 s | prompt 42 | 21.2 tok/s | 8 ids kept
+  bline dspine prose     first token 0.177 s | prompt 42 | 15.8 tok/s | 128 ids kept
+  bline dspine code      first token 0.193 s | prompt 61 | 37.8 tok/s | 128 ids kept
+  bline dspine cjk       first token 0.177 s | prompt 38 | 11.8 tok/s | 128 ids kept
+after the DSpine b16 requests GPUActive 31.78 GiB, pool 0.03 GiB, MemAvailable 23.61 GiB
+stopped with exit 0
+END 2026-12-28 00:40:36, on mains, battery 100%

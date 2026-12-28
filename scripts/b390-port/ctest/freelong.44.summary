@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 153: prefill_scratch_fp32_operands_test
+1/1 Test #153: prefill_scratch_fp32_operands_test ...   Passed    0.10 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.15 sec

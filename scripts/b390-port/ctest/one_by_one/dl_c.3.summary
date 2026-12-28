@@ -1,0 +1,10 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 800: inkling2_snapshot_test
+1/1 Test #800: inkling2_snapshot_test ...........   Passed  192.97 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+inkling    = 192.97 sec*proc (1 test)
+
+Total Test time (real) = 192.99 sec

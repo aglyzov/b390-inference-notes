@@ -1,0 +1,44 @@
+xenithium-bench run 20261227-212351-qwen4-dblaze
+  endpoint http://127.0.0.1:8092/v1, model xenithium, context 40,960 tokens, KV pool 40,960 tokens
+  runs on 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1, suite quick, seed 1, sampling T 0.70 / top-p 0.95 / top-k 20, thinking default, replies natural, corpus engine v4 13373ca1b8581df7, 734 s
+  headline: decode 68.9 tok/s (the benchmark mix of the categories); agentic mix 65.9 tok/s
+
+== Single-stream decode by category (sampled)   [decode: 335 s, 56 requests]
+  category       decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)
+  chat           45.9          155 / 167               2.75        57.8 / 61.8
+  code           63.8          180 / 196               3.82        58.3 / 60.6
+  reasoning      67.1          136 / 151               3.60        53.1 / 60.0
+  math           108           125 / 144               5.66        52.8 / 54.2
+  prose          53.5          125 / 140               2.78        52.2 / 52.9
+  json           82.9          155 / 175               4.44        54.4 / 59.2
+  edit           81.5          161 / 210               4.59        55.3 / 56.4
+  summary        77.1          165 / 192               4           54.2 / 61.0
+  benchmark mix  68.9          -                       -           -
+  agentic mix    65.9          -                       -           -
+  note: the benchmark mix is the weighted mean of the categories' median rates
+  note: the agentic mix is the rate its mix of tokens comes out at (a weighted harmonic mean)
+  note: server: 3.53 tokens per speculative step over 5937 steps
+  note: server: its prefix cache served 0 of 6985 prompt tokens
+
+== Concurrent streams (closed loop, sampled)   [concurrency: 350 s, 64 requests]
+  streams  decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)  total tok/s
+  1        60.1          133 / 173               3.17        51.7 / 54.1                   60.3
+  4        85.3          15,105 / 50,881         4.59        52.3 / 58.1                   66.1
+  8        79.0          19,711 / 36,519         4.18        53.1 / 59.1                   70.8
+  note: server: 3.54 tokens per speculative step over 6488 steps
+  note: server: its prefix cache served 0 of 7736 prompt tokens
+
+== Prompt processing by depth (prefix cache defeated)   [prefill: 20 s, 3 requests]
+  kind  depth   prompt tokens  TTFT ms  prefill tok/s
+  code  2,000   2,032          892      2,278
+  code  8,000   8,007          3,132    2,556
+  code  32,000  31,362         12,400   2,529
+  note: server: 5.00 tokens per speculative step over 9 steps
+  note: server: its prefix cache served 0 of 49453 prompt tokens
+
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 28 s, 2 requests]
+  depth   prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000  31,363         12,674        51.6          2.84        54.5           140          31,296
+  note: server: 2.84 tokens per speculative step over 281 steps
+  note: server: its prefix cache served 31296 of 62726 prompt tokens

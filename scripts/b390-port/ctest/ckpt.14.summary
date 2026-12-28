@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 156: prefill_int8_test
+1/1 Test #156: prefill_int8_test ................   Passed   50.14 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  50.14 sec*proc (1 test)
+prefill       =  50.14 sec*proc (1 test)
+
+Total Test time (real) =  50.18 sec

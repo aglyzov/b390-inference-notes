@@ -1,0 +1,12 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 679: qwen4_moe_dflash_int4_one_test
+1/1 Test #679: qwen4_moe_dflash_int4_one_test ...   Passed   54.82 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  54.82 sec*proc (1 test)
+dflash        =  54.82 sec*proc (1 test)
+qwen4exp      =  54.82 sec*proc (1 test)
+
+Total Test time (real) =  54.85 sec

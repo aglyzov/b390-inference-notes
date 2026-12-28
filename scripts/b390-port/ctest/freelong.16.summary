@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 66: pf_attn_test
+1/1 Test #66: pf_attn_test .....................   Passed    0.30 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.34 sec

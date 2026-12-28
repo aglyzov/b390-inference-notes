@@ -1,0 +1,2 @@
+Inkling prompt: 2000 ids, 1414.35 t/s, 1414.08 ms to first id (4096-row chunks)
+| b70-decode unknown Inkling DSpark on | 2000 | 128 | 20.51 | 48.76 |

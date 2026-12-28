@@ -1,0 +1,59 @@
+=== decode speed, tok/s: greedy ids after the same prompt (the port's server reads the same text) ===
+prompt    B-Line plain      port b70-decode   port srv plain    port DFlash 2     B-Line DBlaze-P8  
+prose     7.6               7.5               7.5               11.6              16.1              
+code      7.6               7.4               7.7               31.8              46.1              
+cjk       7.7               7.5               7.6               8.3               12.8              
+--- tokens a step: the prompts in the order above ---
+prose      port DFlash 2 1.97 | B-Line DBlaze-P8 2.78
+code       port DFlash 2 5.12 | B-Line DBlaze-P8 8.00
+cjk        port DFlash 2 1.31 | B-Line DBlaze-P8 2.29
+--- first token, s ---
+prose      B-Line plain 0.180 | port srv plain 0.180 | port DFlash 2 0.190 | B-Line DBlaze-P8 0.162
+code       B-Line plain 0.164 | port srv plain 0.180 | port DFlash 2 0.190 | B-Line DBlaze-P8 0.162
+cjk        B-Line plain 0.163 | port srv plain 0.180 | port DFlash 2 0.180 | B-Line DBlaze-P8 0.168
+long       B-Line plain 3.534 | port srv plain 37.090
+long32k    B-Line plain 36.016 | port srv plain 65.450
+--- the prompt pass, tok/s ---
+port.bench.bf16    2000: 466, 8000: 506, 32000: 484
+port.bench.int8    2000: 1349, 8000: 1245, 32000: 1110
+bline.plain        long       3240 tokens to the first token in 3.53 s = 917 tok/s
+port srv plain     long       3240 ids read, first token after 37.09 s = 87 tok/s
+bline.plain        long32k    29946 tokens to the first token in 36.02 s = 831 tok/s
+port srv plain     long32k    29946 ids read, first token after 65.45 s = 458 tok/s
+
+=== a drafter against the plain run of its engine (greedy: every id the same) ===
+  bline.dblaze prose     against plain: ALIKE ONLY THE FIRST 6 of 128 and 128
+  bline.dblaze code      against plain: ALIKE ONLY THE FIRST 23 of 128 and 128
+  bline.dblaze cjk       against plain: ALIKE ONLY THE FIRST 4 of 128 and 128
+  serve.dflash prose     against plain: identical, 128 ids
+  serve.dflash code      against plain: identical, 128 ids
+  serve.dflash cjk       against plain: identical, 128 ids
+
+=== the same prompt, token for token: where two runs first differ ===
+prose      bline.plain  against port.off    : the first 6 of 128 and 128 ids alike
+    ...y warmed its engines. By seven the market would be loud again. By noon the tide would turn
+    bline.plain: ' and the boats would leave for the deep water.\n\nMara stood on the quay with a clipboard she did not need. She had been counting the same things for twenty years: how many boats, how many hands, how many crates of fish, how many eu'
+    port.off: '.\n\nMara stood at the edge of the quay with a clipboard she did not need. She had been mayor for eleven months, long enough to learn that a town does not run on plans. It runs on small, stubborn decisions made before the coffee is '
+prose      serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+prose      bline.plain  against bline.dblaze: the first 6 of 128 and 128 ids alike
+    ...y warmed its engines. By seven the market would be loud again. By noon the tide would turn
+    bline.plain: ' and the boats would leave for the deep water.\n\nMara stood on the quay with a clipboard she did not need. She had been counting the same things for twenty years: how many boats, how many hands, how many crates of fish, how many eu'
+    bline.dblaze: '.\n\nMara stood on the quay with a clipboard she did not need. She had been hired to do something no one could quite name: make the port feel like a place again, not just a place things pass through. The council wanted more visitors'
+code       bline.plain  against port.off    : the first 23 of 128 and 128 ids alike
+    ...urn out\n\n\ndef _validate(values, lo, hi):\n    if lo > hi:\n        raise ValueError("lo must
+    bline.plain: ' be <= hi")\n    for v in values:\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            raise TypeError("values must be int or float, not bool")\n\n\ndef clamp_report(values, lo, hi):\n    _validate(values, lo,'
+    port.off: ' not exceed hi")\n    for v in values:\n        if v < lo or v > hi:\n            raise ValueError("value %r outside [%r, %r]" % (v, lo, hi))\n\n\ndef _validate_k(k):\n    if k < 1:\n        raise ValueError("k must be >= 1")\n\n\ndef _valid'
+code       serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+code       bline.plain  against bline.dblaze: the first 23 of 128 and 128 ids alike
+    ...urn out\n\n\ndef _validate(values, lo, hi):\n    if lo > hi:\n        raise ValueError("lo must
+    bline.plain: ' be <= hi")\n    for v in values:\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            raise TypeError("values must be int or float, not bool")\n\n\ndef clamp_report(values, lo, hi):\n    _validate(values, lo,'
+    bline.dblaze: ' not exceed hi")\n    for v in values:\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            raise TypeError("values must be int or float, got %r" % (v,))\n\n\ndef clamp(values, lo, hi):\n    _validate(values, '
+cjk        bline.plain  against port.off    : the first 4 of 128 and 128 ids alike
+    ...<|begin_of_text|>清晨的码头很安静，只能听见缆绳摩擦系缆桩的声音。海鸥在防波堤上换着位置，渡轮正在预热引擎。🌊⛴️\n	\n这
+    bline.plain: '就是我喜欢的清晨——\n没有人催促，没有人打扰，\n只有海风、阳光和慢慢醒来的城市。\n\t\n我喜欢在这样的时刻，\n把自己放进风里，\n让思绪像海浪一样，\n一波一波地涌上来，又退下去。\n\t\n清晨的码头，\n是属于我的小小世界。\n\t\n你喜欢清晨的码头吗？\n\t\n#清晨的码头 #海风 #渡轮 #海鸥 #城市清晨 #慢生活 #治愈风景 #码头日常 #海边清晨 #'
+    port.off: '时，码头上的一位老船长，穿着深蓝色的工装，站在甲板边，望着远处起伏的海面，嘴里叼着一根没点燃的烟。他的手里拿着一本旧的航海日志，封面已经磨得发亮。\n\t\n“小伙子，你是来送人的吗？”他问。\n\t\n“嗯，我送我妈去对岸看病。”我回答。\n\t\n老船长点点头，掏出一枚旧的船票，递给我：“这是我年轻时坐船'
+cjk        serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+cjk        bline.plain  against bline.dblaze: the first 4 of 128 and 128 ids alike
+    ...<|begin_of_text|>清晨的码头很安静，只能听见缆绳摩擦系缆桩的声音。海鸥在防波堤上换着位置，渡轮正在预热引擎。🌊⛴️\n	\n这
+    bline.plain: '就是我喜欢的清晨——\n没有人催促，没有人打扰，\n只有海风、阳光和慢慢醒来的城市。\n\t\n我喜欢在这样的时刻，\n把自己放进风里，\n让思绪像海浪一样，\n一波一波地涌上来，又退下去。\n\t\n清晨的码头，\n是属于我的小小世界。\n\t\n你喜欢清晨的码头吗？\n\t\n#清晨的码头 #海风 #渡轮 #海鸥 #城市清晨 #慢生活 #治愈风景 #码头日常 #海边清晨 #'
+    bline.dblaze: '是一张很适合做“清晨出海”氛围图的照片：没有夸张的海浪，没有人潮，只有光、雾、船和码头。适合做旅行日记封面、航海主题海报、清晨出海的氛围图。\n\t\n📸 拍摄信息\n- 拍摄时间：清晨\n- 拍摄地点：码头\n- 拍摄设备：手机\n- 拍摄模式：自动\n- 拍摄参数：自动曝光 / 自动对焦\n- 拍摄角度：低角度仰拍\n- 拍摄构图：前景缆绳'

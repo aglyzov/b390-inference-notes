@@ -1,0 +1,25 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 818: muse_dflash_test
+1/1 Test #818: muse_dflash_test .................***Failed   71.15 sec
+FAIL prose K=7 token 32: got 341 != ref 1936
+muse_dflash_test: attached drafter in 3.86 s (1.83 GiB device)
+
+=== Speculative greedy K=3 (M=4 verify), 64 tokens ===
+  [PASS] prose | plain   7.4 t/s -> spec  10.7 t/s (1.45x) | avg_acc 0.80/3 (35 rounds) | draft 22.99 ms, verify 143.33 ms, commit 1.62 ms
+  [PASS] code  | plain   7.5 t/s -> spec  19.2 t/s (2.55x) | avg_acc 2.15/3 (20 rounds) | draft 23.14 ms, verify 138.80 ms, commit 1.79 ms
+  [PASS] cjk   | plain   7.6 t/s -> spec   8.1 t/s (1.06x) | avg_acc 0.35/3 (46 rounds) | draft 23.56 ms, verify 140.92 ms, commit 1.65 ms
+
+=== Speculative greedy K=7 (M=8 verify), 64 tokens ===
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+checkpoint    =  71.15 sec*proc (1 test)
+muse_gpu      =  71.15 sec*proc (1 test)
+
+Total Test time (real) =  71.19 sec
+
+The following tests FAILED:
+	818 - muse_dflash_test (Failed)                         checkpoint muse_gpu
+Errors while running CTest

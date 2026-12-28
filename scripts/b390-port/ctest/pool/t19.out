@@ -1,0 +1,41 @@
+=== 2026-12-25 21:34:45: b390-port at 0daac92d; on mains, battery 100%; before it MemAvailable 35.2, pool 21.6 GiB; drafter /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/ ===
+--- pass 1: plain ---
+plain_prose_1: exit 0 after 52 s; generate: 128 ids, 6.83 t/s, 146.50 ms/token (100.0% of it inside the fence)
+plain_code_1: exit 0 after 33 s; generate: 128 ids, 6.91 t/s, 144.63 ms/token (100.0% of it inside the fence)
+plain_cjk_1: exit 0 after 29 s; generate: 128 ids, 6.90 t/s, 144.94 ms/token (100.0% of it inside the fence)
+--- pass 1: the MTP head ---
+mtp_prose_1: exit 0 after 26 s; generate: 128 ids, 10.66 t/s, 93.81 ms/token (--spec mtp auto, greedy)
+mtp_code_1: exit 0 after 34 s; generate: 128 ids, 18.05 t/s, 55.39 ms/token (--spec mtp auto, greedy)
+mtp_cjk_1: exit 0 after 84 s; generate: 128 ids, 9.53 t/s, 104.94 ms/token (--spec mtp auto, greedy)
+--- pass 1: the DFlash 2 drafter ---
+dflash_prose_1: exit 0 after 54 s; generate: 128 ids, 16.61 t/s, 60.22 ms/token (--spec dflash, K 7, greedy)
+dflash_code_1: exit 0 after 49 s; generate: 128 ids, 38.80 t/s, 25.78 ms/token (--spec dflash, K 7, greedy)
+dflash_cjk_1: exit 0 after 51 s; generate: 128 ids, 9.12 t/s, 109.70 ms/token (--spec dflash, K 7, greedy)
+--- pass 2: plain ---
+plain_prose_2: exit 0 after 51 s; generate: 128 ids, 6.78 t/s, 147.52 ms/token (100.0% of it inside the fence)
+plain_code_2: exit 0 after 50 s; generate: 128 ids, 6.89 t/s, 145.07 ms/token (100.0% of it inside the fence)
+plain_cjk_2: exit 0 after 45 s; generate: 128 ids, 6.77 t/s, 147.61 ms/token (100.0% of it inside the fence)
+--- pass 2: the MTP head ---
+mtp_prose_2: exit 0 after 42 s; generate: 128 ids, 10.68 t/s, 93.65 ms/token (--spec mtp auto, greedy)
+mtp_code_2: exit 0 after 24 s; generate: 128 ids, 18.07 t/s, 55.34 ms/token (--spec mtp auto, greedy)
+mtp_cjk_2: exit 0 after 44 s; generate: 128 ids, 9.33 t/s, 107.17 ms/token (--spec mtp auto, greedy)
+--- pass 2: the DFlash 2 drafter ---
+dflash_prose_2: exit 0 after 49 s; generate: 128 ids, 16.56 t/s, 60.40 ms/token (--spec dflash, K 7, greedy)
+dflash_code_2: exit 0 after 50 s; generate: 128 ids, 38.73 t/s, 25.82 ms/token (--spec dflash, K 7, greedy)
+dflash_cjk_2: exit 0 after 40 s; generate: 128 ids, 9.14 t/s, 109.41 ms/token (--spec dflash, K 7, greedy)
+--- the greedy ids with a drafter against the plain run's, pass by pass ---
+pass 1 prose mtp: identical
+pass 1 prose dflash: identical
+pass 1 code mtp: identical
+pass 1 code dflash: identical
+pass 1 cjk mtp: identical
+pass 1 cjk dflash: identical
+pass 2 prose mtp: identical
+pass 2 prose dflash: identical
+pass 2 code mtp: identical
+pass 2 code dflash: identical
+pass 2 cjk mtp: identical
+pass 2 cjk dflash: identical
+after it MemAvailable 51.1, pool 5.8 GiB
+kernel GPU fault lines in the last 60 minutes: 0
+END 21:48:12

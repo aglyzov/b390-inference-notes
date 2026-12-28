@@ -1,0 +1,32 @@
+diff --git a/src/cli/hardware_check.h b/src/cli/hardware_check.h
+index 9b4a5b6c..0b5666d9 100644
+--- a/src/cli/hardware_check.h
++++ b/src/cli/hardware_check.h
+@@ -78,7 +78,7 @@ inline std::string card_line(const l0::GpuInfo& gpu, uint32_t index, size_t limi
+                      model ? model->name : gpu.name, hex4(gpu.device_id), gpu.xe_cores, gpu.eus,
+                      gpu.max_clock_mhz, gpu.memory_bytes / 1e9,
+                      l0::is_b390(gpu.device_id) ? ", of the host's memory" : "",
+-                     limit != 0 && gpu.memory_bytes == limit ? ", by --memory-gb" : "",
++                     limit != 0 && gpu.memory_bytes == limit ? ", by the memory limit" : "",
+                      v ? std::format(", GuC interface {}.{}.{}", v >> 16, (v >> 8) & 0xff, v & 0xff) : "");
+ }
+ 
+diff --git a/tests/cli/hardware_pair_test.cc b/tests/cli/hardware_pair_test.cc
+index 40551d7d..f7907e21 100644
+--- a/tests/cli/hardware_pair_test.cc
++++ b/tests/cli/hardware_pair_test.cc
+@@ -198,12 +198,12 @@ int main() {
+   {
+     CHECK(cli::card_line(make_b70(), 0, 0).ends_with(", 32.5 GB"));
+     CHECK(cli::card_line(make_b70(), 0, 64ull << 30).ends_with(", 32.5 GB"));
+-    CHECK(cli::card_line(make_b70(), 0, 32530000000ull).ends_with(", 32.5 GB, by --memory-gb"));
++    CHECK(cli::card_line(make_b70(), 0, 32530000000ull).ends_with(", 32.5 GB, by the memory limit"));
+     auto b390 = make_b70(10ull << 30);
+     b390.device_id = 0xB080;
+     b390.name = "Intel(R) Arc(TM) Graphics";
+     CHECK(cli::card_line(b390, 0, 12ull << 30).ends_with(", 10.7 GB, of the host's memory"));
+-    CHECK(cli::card_line(b390, 0, 10ull << 30).ends_with(", 10.7 GB, of the host's memory, by --memory-gb"));
++    CHECK(cli::card_line(b390, 0, 10ull << 30).ends_with(", 10.7 GB, of the host's memory, by the memory limit"));
+   }
+ 
+   std::printf("hardware_pair_test: all 3-card and 4-card pairing checks passed\n");

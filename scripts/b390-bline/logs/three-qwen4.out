@@ -1,0 +1,58 @@
+=== 2026-12-27 15:21:30, qwen4-v1.5.11: /home/smart/local/src/b-line/build/xenithium-server, sha256 c8a920b66493, port 8092, variants qwen4-plain qwen4-mtp; on mains, battery 74%
+=== 2026-12-27 15:21:30, qwen4-v1.5.11.qwen4-plain: on mains, battery 74%; before the start GPUActive 1.64 GiB, pool 0.00 GiB, MemAvailable 53.82 GiB
+ready after 65 s; then GPUActive 31.43 GiB, pool 0.00 GiB, MemAvailable 23.34 GiB
+--- the server's lines on memory, the plan and the drafter ---
+4:card 0: unknown card (not in the card table): 12 Xe cores, 58.1 GiB; budgets use its own memory, the kernels its cores; Intel(R) Arc(TM) B390 GPU at 0000:00:02.0
+6:=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more informat
+7:l0: integrated GPU Intel(R) Arc(TM) B390 GPU: shared system memory; budgets from MemAvailable 44.25 GiB (Level Zero total 58.07 GiB, this process holds 4.53 GiB) less a 4.00 GiB margin (XEN_IGPU_MARGIN_GIB): 40.25 GiB free now
+9:server: prefill trunk GEMMs on oneDNN from 1024 rows per call (--prefill-gemm onednn; 0.095 GiB per card of repack slots)
+16:server: steps of up to 16 rows (step VRAM per card: 223.57 MiB (+0.00 MiB vs 64 rows; head 74.42, qsa 45.66, moe 94.71, act 8.78, tree 0.00, wire 0.00, dflash 0.00, mtp 0.00); host staging: 0.52 MiB total (+0.00 MiB vs 64 rows, mode peer
+17:server: KV pool shared by the slots, 40960 tokens (0.33 / 0.33 GiB on the cards); one request up to 40960 tokens (max_model_len)
+18:server: prefix cache on: up to 129 snapshots of 63.4 MiB (63.4 + 0.0 per card) in 7.98 GiB of pinned host memory, mark from 1024 tokens, live resumes off, resume marks on, slot reserve on
+20:server: warm-up took 8107 ms (step graphs recorded 4, drafter graphs 0)
+21:server: bound-bucket graphs recorded ahead: 0 (step 0, drafter 0) in 0 ms, 2 of 2 buckets, up to 40960 of 40960 tokens; VRAM free 19.345 -> 19.345 GiB
+22:server: rows by the drafts' confidence: off (it needs the DFlash drafter alone and steps of 4-row blocks)
+served as: xenithium
+  warm  first token 0.071 s | prompt 10 tok | gen 8 tok | 31.6 tok/s (31.6 ms/token) | e2e 0.29 s | wall 0.3 s | 26 characters | begins: '\nThis is the warm-up step.'
+  prose first token 0.105 s | prompt 43 tok | gen 128 tok | 31.4 tok/s (31.9 ms/token) | e2e 4.16 s | wall 4.2 s | 536 characters | begins: '      The ship was called the Meridian. It was not'
+  code  first token 0.112 s | prompt 62 tok | gen 128 tok | 31.5 tok/s (31.7 ms/token) | e2e 4.14 s | wall 4.1 s | 437 characters | begins: 'def clamp(values, lo, hi):\n    out = []\n    for v '
+  cjk   first token 0.090 s | prompt 39 tok | gen 128 tok | 30.3 tok/s (33.0 ms/token) | e2e 4.29 s | wall 4.3 s | 174 characters | begins: '\t\n📍 地点： 上海十六铺码头\n📷 设备： 索尼A7M4 + 24-70mm F2.8 GM II\n'
+--- the server's own lines for the requests ---
+server: prefill trunk GEMMs on oneDNN from 1024 rows per call (--prefill-gemm onednn; 0.095 GiB per card of repack slots)
+server: prompt reads run the experts w4a16 (--prefill-moe auto)
+engine: 1 running, 0 waiting; 135 decode steps median 31.14 ms p90 34.06; prefill 115 tokens in 3 calls at 405 tok/s; KV pool 128 / 40960 tokens used, 0 preemptions; prefix cache 0 / 115 prompt tokens hit, 0 snapshots; host RSS 0.8 GiB, 23.3 / 62.2 GiB free
+engine: 1 running, 0 waiting; 214 decode steps median 31.60 ms p90 34.51; prefill 39 tokens in 1 calls at 438 tok/s; KV pool 128 / 40960 tokens used, 0 preemptions; prefix cache 0 / 154 prompt tokens hit, 0 snapshots; host RSS 0.8 GiB, 23.3 / 62.2 GiB free
+after the requests GPUActive 31.43 GiB, pool 0.00 GiB, MemAvailable 23.30 GiB
+stopped with exit 0: server: stopped
+end:   MemAvailable 53.42 GiB, GPUReclaim 0.32 GiB (freed 31232 MiB)
+=== 2026-12-27 15:23:12, qwen4-v1.5.11.qwen4-mtp: on mains, battery 76%; before the start GPUActive 1.63 GiB, pool 0.32 GiB, MemAvailable 53.42 GiB
+ready after 43 s; then GPUActive 32.28 GiB, pool 0.00 GiB, MemAvailable 22.30 GiB
+--- the server's lines on memory, the plan and the drafter ---
+4:card 0: unknown card (not in the card table): 12 Xe cores, 58.1 GiB; budgets use its own memory, the kernels its cores; Intel(R) Arc(TM) B390 GPU at 0000:00:02.0
+6:=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more informat
+7:l0: integrated GPU Intel(R) Arc(TM) B390 GPU: shared system memory; budgets from MemAvailable 41.21 GiB (Level Zero total 58.07 GiB, this process holds 5.24 GiB) less a 4.00 GiB margin (XEN_IGPU_MARGIN_GIB): 37.21 GiB free now
+8:server: model loaded in 32.9 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8-v4; hot experts 10240 of 10240 (whole on the card); graphs on; MTP drafter (depth 2) (draft vocabulary 98432)
+9:server: prefill trunk GEMMs on oneDNN from 1024 rows per call (--prefill-gemm onednn; 0.095 GiB per card of repack slots)
+16:server: steps of up to 16 rows (step VRAM per card: 292.13 MiB (+0.00 MiB vs 64 rows; head 74.42, qsa 45.66, moe 94.71, act 8.78, tree 0.00, wire 0.00, dflash 0.00, mtp 68.56); host staging: 0.52 MiB total (+0.00 MiB vs 64 rows, mode pee
+17:server: KV pool shared by the slots, 40960 tokens (0.37 / 0.37 GiB on the cards); one request up to 40960 tokens (max_model_len)
+18:server: prefix cache on: up to 129 snapshots of 63.4 MiB (63.4 + 0.0 per card) in 7.98 GiB of pinned host memory, mark from 1024 tokens, live resumes off, resume marks on, slot reserve on
+20:server: warm-up took 7274 ms (step graphs recorded 14, drafter graphs 38)
+21:server: bound-bucket graphs recorded ahead: 20 (step 2, drafter 18) in 9 ms, 2 of 2 buckets, up to 40960 of 40960 tokens; VRAM free 18.314 -> 18.293 GiB
+22:server: rows by the drafts' confidence: off (it needs the DFlash drafter alone and steps of 4-row blocks)
+served as: xenithium
+  warm  first token 0.069 s | prompt 10 tok | gen 8 tok | 41.2 tok/s (24.3 ms/token) | e2e 0.24 s | wall 0.2 s | 26 characters | begins: '\nThis is the warm-up step.'
+        drafts 4 of 4 accepted (8 draft tokens)
+  prose first token 0.094 s | prompt 43 tok | gen 128 tok | 38.4 tok/s (26.1 ms/token) | e2e 3.40 s | wall 3.4 s | 536 characters | begins: '      The ship was called the Meridian. It was not'
+        drafts 50 of 77 accepted (154 draft tokens)
+  code  first token 0.117 s | prompt 62 tok | gen 128 tok | 65.5 tok/s (15.3 ms/token) | e2e 2.06 s | wall 2.1 s | 437 characters | begins: 'def clamp(values, lo, hi):\n    out = []\n    for v '
+        drafts 81 of 47 accepted (94 draft tokens)
+  cjk   first token 0.092 s | prompt 39 tok | gen 128 tok | 41.6 tok/s (24.0 ms/token) | e2e 3.14 s | wall 3.1 s | 174 characters | begins: '\t\n📍 地点： 上海十六铺码头\n📷 设备： 索尼A7M4 + 24-70mm F2.8 GM II\n'
+        drafts 56 of 72 accepted (144 draft tokens)
+--- the server's own lines for the requests ---
+server: prefill trunk GEMMs on oneDNN from 1024 rows per call (--prefill-gemm onednn; 0.095 GiB per card of repack slots)
+server: prompt reads run the experts w4a16 (--prefill-moe auto)
+engine: 1 running, 0 waiting; 82 decode steps median 43.61 ms p90 45.70; prefill 115 tokens in 3 calls at 418 tok/s; KV pool 128 / 40960 tokens used, 0 preemptions; prefix cache 0 / 115 prompt tokens hit, 0 snapshots; host RSS 1.0 GiB, 22.3 / 62.2 GiB free
+after the requests GPUActive 32.29 GiB, pool 0.00 GiB, MemAvailable 22.23 GiB
+stopped with exit 0: server: stopped
+kernel GPU fault lines since 2026-12-27 15:21:30: 0
+END 2026-12-27 15:24:18, on mains, battery 77%

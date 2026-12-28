@@ -1,0 +1,21 @@
+=== 2026-12-27 22:03:25, on mains, battery 92%: b390-port at d5dc858e, tree changes 0 ===
+before: MemAvailable 32.23 GiB, MemFree 19.13, GPUActive 1.87, pool 21.65, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 601 2531 2103
+dflash_sampled_slots_behind1_test: exit 0 after 46 s; 1/1 Test #826: dflash_sampled_slots_behind1_test ...   Passed   45.90 sec
+  after it: MemAvailable 32.48 GiB, MemFree 19.36, GPUActive 1.81, pool 21.63, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2600 2103
+dflash_sampled_slots_behind2_test: exit 0 after 42 s; 1/1 Test #827: dflash_sampled_slots_behind2_test ...   Passed   42.01 sec
+  after it: MemAvailable 32.43 GiB, MemFree 19.32, GPUActive 1.88, pool 21.63, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2568 2103
+dflash_sampled_slots_behind3_test: exit 0 after 43 s; 1/1 Test #828: dflash_sampled_slots_behind3_test ...   Passed   42.95 sec
+  after it: MemAvailable 32.54 GiB, MemFree 19.42, GPUActive 1.79, pool 21.65, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2605 2103
+dflash_sampled_slots_planned1_test: exit 0 after 48 s; 1/1 Test #829: dflash_sampled_slots_planned1_test ...   Passed   48.43 sec
+  after it: MemAvailable 32.40 GiB, MemFree 19.26, GPUActive 1.86, pool 21.65, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2560 2104
+dflash_sampled_slots_planned2_test: exit 0 after 43 s; 1/1 Test #830: dflash_sampled_slots_planned2_test ...   Passed   42.91 sec
+  after it: MemAvailable 31.84 GiB, MemFree 18.69, GPUActive 2.52, pool 21.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2236 2104
+dflash_sampled_slots_planned3_test: exit 0 after 43 s; 1/1 Test #831: dflash_sampled_slots_planned3_test ...   Passed   42.94 sec
+  after it: MemAvailable 32.20 GiB, MemFree 19.03, GPUActive 2.19, pool 21.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2403 2105
+dflash_sampled_slots_rows_test: exit 0 after 20 s; 1/1 Test #825: dflash_sampled_slots_rows_test ...   Passed   19.92 sec
+  after it: MemAvailable 31.56 GiB, MemFree 18.40, GPUActive 2.73, pool 21.61, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2141 2105
+dflash_sampled_slots_scheduler_one_test: exit 0 after 13 s; 1/1 Test #833: dflash_sampled_slots_scheduler_one_test ...   Passed   12.73 sec
+  after it: MemAvailable 32.20 GiB, MemFree 19.03, GPUActive 2.09, pool 21.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2451 2105
+dflash_sampled_slots_scheduler_tp_test: exit 0 after 13 s; 1/1 Test #832: dflash_sampled_slots_scheduler_tp_test ...   Passed   12.75 sec
+  after it: MemAvailable 31.74 GiB, MemFree 18.58, GPUActive 2.57, pool 21.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21617, thp-fallback 75213, kswapd-scanned 331562348, blocks8-9-10 599 2187 2104
+END 2026-12-27 22:08:36, battery 94%

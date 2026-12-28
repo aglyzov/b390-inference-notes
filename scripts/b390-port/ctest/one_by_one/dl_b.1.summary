@@ -1,0 +1,57 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 683: qwen4_moe_served_determinism_one_test
+1/1 Test #683: qwen4_moe_served_determinism_one_test ...***Failed  1480.66 sec
+determinism: /home/smart/local/src/intel-arc-inference-server/build/src/cli/b70-serve /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ/snapshots/75250730d420e2bfe6abe0e311fd7f9ee3ec60ce --port 8031 --parallel 1 --max-num-seqs 4
+default greedy: alone again (cold, repeat)             holds 8/8
+default greedy: prefix cache hit on the prompt         PARTS 5/8: t1_define-box@no prefix line t3_rename-loader@no prefix line t5_test-step@no prefix line t2_explain-openai@no prefix line t6_usage-rotation@no prefix line
+  restored: prose -, code -, cjk -, t1_define-box -, t3_rename-loader -, t5_test-step -, t2_explain-openai -, t6_usage-rotation -
+default greedy: prefix cache hit inside an answer      holds 3/3
+  restored: prose -, code -, cjk -
+default greedy: 2 at once vs alone                     holds 8/8
+default greedy: 4 at once vs alone                     holds 8/8
+default greedy: 8 at once vs alone                     holds 8/8
+  system_fingerprint: b70-1.13.0-1d5cbd8d8c1a24ee
+default sampled: alone again (cold, repeat)            holds 8/8
+default sampled: prefix cache hit on the prompt        PARTS 5/8: t1_define-box@no prefix line t3_rename-loader@no prefix line t5_test-step@no prefix line t2_explain-openai@no prefix line t6_usage-rotation@no prefix line
+  restored: prose -, code -, cjk -, t1_define-box -, t3_rename-loader -, t5_test-step -, t2_explain-openai -, t6_usage-rotation -
+default sampled: prefix cache hit inside an answer     holds 3/3
+  restored: prose -, code -, cjk -
+default sampled: 2 at once vs alone                    holds 8/8
+default sampled: 4 at once vs alone                    holds 8/8
+default sampled: 8 at once vs alone                    holds 8/8
+  system_fingerprint: b70-1.13.0-1d5cbd8d8c1a24ee
+determinism: /home/smart/local/src/intel-arc-inference-server/build/src/cli/b70-serve /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ/snapshots/75250730d420e2bfe6abe0e311fd7f9ee3ec60ce --port 8031 --parallel 1 --max-num-seqs 4 --spec off
+spec-off greedy: alone again (cold, repeat)            holds 8/8
+spec-off greedy: prefix cache hit on the prompt        holds 8/8
+  restored: prose cold, code cold, cjk cold, t1_define-box restore 832 of 868, t3_rename-loader restore 2752 of 2776, t5_test-step restore 2688 of 2719, t2_explain-openai restore 896 of 929, t6_usage-rotation restore 960 of 1012
+spec-off greedy: prefix cache hit inside an answer     parts (stated exception) 2/3: code@1 cjk@168
+  restored: prose continue 341 of 344, code continue 379 of 382, cjk continue 333 of 336
+spec-off greedy: 2 at once vs alone                    holds 8/8
+spec-off greedy: 4 at once vs alone                    holds 8/8
+spec-off greedy: 8 at once vs alone                    holds 8/8
+  system_fingerprint: b70-1.13.0-0e8ef397426f9a34
+spec-off sampled: alone again (cold, repeat)           holds 8/8
+spec-off sampled: prefix cache hit on the prompt       holds 8/8
+  restored: prose cold, code cold, cjk cold, t1_define-box restore 832 of 868, t3_rename-loader restore 2752 of 2776, t5_test-step restore 2688 of 2719, t2_explain-openai restore 896 of 929, t6_usage-rotation restore 960 of 1012
+spec-off sampled: prefix cache hit inside an answer    parts (stated exception) 3/3: prose@1 code@63 cjk@1
+  restored: prose continue 341 of 344, code continue 379 of 382, cjk continue 333 of 336
+spec-off sampled: 2 at once vs alone                   holds 8/8
+spec-off sampled: 4 at once vs alone                   holds 8/8
+spec-off sampled: 8 at once vs alone                   holds 8/8
+  system_fingerprint: b70-1.13.0-0e8ef397426f9a34
+greedy alone: default proposer vs spec off             holds 8/8
+sampled alone: default proposer vs spec off            holds 8/8
+determinism: some cells part (above)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+checkpoint    = 1480.66 sec*proc (1 test)
+qwen4exp      = 1480.66 sec*proc (1 test)
+
+Total Test time (real) = 1480.68 sec
+
+The following tests FAILED:
+	683 - qwen4_moe_served_determinism_one_test (Failed)    checkpoint qwen4exp
+Errors while running CTest

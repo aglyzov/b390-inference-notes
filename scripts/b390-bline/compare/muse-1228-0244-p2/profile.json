@@ -1,0 +1,1 @@
+{"profile": "muse", "long": ["long", "long32k"], "block": "dblaze", "prompts": "/home/smart/local/inference/scripts/b390-bline/prompts/muse", "texts": "port", "labels": {"bline_mtp": "B-Line MTP", "bline_block": "B-Line DBlaze-P8", "port_block": "port DBlaze-P8", "port_dflash": "port DFlash 2"}}

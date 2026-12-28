@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 706: inkling2_ops_gpu_test
+1/1 Test #706: inkling2_ops_gpu_test ............   Passed    0.24 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.26 sec

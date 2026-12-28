@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 813: muse_replay_determinism_test
+1/1 Test #813: muse_replay_determinism_test .....   Passed   38.80 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  38.80 sec*proc (1 test)
+muse_gpu      =  38.80 sec*proc (1 test)
+
+Total Test time (real) =  38.82 sec

@@ -1,0 +1,70 @@
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 61.0 GB, of the host's memory, GuC interface 1.46.0
+note: Intel Arc B390 support is experimental
+loader: /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/snapshots/84575a18f209992ef96d819b31f924b489e3d55d/
+  model     qwen3.8 (Qwen3_5ForConditionalGeneration): 64 layers = 48 GDN + 16 FA, MLP intermediate 17408
+  quant     int4 g64 sym desc_act=false (declared), 96 dynamic exclusion rules
+  tensors   2050 language-model + 1 top-level; skipped 333 visual, 15 mtp;
+            dropped 400 qzeros + 400 g_idx (invariants asserted), 0 unconsumed
+  scales    1648 subnormal f16 (exact on device and in f16_to_f32; not an error)
+  linears   305 fused weights, 64 layers
+  int4          12163481600 B   12.163 GB
+  scales          760217600 B    0.760 GB
+  bf16_linear      47185920 B    0.047 GB   (a‖b real rows; 0.063 GB with padding)
+  lm_head        1272391680 B    1.272 GB   (int8 per row + fp32 scales, quantised at load from bf16 in 267 ms)
+  small            10569728 B    0.011 GB   (per-layer blocks + final norm)
+  pad              15728640 B    0.016 GB
+  read/token    14269575168 B   14.270 GB
+  embed          2542796800 B    2.543 GB   (resident, gathered - not per-token)
+  rope              4194304 B    0.004 GB   (resident, ~256 B per token - not per-token)
+  mtp                     0 B    0.000 GB   (not loaded; --spec mtp loads it)
+  total         16816566272 B   16.817 GB
+  W check     14.270 GB vs 14.270 GB expected = 15.519 doc-03 + 0.016 pad + 0.005279 widen -1.270 lm_head
+              widen = 1337344 B RMSNorm fp32 (1+w) + 3941376 B GDN fp32  ->  -0.000%
+  load        21.5 s
+  stages      checks 2.4 s, the embedding 0.7 s, the layers 16.8 s, the head 1.6 s, the MTP head 0.0 s, the last uploads 0.0 s; the uploads' thread copied for 0.8 s, the repack waited 0.0 s for its buffers
+  disk        the layers' 13.178 GB read at 4.60 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.1 s for it
+max_len: 16384 (--max-len)
+plan at max_len 16384: model 16.817 GB, kv 1.074 GB, decode state 0.231 GB, prefill scratch 0.887 GB, int8 0.000 GB, total 19.009 GB of 61.050 GB; + reserve 1.250 GB = 20.259 GB (RoPE 0.004 GB in model, lazy 0.187 GB in prefill scratch)
+prefill chunk cap: 4096 (the plan at this max_len has room for it)
+VRAM, card 0 of 1                                        61.0 GB
+██████████████████▓▒░░·········································|
+weights 16.8 GB, KV cache 1.1, decode state 0.2, prefill scratch 1.6, free 40.1,
+reserve 1.2
+engine: 758 kernels, 19 modules, max_len 16384, 1.26 GB of persistent state, decode attention v2, kv cache bf16
+prefill backend: l0
+prefill: resident bf16 mixer slabs 14.428 GB (the memory the plan leaves free)
+memory: model 16.817 GB, kv 1.074 GB, decode state 0.231 GB, prefill scratch 16.015 GB, int8 0.000 GB, total 34.137 GB of 61.050 GB
+--prefill-length: one untimed 512-id prompt pass first, the engine reset to its loaded state
+pp: 512 ids in 2289.0 ms (223.68 t/s) -- device-side, loader excluded, first prefill launch to the first generated id in cur_token; chunk 4096, 7110 L0 launches, pos 512
+generate: 256 ids, 6.81 t/s, 146.89 ms/token (100.0% of it inside the fence)
+  wall 37604.8 ms, fence 37604.8 ms, host 0.1 ms  (host = wall - fence: argument-free
+  replay, so this is submit + the four bytes of shared memory, nothing else)
+  per token: 146.894 ms total = 146.894 ms fence + 0.000 ms host
+  MBU: 6.81 t/s x 14.270 GB = 97 GB/s of 590 GB/s measured = 16.5%
+       (W is this checkpoint's own read/token, from the loader report above;
+        roofline at 590 GB/s = 41.35 t/s = 24.186 ms/token)
+  dispatch floor (estimated): 758 kernels x 0.52 us = 0.394 ms/token, 0.3% of the fence
+(measured, one run. The recorded figure is the median of three on an idle machine;
+ B70_GIT_SHA names the commit; unset it prints `unknown`.)
+pp: 2048 ids in 5018.9 ms (408.06 t/s) -- device-side, loader excluded, first prefill launch to the first generated id in cur_token; chunk 4096, 8838 L0 launches, pos 2048
+generate: 256 ids, 6.75 t/s, 148.06 ms/token (100.0% of it inside the fence)
+  wall 37904.0 ms, fence 37903.9 ms, host 0.1 ms  (host = wall - fence: argument-free
+  replay, so this is submit + the four bytes of shared memory, nothing else)
+  per token: 148.063 ms total = 148.062 ms fence + 0.000 ms host
+  MBU: 6.75 t/s x 14.270 GB = 96 GB/s of 590 GB/s measured = 16.3%
+       (W is this checkpoint's own read/token, from the loader report above;
+        roofline at 590 GB/s = 41.35 t/s = 24.186 ms/token)
+  dispatch floor (estimated): 758 kernels x 0.52 us = 0.394 ms/token, 0.3% of the fence
+(measured, one run. The recorded figure is the median of three on an idle machine;
+ B70_GIT_SHA names the commit; unset it prints `unknown`.)
+pp: 4096 ids in 6095.1 ms (672.01 t/s) -- device-side, loader excluded, first prefill launch to the first generated id in cur_token; chunk 4096, 11142 L0 launches, pos 4096
+generate: 256 ids, 6.71 t/s, 149.13 ms/token (100.0% of it inside the fence)
+  wall 38176.8 ms, fence 38176.7 ms, host 0.1 ms  (host = wall - fence: argument-free
+  replay, so this is submit + the four bytes of shared memory, nothing else)
+  per token: 149.128 ms total = 149.128 ms fence + 0.000 ms host
+  MBU: 6.71 t/s x 14.270 GB = 96 GB/s of 590 GB/s measured = 16.2%
+       (W is this checkpoint's own read/token, from the loader report above;
+        roofline at 590 GB/s = 41.35 t/s = 24.186 ms/token)
+  dispatch floor (estimated): 758 kernels x 0.52 us = 0.394 ms/token, 0.3% of the fence
+(measured, one run. The recorded figure is the median of three on an idle machine;
+ B70_GIT_SHA names the commit; unset it prints `unknown`.)

@@ -1,0 +1,11 @@
+[76/78] Linking CXX executable src/cli/b70-serve
+[77/78] Building CXX object tests/CMakeFiles/golden_server_test.dir/server/golden_server_test.cc.o
+[78/78] Linking CXX executable tests/golden_server_test
+targeted build: ninja exit 0 at 17:12:30
+=== 2026-12-25 17:12:31, on battery, battery 36%: b390-port at 7b770340, tree changes 10 ===
+before: MemAvailable 56.14 GiB, MemFree 54.65, GPUActive 1.53, pool 0.03, stall avg10=0.00, servers 0, decoders 0
+plannable_memory_test: exit 0 after 46 s; 1/1 Test #6: plannable_memory_test ............   Passed   46.06 sec
+  after it: MemAvailable 56.14 GiB, MemFree 54.63, GPUActive 1.51, pool 0.13, stall avg10=0.28, servers 0, decoders 0
+golden_server_test: exit 8 after 86 s; 1/1 Test #241: golden_server_test ...............***Failed   86.35 sec
+  after it: MemAvailable 33.01 GiB, MemFree 31.89, GPUActive 1.53, pool 23.23, stall avg10=0.00, servers 0, decoders 0
+END 2026-12-25 17:14:43, battery 38%

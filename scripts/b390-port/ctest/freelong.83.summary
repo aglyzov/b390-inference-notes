@@ -1,0 +1,10 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 522: qwen4exp_moe_union_test
+1/1 Test #522: qwen4exp_moe_union_test ..........   Passed    4.06 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+qwen4exp    =   4.06 sec*proc (1 test)
+
+Total Test time (real) =   4.11 sec

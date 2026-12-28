@@ -1,0 +1,14 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 779: d1_pass_packed_w8a8_test
+1/1 Test #779: d1_pass_packed_w8a8_test .........***Skipped   0.03 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =   0.03 sec*proc (1 test)
+lfm3          =   0.03 sec*proc (1 test)
+
+Total Test time (real) =   0.04 sec
+
+The following tests did not run:
+	779 - d1_pass_packed_w8a8_test (Skipped)

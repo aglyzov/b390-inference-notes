@@ -1,0 +1,54 @@
+starting 25 tests at 2026-12-25 20:35:02
+=== 2026-12-25 20:35:02, on mains, battery 100%: b390-port at 0daac92d, tree changes 0 ===
+before: MemAvailable 55.80 GiB, MemFree 51.09, GPUActive 1.28, pool 1.02, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7163, thp-fallback 22129, kswapd-scanned 98169959, blocks8-9-10 1316 3039 9803
+dspine_draft_test: exit 0 after 51 s; 1/1 Test #598: dspine_draft_test ................   Passed   50.70 sec
+  after it: MemAvailable 50.91 GiB, MemFree 46.12, GPUActive 1.25, pool 5.97, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7163, thp-fallback 22129, kswapd-scanned 98169959, blocks8-9-10 1318 3022 8545
+dflash_load_checkpoint_test: exit 0 after 37 s; 1/1 Test #587: dflash_load_checkpoint_test ......   Passed   36.52 sec
+  after it: MemAvailable 35.53 GiB, MemFree 30.70, GPUActive 1.29, pool 20.34, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7163, thp-fallback 22129, kswapd-scanned 98169959, blocks8-9-10 1504 3063 4697
+dflash_profile_test: exit 0 after 25 s; 1/1 Test #599: dflash_profile_test ..............   Passed   25.50 sec
+  after it: MemAvailable 35.34 GiB, MemFree 30.47, GPUActive 1.27, pool 20.37, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7163, thp-fallback 22129, kswapd-scanned 98169959, blocks8-9-10 1462 2953 4567
+d1_pass_packed_bf16_test: exit 0 after 8 s; 1/1 Test #915: d1_pass_packed_bf16_test .........   Passed    7.63 sec
+  after it: MemAvailable 35.31 GiB, MemFree 30.43, GPUActive 1.27, pool 20.37, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7163, thp-fallback 22129, kswapd-scanned 98169959, blocks8-9-10 1459 2794 4623
+d1_pass_packed_w8a8_test: exit 0 after 0 s; 1/1 Test #916: d1_pass_packed_w8a8_test .........***Skipped   0.04 sec
+  after it: MemAvailable 35.33 GiB, MemFree 30.45, GPUActive 1.27, pool 20.37, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7163, thp-fallback 22129, kswapd-scanned 98169959, blocks8-9-10 1459 2794 4623
+d1_audio_server_test: exit 0 after 11 s; 1/1 Test #917: d1_audio_server_test .............   Passed   11.04 sec
+  after it: MemAvailable 34.26 GiB, MemFree 29.35, GPUActive 1.39, pool 20.25, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7163, thp-fallback 22129, kswapd-scanned 98169959, blocks8-9-10 1454 2817 4698
+qwen4_moe_dflash_test: exit 0 after 34 s; 1/1 Test #668: qwen4_moe_dflash_test ............   Passed   33.41 sec
+  after it: MemAvailable 36.06 GiB, MemFree 31.20, GPUActive 1.28, pool 20.80, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7168, thp-fallback 22183, kswapd-scanned 98351174, blocks8-9-10 1790 2942 4412
+qwen4_moe_dflash_seqs_one_test: exit 0 after 55 s; 1/1 Test #676: qwen4_moe_dflash_seqs_one_test ...   Passed   55.51 sec
+  after it: MemAvailable 35.93 GiB, MemFree 31.11, GPUActive 1.29, pool 20.98, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7176, thp-fallback 22285, kswapd-scanned 98679692, blocks8-9-10 1907 2983 4337
+qwen4_moe_dflash_seqs3_one_test: exit 0 after 147 s; 1/1 Test #677: qwen4_moe_dflash_seqs3_one_test ...   Passed  146.17 sec
+  after it: MemAvailable 35.77 GiB, MemFree 30.83, GPUActive 1.29, pool 21.12, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7176, thp-fallback 22285, kswapd-scanned 98679692, blocks8-9-10 1960 3002 4274
+qwen4_moe_dflash_seqs8_one_test: exit 0 after 279 s; 1/1 Test #687: qwen4_moe_dflash_seqs8_one_test ...   Passed  279.46 sec
+  after it: MemAvailable 34.77 GiB, MemFree 29.77, GPUActive 1.27, pool 22.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7176, thp-fallback 22285, kswapd-scanned 98679692, blocks8-9-10 1991 3021 3989
+qwen4_moe_dflash_seqs_kv8_one_test: exit 0 after 56 s; 1/1 Test #678: qwen4_moe_dflash_seqs_kv8_one_test ...   Passed   55.47 sec
+  after it: MemAvailable 34.76 GiB, MemFree 30.64, GPUActive 1.29, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7211, thp-fallback 22891, kswapd-scanned 100242515, blocks8-9-10 1948 3008 4019
+qwen4_moe_dflash_int4_one_test: exit 0 after 31 s; 1/1 Test #690: qwen4_moe_dflash_int4_one_test ...   Passed   31.11 sec
+  after it: MemAvailable 34.74 GiB, MemFree 30.84, GPUActive 1.29, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7220, thp-fallback 23250, kswapd-scanned 100785630, blocks8-9-10 1970 3010 4025
+qwen4_moe_dflash_int4_seqs_one_test: exit 0 after 54 s; 1/1 Test #691: qwen4_moe_dflash_int4_seqs_one_test ...   Passed   53.82 sec
+  after it: MemAvailable 34.75 GiB, MemFree 30.96, GPUActive 1.29, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7225, thp-fallback 23308, kswapd-scanned 100964077, blocks8-9-10 1966 3007 4030
+qwen4_moe_dflash_full_pool3_one_test: exit 0 after 26 s; 1/1 Test #682: qwen4_moe_dflash_full_pool3_one_test ...   Passed   25.74 sec
+  after it: MemAvailable 34.72 GiB, MemFree 31.05, GPUActive 1.29, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7229, thp-fallback 23309, kswapd-scanned 101182449, blocks8-9-10 1997 3025 4004
+qwen4_moe_dflash_full_pool8_one_test: exit 0 after 32 s; 1/1 Test #683: qwen4_moe_dflash_full_pool8_one_test ...   Passed   32.69 sec
+  after it: MemAvailable 34.63 GiB, MemFree 31.28, GPUActive 1.27, pool 22.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7239, thp-fallback 23606, kswapd-scanned 101743909, blocks8-9-10 1993 3010 4011
+qwen4exp_verify_rows_bitwise_test: exit 0 after 153 s; 1/1 Test #698: qwen4exp_verify_rows_bitwise_test ...   Passed  152.81 sec
+  after it: MemAvailable 34.76 GiB, MemFree 31.38, GPUActive 1.29, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7239, thp-fallback 23606, kswapd-scanned 101743909, blocks8-9-10 2009 3027 4007
+qwen4exp_verify_rows_bitwise_images_test: exit 0 after 53 s; 1/1 Test #700: qwen4exp_verify_rows_bitwise_images_test ...   Passed   52.17 sec
+  after it: MemAvailable 34.46 GiB, MemFree 31.07, GPUActive 1.30, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7239, thp-fallback 23606, kswapd-scanned 101743909, blocks8-9-10 2120 3136 3851
+qwen4exp_verify_rows_bitwise_images_int8_test: exit 0 after 53 s; 1/1 Test #701: qwen4exp_verify_rows_bitwise_images_int8_test ...   Passed   53.03 sec
+  after it: MemAvailable 34.50 GiB, MemFree 31.12, GPUActive 1.29, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7239, thp-fallback 23606, kswapd-scanned 101743909, blocks8-9-10 2134 3109 3864
+qwen4exp_media_test: exit 0 after 42 s; 1/1 Test #669: qwen4exp_media_test ..............   Passed   42.11 sec
+  after it: MemAvailable 34.73 GiB, MemFree 31.50, GPUActive 1.29, pool 22.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2051 3095 3950
+qwen4_moe_served_stop_vision_test: exit 0 after 32 s; 1/1 Test #697: qwen4_moe_served_stop_vision_test ...   Passed   32.51 sec
+  after it: MemAvailable 50.93 GiB, MemFree 47.67, GPUActive 1.29, pool 5.59, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2075 3148 8158
+expert_fp_release_test: exit 0 after 0 s; 1/1 Test #713: expert_fp_release_test ...........   Passed    0.09 sec
+  after it: MemAvailable 50.92 GiB, MemFree 47.65, GPUActive 1.29, pool 5.59, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2074 3142 8160
+inkling2_dflash_loader_test: exit 0 after 8 s; 1/1 Test #730: inkling2_dflash_loader_test ......   Passed    8.05 sec
+  after it: MemAvailable 50.97 GiB, MemFree 47.68, GPUActive 1.29, pool 5.59, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2599 3132 7775
+inkling2_snapshot_test: exit 0 after 182 s; 1/1 Test #811: inkling2_snapshot_test ...........   Passed  182.23 sec
+  after it: MemAvailable 35.29 GiB, MemFree 31.99, GPUActive 1.29, pool 21.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2558 3201 3714
+muse_load_readback_test: exit 0 after 6 s; 1/1 Test #823: muse_load_readback_test ..........   Passed    6.05 sec
+  after it: MemAvailable 33.88 GiB, MemFree 30.58, GPUActive 1.29, pool 21.63, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2607 2973 3711
+muse_replay_determinism_test: exit 0 after 26 s; 1/1 Test #824: muse_replay_determinism_test .....   Passed   25.48 sec
+  after it: MemAvailable 35.24 GiB, MemFree 31.95, GPUActive 1.29, pool 21.63, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 7244, thp-fallback 23627, kswapd-scanned 102037801, blocks8-9-10 2598 3167 3701
+END 2026-12-25 20:58:24, battery 100%

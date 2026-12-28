@@ -1,0 +1,13 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 689: qwen4exp_verify_rows_bitwise_images_test
+1/1 Test #689: qwen4exp_verify_rows_bitwise_images_test ...   Passed   83.17 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  83.17 sec*proc (1 test)
+dflash        =  83.17 sec*proc (1 test)
+qwen4exp      =  83.17 sec*proc (1 test)
+vision        =  83.17 sec*proc (1 test)
+
+Total Test time (real) =  83.19 sec

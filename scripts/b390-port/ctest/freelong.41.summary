@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 384: kolibri_pf_kernels_test
+1/1 Test #384: kolibri_pf_kernels_test ..........   Passed    6.48 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+kolibri    =   6.48 sec*proc (1 test)
+prefill    =   6.48 sec*proc (1 test)
+
+Total Test time (real) =   6.52 sec

@@ -1,0 +1,9 @@
+start 2026-12-25 12:46:50, on mains, battery 44%: run A (19 tests, no cap), then run B (2 server tests, B70_MAX_VRAM_GB=44)
+run A ended 13:14:11
+run B ended 13:39:43
+runner exit 0 at 2026-12-25 13:39:43, battery 91%
+start 2026-12-25 13:45:20, on mains, battery 94%: run C (6 short checks for Inkling 2 Mini and Muse Glimmer, B70_MAX_VRAM_GB=44 as a safety net)
+run C ended 13:51:25
+runner exit 0 at 2026-12-25 13:51:25, battery 96%
+start 2026-12-25 13:52:27, on mains, battery 96%: run D (muse_dflash_test again, and muse_verify_rows_bitwise_test; B70_MAX_VRAM_GB=44)
+run D ended 13:55:37

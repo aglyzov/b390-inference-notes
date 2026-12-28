@@ -1,0 +1,31 @@
+=== decode speed, tok/s: greedy ids after the same prompt (the port's server reads the same text) ===
+prompt    B-Line plain      B-Line MTP 2      port b70-decode   port srv plain    port MTP head     port DFlash 2     B-Line DBlazeV4   
+prose     27.8              38.3              -                 -                 -                 -                 41.7              
+code      28.5              54.2              -                 -                 -                 -                 70.1              
+cjk       28.8              44.4              -                 -                 -                 -                 36.4              
+--- tokens a step: the prompts in the order above ---
+prose      B-Line MTP 2 1.80 | B-Line DBlazeV4 2.13
+code       B-Line MTP 2 2.64 | B-Line DBlazeV4 3.88
+cjk        B-Line MTP 2 2.06 | B-Line DBlazeV4 2.25
+--- first token, s ---
+prose      B-Line plain 0.104 | B-Line MTP 2 0.101 | B-Line DBlazeV4 0.097
+code       B-Line plain 0.132 | B-Line MTP 2 0.122 | B-Line DBlazeV4 0.123
+cjk        B-Line plain 0.100 | B-Line MTP 2 0.101 | B-Line DBlazeV4 0.109
+q4exp_4k   B-Line plain 1.709
+q4exp_32k  B-Line plain 13.862
+--- the prompt pass, tok/s ---
+bline.plain        q4exp_4k   4096 tokens to the first token in 1.71 s = 2397 tok/s
+bline.plain        q4exp_32k  32768 tokens to the first token in 13.86 s = 2364 tok/s
+
+=== a drafter against the plain run of its engine (greedy: every id the same) ===
+  bline.mtp    prose     against plain: identical, 128 ids
+  bline.mtp    code      against plain: identical, 66 ids
+  bline.mtp    cjk       against plain: identical, 128 ids
+  bline.dblaze prose     against plain: identical, 128 ids
+  bline.dblaze code      against plain: identical, 66 ids
+  bline.dblaze cjk       against plain: identical, 128 ids
+
+=== the same prompt, token for token: where two runs first differ ===
+prose      bline.plain  against bline.mtp   : the first 128 of 128 and 128 ids alike
+code       bline.plain  against bline.mtp   : the first 66 of 66 and 66 ids alike
+cjk        bline.plain  against bline.mtp   : the first 128 of 128 and 128 ids alike

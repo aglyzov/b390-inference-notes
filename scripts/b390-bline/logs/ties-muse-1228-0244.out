@@ -1,0 +1,13 @@
+=== ties start 2026-12-28 03:22:58, muse-1228-0244; on mains, battery 100%; before it GPUActive 1.68 GiB, pool 14.84 GiB, MemAvailable 38.42 GiB ===
+end:   MemAvailable 52.69 GiB, GPUReclaim 0.00 GiB (freed 35072 MiB)
+--- plain: ready after 39 s at 03:23:45; drafter: 
+    stopped with exit 0 at 03:24:46; GPUActive 1.68 GiB, pool 15.52 GiB, MemAvailable 38.26 GiB
+end:   MemAvailable 53.27 GiB, GPUReclaim 0.22 GiB (freed 34560 MiB)
+--- dblaze: ready after 43 s at 03:25:37; drafter: DFlash-2 drafter b-line/Muse-Glimmer-1.5-30B-B-Line/DBlaze-P8: block 16
+    stopped with exit 0 at 03:26:09; GPUActive 1.68 GiB, pool 17.49 GiB, MemAvailable 36.29 GiB
+the shape of one top_logprobs entry: {"token_id:79192": -1.0138534307479858, "token_id:8462": -1.3815139532089233, "token_id:6724": -1.5241245031356812, "token_id:8115": -3.1253647804260254, "token_id:4826": -3.1823410987854004}
+prose  the plain run and the drafted one are alike through id 6 of 128; they part at id 7
+code   the plain run and the drafted one are alike through id 23 of 128; they part at id 24
+cjk    the plain run and the drafted one are alike through id 4 of 128; they part at id 5
+kernel GPU fault lines since the start: 0
+=== ties end 2026-12-28 03:26:09, on mains, battery 100% ===

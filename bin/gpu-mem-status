@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# Quick read-only overview of system RAM, the Xe/Arc UMA GPU memory pools, and
+# inferzero's Linux-iGPU memory budget estimate.
+#
+# Usage: gpu-mem-status
+set -euo pipefail
+export LC_ALL=C
+
+MEMINFO=/proc/meminfo
+VMSTAT=/proc/vmstat
+HALF_GIB_KB=524288          # 0.5 GiB in kB
+MIN_RESERVE_KB=4194304      # 4 GiB in kB
+
+read -r MT MF MA MC MAN MST MSF GA GR <<EOF
+$(awk '
+  /^MemTotal:/      { t=$2 }
+  /^MemFree:/       { f=$2 }
+  /^MemAvailable:/  { a=$2 }
+  /^Cached:/        { c=$2 }
+  /^AnonPages:/     { an=$2 }
+  /^SwapTotal:/     { st=$2 }
+  /^SwapFree:/      { sf=$2 }
+  /^GPUActive:/     { ga=$2 }
+  /^GPUReclaim:/    { gr=$2 }
+  END {
+    printf "%d %d %d %d %d %d %d %d %d\n",
+           t+0, f+0, a+0, c+0, an+0, st+0, sf+0, ga+0, gr+0
+  }
+' "$MEMINFO")
+EOF
+
+have_gpu=0
+if grep -q '^GPUActive:' "$MEMINFO"; then
+  have_gpu=1
+fi
+
+gib() { awk -v k="$1" 'BEGIN { printf "%.2f", k / 1048576 }'; }
+pct() {
+  awk -v a="$1" -v b="$2" 'BEGIN { if (b > 0) printf "%.1f", 100 * a / b; else print "0.0" }'
+}
+
+# --- inferzero Linux iGPU share: min(total_cap, avail_cap), 0.5 GiB steps ---
+reserve_kb=$(( MT / 8 ))
+(( reserve_kb < MIN_RESERVE_KB )) && reserve_kb=$MIN_RESERVE_KB
+total_cap_kb=$(( MT > reserve_kb ? MT - reserve_kb : 0 ))
+
+share_from_avail() {
+  local avail=$1
+  local cap=0
+  if (( avail > 0 )); then
+    if (( avail > reserve_kb )); then
+      cap=$(( (avail - reserve_kb) / HALF_GIB_KB * HALF_GIB_KB ))
+    else
+      cap=$HALF_GIB_KB
+    fi
+  fi
+  if (( cap == 0 || total_cap_kb < cap )); then
+    cap=$total_cap_kb
+  fi
+  echo "$cap"
+}
+
+avail_cap_kb=$(share_from_avail "$MA")
+# Approximate budget if the shrinkable GPUReclaim pages were freed first.
+reclaimed_avail_kb=$(( MA + GR ))
+reclaimed_cap_kb=$(share_from_avail "$reclaimed_avail_kb")
+
+swap_used_kb=$(( MST - MSF ))
+swap_backend=$(awk 'NR == 2 { print $1 }' /proc/swaps 2>/dev/null || true)
+
+# --- GPU identity from sysfs ---
+gpu_desc=""
+for dev in /sys/class/drm/card*/device; do
+  [ -r "$dev/uevent" ] || continue
+  pci_id=$(awk -F= '/^PCI_ID=/{print $2; exit}' "$dev/uevent" 2>/dev/null || true)
+  drv=$(basename "$(readlink -f "$dev/driver" 2>/dev/null || echo '?')")
+  if [ -n "${pci_id:-}" ]; then
+    gpu_desc="${pci_id} (driver: ${drv}, integrated/shared RAM)"
+  fi
+  break
+done
+
+# --- memory pressure (PSI) ---
+psi=""
+if [ -r /proc/pressure/memory ]; then
+  psi=$(awk '
+    /^some / { s=$0 }
+    /^full / { f=$0 }
+    END {
+      gsub(/.*avg10=/, "", s); sub(/ .*/, "", s)
+      gsub(/.*avg10=/, "", f); sub(/ .*/, "", f)
+      printf "some avg10=%s%%  full avg10=%s%%", s, f
+    }
+  ' /proc/pressure/memory)
+fi
+
+# --- GPU clients ---
+dri_clients=""
+if [ -e /dev/dri/renderD128 ]; then
+  pids=$(fuser /dev/dri/renderD128 2>/dev/null || true)
+  pids=$(echo $pids | tr ' ' ',')
+  if [ -n "$pids" ]; then
+    dri_clients=$(ps -o rss=,pid=,comm= --sort=-rss -p "$pids" 2>/dev/null |
+      awk 'NF >= 3 { printf "    %8s  %8.1f MiB  %s\n", $2, $1 / 1024, $3 }' | head -n 8)
+  fi
+fi
+
+echo "System / GPU memory status — $(date '+%Y-%m-%d %H:%M:%S %Z')"
+echo
+echo "System memory ($(gib "$MT") GiB total)"
+printf '  %-13s %8s GiB  (%s%% used)\n' "used"       "$(gib $(( MT - MF - MC )))" "$(pct $(( MT - MF - MC )) "$MT")"
+printf '  %-13s %8s GiB\n'              "free"       "$(gib "$MF")"
+printf '  %-13s %8s GiB\n'              "available"  "$(gib "$MA")"
+printf '  %-13s %8s GiB\n'              "cached"     "$(gib "$MC")"
+printf '  %-13s %8s GiB\n'              "anonymous"  "$(gib "$MAN")"
+if [ -n "$swap_backend" ]; then
+  printf '  %-13s %8s / %s GiB  (%s)\n' "swap used" "$(gib "$swap_used_kb")" "$(gib "$MST")" "$swap_backend"
+else
+  printf '  %-13s %8s / %s GiB\n' "swap used" "$(gib "$swap_used_kb")" "$(gib "$MST")"
+fi
+if [ -n "$psi" ]; then
+  printf '  %-13s %s\n' "pressure" "$psi"
+fi
+
+echo
+if (( have_gpu )); then
+  echo "GPU memory — UMA, shared with system RAM"
+  if [ -n "$gpu_desc" ]; then
+    echo "  device: $gpu_desc"
+  fi
+  printf '  %-13s %8s GiB  (active/held by driver)\n' "GPUActive"  "$(gib "$GA")"
+  printf '  %-13s %8s GiB  (shrinkable Xe GPU pool; not counted in MemAvailable)\n' "GPUReclaim" "$(gib "$GR")"
+  printf '  %-13s %8s GiB  (GPUActive + GPUReclaim)\n' "GPU total"  "$(gib $(( GA + GR )))"
+  if [ -n "$dri_clients" ]; then
+    echo "  DRI clients (top by RSS):"
+    echo "$dri_clients"
+  else
+    echo "  DRI clients: none"
+  fi
+else
+  echo "GPU memory: GPUActive/GPUReclaim not exposed by this kernel"
+fi
+
+echo
+echo "Inferzero Linux-iGPU budget estimate"
+printf '  %-13s %8s GiB  (max 4 GiB, RAM/8)\n' "system reserve" "$(gib "$reserve_kb")"
+printf '  %-13s %8s GiB  (RAM minus reserve)\n' "total cap" "$(gib "$total_cap_kb")"
+printf '  %-13s %8s GiB  (MemAvailable minus reserve, 0.5 GiB steps)\n' "budget now" "$(gib "$avail_cap_kb")"
+if (( GR > 0 )); then
+  printf '  %-13s %8s GiB  (if GPUReclaim were fully freed)\n' "budget after reclaim" "$(gib "$reclaimed_cap_kb")"
+fi
+
+# --- short assessment / actionable hints ---
+echo
+if (( GR > 1048576 )); then
+  echo "Assessment:"
+  echo "  GPUReclaim is $(gib "$GR") GiB. It is shrinkable, but MemAvailable does not count it,"
+  echo "  so inferzero sees a $(gib "$avail_cap_kb") GiB budget instead of about $(gib "$reclaimed_cap_kb") GiB."
+  echo "  Clear it with a reboot, or with root:  echo 2 | sudo tee /proc/sys/vm/drop_caches"
+  if (( swap_used_kb > 4194304 )); then
+    echo "  Swap use is elevated at $(gib "$swap_used_kb") GiB; other programs may be paging."
+  fi
+else
+  echo "Assessment:"
+  echo "  GPUReclaim and swap use are low; no significant stale GPU or paging state visible."
+fi
+
+# Top memory users are useful when checking whether something else is holding RAM.
+echo
+echo "Top processes by RSS"
+ps -eo rss=,pid=,comm= --sort=-rss | head -n 6 |
+  awk 'NF >= 3 { printf "  %8s  %8.1f MiB  %s\n", $2, $1 / 1024, $3 }'

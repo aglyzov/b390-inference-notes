@@ -1,0 +1,38 @@
+=== decode speed, tok/s: greedy ids after the same prompt (the port's server reads the same text) ===
+prompt    B-Line plain      port srv plain    port DFlash 2     B-Line DBlaze-P8  
+prose     7.7               7.7               12.1              15.6              
+code      7.7               7.6               30.6              46.3              
+cjk       7.5               7.6               8.1               13.2              
+--- tokens a step: the prompts in the order above ---
+prose      port DFlash 2 2.00 | B-Line DBlaze-P8 2.78
+code       port DFlash 2 4.92 | B-Line DBlaze-P8 8.00
+cjk        port DFlash 2 1.29 | B-Line DBlaze-P8 2.29
+--- first token, s ---
+prose      B-Line plain 0.168 | port srv plain 0.190 | port DFlash 2 0.190 | B-Line DBlaze-P8 0.169
+code       B-Line plain 0.152 | port srv plain 0.180 | port DFlash 2 0.180 | B-Line DBlaze-P8 0.160
+cjk        B-Line plain 0.158 | port srv plain 0.170 | port DFlash 2 0.220 | B-Line DBlaze-P8 0.160
+long       B-Line plain 3.390 | port srv plain 8.590
+long32k    B-Line plain 35.939 | port srv plain 64.970
+--- the prompt pass, tok/s ---
+bline.plain        long       3240 tokens to the first token in 3.39 s = 956 tok/s
+port srv plain     long       3240 ids read, first token after 8.59 s = 377 tok/s
+bline.plain        long32k    29946 tokens to the first token in 35.94 s = 833 tok/s
+port srv plain     long32k    29946 ids read, first token after 64.97 s = 461 tok/s
+
+=== a drafter against the plain run of its engine (greedy: every id the same) ===
+  bline.dblaze prose     against plain: ALIKE ONLY THE FIRST 6 of 128 and 128
+  bline.dblaze code      against plain: ALIKE ONLY THE FIRST 23 of 128 and 128
+  bline.dblaze cjk       against plain: ALIKE ONLY THE FIRST 4 of 128 and 128
+  serve.dflash prose     against plain: identical, 128 ids
+  serve.dflash code      against plain: identical, 128 ids
+  serve.dflash cjk       against plain: identical, 128 ids
+
+=== the same prompt, token for token: where two runs first differ ===
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 458, in <module>
+    report(d)
+    ~~~~~~^^^
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 419, in report
+    for p in json.load(open(os.path.join(d, 'pairs.json'))):
+                       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/smart/local/inference/scripts/b390-bline/compare/muse-1228-0244-p2/pairs.json'

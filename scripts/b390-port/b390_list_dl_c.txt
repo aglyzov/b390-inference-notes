@@ -1,0 +1,6 @@
+expert_fp_release_test
+inkling2_dflash_loader_test
+inkling2_snapshot_test
+muse_load_readback_test
+muse_replay_determinism_test
+muse_dflash_test

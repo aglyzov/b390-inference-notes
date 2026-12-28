@@ -1,0 +1,7 @@
+=== 2026-12-25 16:54:27, on battery, battery 42%: b390-port at 7b770340, tree changes 10 ===
+before: MemAvailable 54.95 GiB, MemFree 48.63, GPUActive 1.52, pool 0.75, stall avg10=0.00, servers 0, decoders 0
+plannable_memory_test: exit 0 after 15 s; 1/1 Test #6: plannable_memory_test ............   Passed   14.52 sec
+  after it: MemAvailable 55.60 GiB, MemFree 49.21, GPUActive 1.52, pool 0.59, stall avg10=0.72, servers 0, decoders 0
+golden_server_test: exit 8 after 185 s; 1/1 Test #241: golden_server_test ...............***Failed  185.31 sec
+  after it: MemAvailable 39.97 GiB, MemFree 37.79, GPUActive 1.53, pool 15.66, stall avg10=1.29, servers 0, decoders 0
+END 2026-12-25 16:57:47, battery 40%

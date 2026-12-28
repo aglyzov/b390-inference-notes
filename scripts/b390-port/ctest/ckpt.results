@@ -1,0 +1,17 @@
+load_checkpoint_test                           rc=0     42s  batt 77%  pool 22GiB  Test #138: load_checkpoint_test ............. Passed 42.54 sec
+engine_smoke_test                              rc=0     57s  batt 78%  pool 18GiB  Test #141: engine_smoke_test ................ Passed 57.60 sec
+prefill_consistency_l0_test                    rc=0    176s  batt 81%  pool 19GiB  Test #166: prefill_consistency_l0_test ...... Passed 175.63 sec
+prefill_determinism_l0_test                    rc=0     63s  batt 83%  pool 19GiB  Test #167: prefill_determinism_l0_test ...... Passed 62.88 sec
+replay_determinism_test                        rc=0     52s  batt 84%  pool 18GiB  Test #139: replay_determinism_test .......... Passed 52.32 sec
+mtp_gpu_test                                   rc=0   4851s  batt 100%  pool 21GiB  Test #258: mtp_gpu_test ..................... Passed 4850.51 sec
+mtp_verify_test                                rc=0    622s  batt 93%  pool 20GiB  Test #244: mtp_verify_test .................. Passed 621.44 sec
+prefix_gpu_l0_test                             rc=0    353s  batt 88%  pool 19GiB  Test #235: prefix_gpu_l0_test ............... Passed 352.54 sec
+prefix_gpu_mtp_test                            rc=0    251s  batt 85%  pool 20GiB  Test #240: prefix_gpu_mtp_test .............. Passed 250.87 sec
+pool_test                                      rc=0    364s  batt 80%  pool 22GiB  Test #247: pool_test ........................ Passed 364.03 sec
+prefill_split_l0_test                          rc=0    546s  batt 73%  pool 19GiB  Test #148: prefill_split_l0_test ............ Passed 545.63 sec
+prefill_smoke_test                             rc=0     83s  batt 72%  pool 20GiB  Test #172: prefill_smoke_test ............... Passed 82.93 sec
+snapshot_test                                  rc=0    300s  batt 68%  pool 19GiB  Test #154: snapshot_test .................... Passed 300.09 sec
+prefill_int8_test                              rc=0     50s  batt 68%  pool 19GiB  Test #156: prefill_int8_test ................ Passed 50.14 sec
+prefill_consistency_l0_kv8_test                rc=0    204s  batt 66%  pool 19GiB  Test #285: prefill_consistency_l0_kv8_test ... Passed 204.58 sec
+engine_smoke_kv8_test                          rc=0     58s  batt 65%  pool 18GiB  Test #277: engine_smoke_kv8_test ............ Passed 58.46 sec
+END after 16 tests (18:28:06, battery 65%)

@@ -1,0 +1,686 @@
+# intel-arc-inference-server on the B390: port notes
+
+Started 2026-12-24. The summary for the knowledge base is in `engines.md`, section
+"intel-arc-inference-server (B390 port, 2026-12-24)"; the numbers are in `benchmarks.md`, the memory rules in
+`memory.md`.
+
+## Where
+
+- Source: `~/local/src/intel-arc-inference-server`, branch `b390-port`, three commits on upstream `87409661` (the
+  `main` of 2026-12-27, the release commit 1.15.0): `6bb6a44b` the VRAM limit, `d07639ab` the hardware gate,
+  `d5dc858e` the pool, see "The re-cut" and "The third rebase" below; before the third rebase they stood on
+  `5941441` (the release commit 1.14.0). On the fork
+  `aglyzov/intel-arc-inference-server` as `b390-port` since 2026-12-26, the clone's remote `fork`, not on upstream:
+  `git log --oneline origin/main..b390-port`, whole patch `git diff origin/main..b390-port` (30 files, +679/−85).
+  The eight they replace were kept as local branches, `b390-port-eight` (`0daac92d`) on `5941441` and
+  `b390-port-before-rebase2` (`6cb07e76`) on `d914adc`, and so were the tips before each rewrite:
+  `b390-port-before-rebase` (`4f1b61df`, before the rebase onto `d914adc`), `b390-port-unfolded` (`69f90512`, the
+  fourteen before the fold), `b390-port-before-email` (`e110350e`), `b390-port-before-review` (`028bc9bc`) and
+  `b390-port-before-rebase3` (`8034cf79`). All seven were removed on 2026-12-28 on your word, and with them the
+  reflog entries and objects that carried the old address: the clone holds `b390-port` and `main` only. The
+  sections below name those branches in the present tense of their day; the hashes are the record.
+- Build: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DB70_OCLOC_DEVICE=ptl-h`
+  (the tree wants `/usr/local/bin/g++-16.2` unless a compiler is named), then `ninja -C build -k 0`.
+  Re-run the `cmake` line with `HF_HOME=$HOME/local/models/hf-cache` in the environment once the model is there: the
+  tests resolve the checkpoint's directory at configure time.
+- Needs Rust for the tokenizer (one crate, `tokenizers` 0.22.2): Arch's `rust` 1.100.1. The first build fetched
+  712 crate archives (666 MB under `~/.cargo/registry`); `build/` is 2.2 GB, the compile cache `~/.cache/b70-ocloc` 0.9 GB.
+- Programs: `build/src/cli/b70-decode` (greedy from token ids, benchmarks) and `build/src/cli/b70-serve` (OpenAI- and
+  Anthropic-compatible server). Launcher: `~/local/bin/run-b70-qwen38`.
+- Models, both in the project's own exports and each checked against a SHA-256 file by file:
+  - `~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/` (20.06 GB, 19 files;
+    `~/local/inference/scripts/b390_qwen38_dl.sh`). Its MTP head is in the checkpoint.
+  - `~/local/models/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/` (1.22 GB, 5 files;
+    `~/local/inference/scripts/b390_qwen38_dflash_dl.sh`), the DFlash 2 drafter.
+  - A Hugging Face cache layout of 8 KB per repository at `~/local/models/hf-cache/` points at them (`refs/main`
+    names the revision, `snapshots/<revision>` is a symlink). `HF_HOME=~/local/models/hf-cache` is what the launcher
+    and the tests use; nothing is in `~/.cache`. With the drafter there `--spec auto` takes it.
+- Tools written for the port, in `/tmp/opencode` (tmpfs; copies, as they were, in
+  `~/local/inference/scripts/b390-port/`, whose paths still point at `/tmp/opencode`): `ze_probe.cc` (Level Zero device facts),
+  `ze_load.cc`, `ze_census.cc` (load every binary, print kernel properties), `ze_allocprobe.cc`, `ze_poolprobe.cc`
+  (allocate device memory and watch `/proc/meminfo`), `ze_fdinfo2.cc` (the driver's per-process counters, step by
+  step), `b390_ctest_run.sh` + `b390_groups.json` (model-free GPU tests), `b390_tests_one_by_one.sh` (any list, one
+  test at a time, with the pool drained and the battery guard), `b390_serve.sh`, `b390_launcher_check.sh` (start and
+  stop the server for a check), `same_text.sh` (the same two prompts through whichever server is on a port).
+  Also saved there since the evening: `pressure_test.c`, the source of `~/local/bin/gpu-reclaim-pressure` (until then it
+  was in tmpfs alone), and `ctest/`, the log of every test run (three `.results` files and a summary a run).
+
+## The rebase onto upstream `d914adc`
+
+Done 2026-12-24 on the user's word ("rebase our branch on top of the latest"). Upstream's default branch is `main`
+(there is no `master`). The hashes in "The commits" below are those of the rebased commits.
+
+- The fetch (`git fetch origin`) brought more than the eleven commits `main` had gained: git follows release tags,
+  so the history below them (3,064 commits) and 27 tags came too (`.git` is 41 MB). The clone stays cut at
+  `93ad36e`: the few commits between the `v1.12.0` tag and it are not on disk, so for git the old base has no
+  parents. `git log` through it stops there; nothing else depends on it. A `git fetch --unshallow` would close it.
+- `git rebase origin/main`: twelve commits went on untouched, two stopped on conflicts. Each side had added lines
+  where the other adds some; both were kept.
+  - Commit 4, `b70_serve.cc`: upstream's check that `--vision-sidecar` needs `--vision on` and our
+    `apply_memory_limit` both come right after `cli::refuse_dropped_model(path)`. Upstream's first (it asks no
+    card), ours after it.
+  - Commit 4, `tests/CMakeLists.txt`: in the host-test list upstream had put its Muse tests on the line that
+    takes our test's name.
+  - Commit 14, `tests/CMakeLists.txt`: the rename takes the name off that line again, so the line is upstream's
+    once more, and puts `vram_limit_test` beside `vram_bars_test`, where upstream had added three vision tests.
+- Checked right after: `git range-diff` finds twelve of the fourteen patches identical to before the rebase and
+  the two above changed; the whole patch's 684 added and removed lines are the old ones but for that one line of
+  the list; 27 files, +596/−88, as before; no whitespace error; no old cap name in the tree.
+- Rebuilt after the rebase (`ninja -C build`, 275 s on battery): 482 C++ compiles, 450 links and 644 kernels for
+  `ptl-h` (125 of them new since `93ad36e`), 8,856 binaries in all; the three programs and upstream's new
+  `b70-visiond`. Host tests: 318 (22 more than before the rebase), 315 passed, 3 skipped (`d1_decide_test_*` as
+  before, and `muse15_tokenizer_test`, which wants a file that is not here), none failed, in 26 s. The same 318 as
+  upstream's CI builds them (kernels off, no `HF_HOME`, in `cmake-build-ci/`: 173 s to build, no warning): the same
+  result. The kernel compiler's one spill warning on this die is in `pgv_a8_M1_K2048_N4608_S2`, upstream's own
+  code. The 50 other warnings are pragmas for Intel extensions this compiler does not know (it ignores them).
+  Not run since the rebase: anything on the GPU.
+- No git identity was configured in the clone; the rebase ran with the OpenCode identity the fourteen commits were
+  made with, so authors and committers were as before. Since the fold the clone's own identity (`git config --local`)
+  was `Aleksandr Glyzov` under another address, and it is on all seven; since the night of 2026-12-25 it is
+  `Aleksandr Glyzov <bonoba@gmail.com>` ("The re-cut").
+- Resolution memory (`rerere`) was on without auto-staging: a repeat of a conflict comes pre-filled and is still
+  looked at and staged by hand. The step used is `scripts/b390-port/rebase_step.sh`.
+
+## The rebase onto upstream `5941441`
+
+Done 2026-12-25, on the user's word ("fetch the upstream again and rebase if necessary"). The fetch (`git fetch
+origin main`) brought one commit, the release 1.14.0 (190 files, +30155/−2746: Muse Glimmer 1.5, a faster int8
+prompt pass, four files under `tests/golden`). Seven of the branch's 27 files were touched upstream too. The tip
+before it is the branch `b390-port-before-rebase2` (`6cb07e76`), and the hashes in "The commits" below stay those of
+that base.
+
+- On `5941441` the eight are `6d5a7be5`, `4b17f3db`, `02749b2c`, `767ebed9`, `81a41188`, `afb37616`, `cee7b83b`,
+  `0daac92d`. `git range-diff`: five patches identical (commits 1, 2, 3, 7, 8); commits 4 and 5 differ in one
+  context row; commit 6 in the card sentence of the two usage texts. The whole patch is 27 files, +650/−90. All
+  eight authored and committed `Aleksandr Glyzov`; no marker in the tree, no whitespace error.
+- Three stops, each on a row or a sentence that both sides had changed; both sides were kept.
+  - Commits 4 and 5, `docs/17-running-models.md`: our `--max-vram-gb` row comes right after the `--max-len` row,
+    which upstream lengthened (Qwen4-35B-A3B and Muse Glimmer 1.5 pick a shorter context). Upstream's row, then ours.
+  - Commit 6, the card sentence of the usage texts in `b70_decode.cc` and `b70_serve.cc`: upstream added "the Intel
+    D270 (Crescent Island) has experimental support", we "or one Arc B390". One sentence with both, three lines each.
+- The first attempt was aborted. A resolution script for commit 5 failed its check; the step script ran anyway,
+  staged the file with its markers, and the rebase went on to commit 6 with them in it. The branch had not moved (a
+  rebase moves it at its end), so `git rebase --abort` undid all of it, and no rerere record held a marker. Since
+  then `rebase_step.sh` refuses a file with markers, a resolution is chained to it with `&&`, rerere is off, and
+  the step script commits as the clone's own identity (it still had the OpenCode one in it).
+- After it, 2026-12-25. The build (`scripts/b390-port/pool_build.sh`, on battery): the main build is whole (379 s);
+  the kernels-off build 167 s; 323 host tests in either build, all passed. On the GPU (`pool_gpu.sh`, each test in a
+  unit of its own): `plannable_memory_test` passes (29.7 GB available and 22.8 GB in the pool: plans against
+  52.5 GB); `golden_server_test` passes in 108 s on battery, from a 21 GiB pool; `b70-decode --max-vram-gb 22` on
+  `prose.ids` gives `3113 7810 279 1118` and "by the VRAM limit" (on mains, 23 s); and the launcher once over a
+  21.6 GiB pool (`b390_launcher_check.sh`): ready in 11 s, one request, a clean stop in 2 s, no kernel GPU fault
+  line. The launcher's drain is out since then. Both on battery; again on mains at 21:32–21:34, on the user's word:
+  the host tests 323 of 323 in either build, and the golden test in 82 s.
+- T6 (18:57–19:13, on mains, `pool_gpu.sh`): the 124 model-free tests in 948 s, 119 passed and 5 skipped (the same
+  five as after commit 7), none failed; no kernel GPU fault line, no OOM; the memory stall never above 0.
+- The two Muse tests that failed at 8 verify rows on `d914adc` ("The models the tests name") pass here (19:14, on
+  mains): `muse_verify_rows_bitwise_test` in 921 s, all eleven cases, lists of 2, 4, 8, 16 and part-filled, and
+  `muse_dflash_test` in 96 s. The release's Muse kernels (`muse_attn.cl` changed, `muse_prep.cl` gone) are right on
+  this die where the old ones were not, so Muse with its drafter needs no `--spec off` or `--spec-max 3` on this
+  base.
+- The speeds, twice on mains (`scripts/b390-port/t20_speeds.sh`, logs in `ctest/pool/t20/`): by `--ids`, 128 ids at
+  6.88 and 6.78 tokens/s; the bf16 prompt pass 199 and 224 tokens/s at 512 tokens, 394 and 408 at 2,048, 672 at
+  4,096; the int8 pass 216 and 212, 1,077 and 1,071, 1,080. The hardware page's figures (230, 422, 650; 1,079 and
+  1,038) stand: the shortest prompt moves 12% between runs, the rest under 4%. In the bench's prompt-pass row the
+  milliseconds come first and the tokens/s second.
+- T21 (20:35–20:58, on mains, `pool_gpu.sh`, `BUDGET=3600`): the newer models' tests, 25 of the 28, in 1,401 s:
+  24 passed, `d1_pass_packed_w8a8_test` skipped as expected, none failed; no kernel GPU fault line, no OOM. Left
+  out: the two Muse tests, which had run at 19:14, and `qwen4_moe_served_determinism_one_test`, which cannot pass
+  here as registered. On the old base this set took 56 min with the Muse tests failing early and the determinism
+  one running its 25 minutes.
+- The drafter speeds on mains (21:34–21:48, `scripts/b390-port/t19_drafter_speeds.sh`, twice): by `b70-decode
+  --ids` over prose, code and cjk, 128 ids each: plain 6.77–6.91 tokens/s; `--spec mtp` 10.7, 18.1 and 9.3;
+  `--spec dflash` (K 7) 16.6, 38.8 and 9.1; the greedy ids with a drafter the plain run's each time. The
+  hardware page's "10–18 with a drafter" came from the servers on battery; the plan's T19 has the sentence that
+  replaces it.
+- The same on `87409661` (2026-12-27, on mains, by `scripts/b390-bline/compare_port.sh`, profile `qwen38`, its step
+  `port`): plain 6.5–7.2 tokens/s; `--spec mtp` 11.4, 19.2 and 9.9; `--spec dflash` (K 7) 17.5, 41.2 and 8.6; and
+  `--spec dflash --draft-model` on urakozz's W4A16 export of the DSpine b16 drafter (K 15) 14.5, 49.6 and 12.0; the
+  ids with a drafter the plain run's, twelve comparisons. The prompt passes by `--bench`: bf16 430, 679 and 604
+  tokens/s at 2,000, 8,000 and 32,000 tokens, int8 1,012, 1,065 and 981: within a few per cent of `5941441`'s.
+  Against B-Line on this model: `benchmarks.md`, "The port against B-Line on Qwen3.8-27B".
+
+## The re-cut: three commits in two series (2026-12-25)
+
+On the user's word (D8 in `plan-upstream-pr.md`): "fold the commits as much as reasonably possible. Just keep the B390
+changes separate from the VRAM limits work in case the upstream would want those as separate PRs." The eight are kept
+as the branch `b390-port-eight` (`0daac92d`), and "The commits" below is their record. The three that replace them, on
+the same upstream:
+
+1. `1369c58f` A limit on what the engine may hold: `--max-vram-gb`, `B70_MAX_VRAM_GB`. Written again on upstream's
+   code by `scripts/b390-port/recut_limit.py` (an exact replacement a line; any miss stops it before a file is
+   written): in the eight this stood on the B390's planning, and its help text and two doc rows named the B390. Here
+   it does not: 14 files, +147/−7, `memory_bytes()` the lesser of the device's memory and of the limit.
+2. `a5bc457c` Hardware gate: the Arc B390 passes, runs the ptl-h build and plans against the host's memory. The old
+   1, 2, 3, 5, 6 and 7 in one: the verified tree with the pool commit's six files as they were before it, and T19's
+   sentence in the hardware page (`recut_t19.py`). 23 files, +471/−100. `golden_server_test` skips on a B390 here,
+   saying why.
+3. `028bc9bc` l0: on a B390, the driver's pool counts toward what the host has available: the old 8 as it was. 6
+   files, +78/−27.
+
+- The proof that nothing else changed: `git diff b390-port-eight b390-port` is T19's sentence and nothing more (4 lines
+  out, 6 in, `docs/01-hardware.md`). Every GPU run on `0daac92d` therefore holds for `028bc9bc`.
+- Each commit on its own (`scripts/b390-port/recut_verify.sh`, in a worktree of its own; logs in
+  `scripts/b390-port/ctest/recut/`): built with the kernels for this die (322 s, then 170 and 167); 323 host tests
+  pass at each; as CI builds it (kernels off, no `HF_HOME`), 320 pass and 3 skip; on the GPU at 2
+  `plannable_memory_test` passes and `golden_server_test` skips, at 3 both pass (the golden test in 120 s). At 1 the
+  kernel compiler still reports `pf_colmax_rot` spilling on this die, the spill 2 takes away.
+- Two slips, both put right at once. The first version of the limit commit took the worktree's `build-ci/` with it
+  (`git add -A`; the clone's rules cover `build/` and `cmake-build-*/` only): amended to its 14 files before anything
+  stood on it, `build-ci/` is in `.git/info/exclude` since, and only named paths are staged in that worktree. The
+  authoring script's own helper took two arguments where three were due: it stopped before writing anything.
+- Hygiene of the three: no whitespace error, no conflict marker, no path of this machine, no TODO; four code lines
+  over 120 characters, the same four as in the eight (usage strings and the scratch test), where upstream's lines
+  reach 135 and more.
+- At the new tip in the main clone: no recompilation, the sources being `0daac92d`'s; and the gate's test and
+  `golden_server_test` pass there (22:27, on mains, from a 28 GiB pool: 93 s).
+- The author's address, the same night, on your word ("change the email to bonoba@gmail.com"): the three commits were
+  rewritten by `git filter-branch --env-filter`, `5868e73a` → `1369c58f`, `677f6441` → `a5bc457c`,
+  `e110350e` → `028bc9bc`, each checked against the one it replaces (tree, message, author and committer dates the
+  same). The tip before it is the branch `b390-port-before-email` (`e110350e`). The clone's own identity is
+  `Aleksandr Glyzov <bonoba@gmail.com>` since; the branches that carried the old address stayed local until they
+  were removed (2026-12-28).
+
+## The review of 2026-12-26: eight findings, fixed and folded in
+
+A review of the three commits, as a senior developer would give it before a pull request, and then your word "fix
+all findings". Each fix is in the commit it belongs to, so the two series stand: the limit `1369c58f` → `f48f2d54` (14
+files, +176/−14), the B390 `a5bc457c` → `72fa60b0` (26 files, +530/−117), the pool `028bc9bc` → `8034cf79` (7 files,
++84/−26). The tip before it is `b390-port-before-review` (`028bc9bc`). On your word "push" the three are on the fork
+since 2026-12-26 01:40 MSK: `git push --force-with-lease fork b390-port`, a forced update of `028bc9bc`. The
+messages were written again for what each commit carries since, which moved the hashes once more.
+
+What was found, and where each fix went:
+
+1. The cap broke at the first long prompt on a Muse model (the B390 commit). The prefix cache was sized from
+   `l0::held_memory()` at startup, and Muse Glimmer 1.5 took its prompt-pass scratch and its bf16 weight copies at
+   the first prompt, with a room computed without the cache; its vision tower loaded after the cache too. Measured
+   with the binary before the fix (`scripts/b390-port/cache_cap_check.sh`, logs in `ctest/review/`): `b70-serve` on
+   Muse Glimmer 1.5 at `--max-vram-gb 30 --prefix-cache-gb 4 --max-len 8192` held 33.3 GiB after one prompt of 1,194
+   ids (GPUActive 1.72 → 34.99 GiB). Now `MuseEngine::prepare_prefill()` makes the scratch at load, as every other
+   engine's does, the tower loads before the cache, and on a B390 the copies' room is the planner's less the cache:
+   the same start holds 29.2 GiB (1.75 → 30.96). Before this run every recorded server start on this machine had the
+   cache off: the branch of `make_prefix_alloc` had never run with it on.
+2. The B390 page did not say that a start with no cap can be killed (the B390 commit): `docs/01-hardware.md` says it
+   now, with the 56.5 GiB of `memory.md`'s record.
+3. `golden_server_test` was red, not skipped, on a 32 GB B390 host (the pool commit): its caps there are 12 and 10
+   GiB, under the 18.8 GiB the decoder held. It returns 77 when either cap comes under 19 GiB, and the CMake comment
+   says what the test does.
+4. The KV page pool's objects (`zePhysicalMemCreate`, under several requests) were not in `held_memory()` (the B390
+   commit): `l0::ZeVm::create` and `destroy` count them. Measured, Qwen4-35B-A3B at eight requests under
+   `--max-vram-gb 30`: "3.7 GiB left of the limit" became 1.2, the pool's 2.7 GB.
+5. The "does not fit" message blamed the host under a cap of the user's own: `cli::one_card_too_small(hw, limit)`
+   names the limit when it is the card's figure (the limit commit for the rule, the B390 commit for its branch).
+6. A comment named `zeDeviceGetMemoryProperties` for `card_bytes` (the limit commit, the B390 commit).
+7. The limit is a card's and no text said so (the limit commit): the help of both programs and three doc rows.
+8. Four test lines over 120 characters (the B390 commit).
+
+What ran after it: both builds clean, no warning in the touched files; 323 host tests at each of the three commits
+on its own and at the tip, in the kernels-off build (`ctest/review/fold_c*_*.log`, `final_*.log`); on the GPU at
+the tip, on battery (77–78 %), `plannable_memory_test` in 4 s with a new check (a `ZeVm` object is held and
+released) and `golden_server_test` in 128 s. The committed tree is the one tested, checked before the branch was
+moved. Not run on the GPU at the first and the second commit on their own; their kernels are the tip's.
+
+One slip, put right at once: the second commit's cherry-pick conflicted in two doc pages besides the four files
+expected, and `git add -u` staged them with the markers inside. The pages were taken from the tested tree and the
+commit amended; the tree has no marker.
+
+## The commits
+
+The eight, history since the re-cut: they are the branch `b390-port-eight` (`0daac92d`) on `5941441`. The hashes
+below are those of the same eight on `d914adc`, the branch `b390-port-before-rebase2` (`6cb07e76`); on `5941441`
+they are `6d5a7be5`, `4b17f3db`, `02749b2c`, `767ebed9`, `81a41188`, `afb37616`, `cee7b83b`, `0daac92d` in order.
+
+Seven since the fold of 2026-12-25 (D2 in `plan-upstream-pr.md`), and an eighth added that evening. Until the fold
+there were fourteen; they are the branch `b390-port-unfolded` (`69f90512`). The seven's tip tree is theirs but for one
+line of a test (below): 27 files, +597/−88 against `d914adc`; the eighth adds 51 lines in six of those files. All
+eight are
+authored and committed `Aleksandr Glyzov` under the old address (D3 as it was first decided; the three that
+replace them carry `bonoba@gmail.com`, "The re-cut"), with the author dates of the day their content was made.
+"The old n" below is a commit of the fourteen.
+
+1. `0518c19f` Hardware gate: the Arc B390 passes and runs the `ptl-h` build only. `0xB080` is in the card table as
+   experimental; `l0::runs_build` lets a B390 run the `ptl-h` build and no other, and `Module::load` checks the kernel
+   directory's stamp for every card (it did for the D270 alone). The check has to be explicit: the runtime never
+   rejects a build for another die, it silently recompiles it from the IR each binary carries.
+
+2. `299f971f` `scratch_reserve_test`: a kernel with scratch by construction (`tests/kernels/scratch_spill.cl`: 2,048 B
+   of private memory a hardware thread), the process's memory read from `drm-total-gtt` where there is no
+   `drm-total-vram`, and a growth limit of 4 MiB.
+
+3. `a7da3303` Hardware gate: a B390 plans against what the host has available. `l0::Context::memory_bytes()`, which
+   every plan asks, is on a B390 the lesser of the GPU's 58 GiB and of `MemAvailable`, read once when the hardware
+   gate first asks, and the same figure as the gate's. Nothing is kept back. A model that does not fit one card says
+   the figure is what the host had available instead of offering a second card. `plannable_memory_test` fails without
+   it on a B390: with 8 GiB of the host's memory taken the plan is still the GPU's 62 GB, and read at each question
+   the figure rises with what the host gets back. Folded in: `l0::meminfo_kib`, one reader of `/proc/meminfo` for this
+   figure and for the one that decides on 2 MiB pages for locked host memory, checked by the test against a reading of
+   its own (the old 9); the test's skip, 77, on a host with under 12 GiB to spare, since it takes 8 GiB (the old 13);
+   and `golden_server_test`'s skip on a B390, 77: the server takes all the host has available, and what a decoder
+   frees stays in the driver's pool, which `MemAvailable` leaves out (the old 12; "The long test groups"). The test
+   file includes `l0/memory.h` from this commit on: the old 5 brought that include, for `l0::held_memory`.
+
+4. `83c44940` A limit on what the engine may hold: `--max-vram-gb N` on both programs, or `B70_MAX_VRAM_GB` (a whole
+   number of GiB, 1..1024). The flag wins and `0` on it is no limit. `memory_bytes()` is then the lesser of the card's
+   figure and of the limit, for the gate and for every plan, and the card line says "by the VRAM limit" when the limit
+   is what the figure is, whichever of the flag and the variable gave it (the old 11). `vram_limit_test` (host) covers
+   the parsing and the precedence and the call into the engine. Both programs apply it before anything asks a card.
+   The names are the old 14's: the cap is of video memory, and the engine holds memory on the host that it does not
+   touch. At this commit the help and `docs/17`'s row name weights, the KV cache and the prompt-pass buffers: the
+   prefix cache comes under the cap on a B390 with the next commit.
+
+5. `bd3a1b0f` b70-serve: on a B390 the prefix cache fits the VRAM limit. The cache is pinned host memory, the same RAM
+   the plan comes out of on this GPU, so the limit covers it: `cli::prefix_cache_may` says what it may take, what the
+   host has available and under a limit no more than the limit leaves beside what the process holds
+   (`l0::held_memory`: every allocation through `l0::Mem`, counted where it is made and freed). The server and its
+   test both call that one function (the old 10); `auto` is sized on it and says so; a size given explicitly beyond
+   that is pinned as asked, with a warning that names the limit (the old 11), and `docs/17`'s two rows say so, each in
+   its cell (the old 8). The driver's own per-process figures (/proc/<pid>/fdinfo) are not what the process holds: a
+   fresh 256 MiB allocation adds 256 GiB to them, and a freed allocation does not come off.
+
+6. `5386d68f` Docs: the card's section in `docs/01-hardware.md`, the card lists in the README and the two usage texts.
+   The example of the card line names the limit, not the flag (the old 11).
+
+7. `7b770340` `pf_colmax_rot`: no scratch on `ptl-h`. The kernel keeps 64 floats a thread; on this die the compiler
+   gives it 128 registers and it spills 64 B, in `pf_requant_rot_L0` and `_L1`. The project holds every prompt-pass
+   kernel to no scratch at all (`prefill_scratch_test`): a prompt pass after a decode list with a larger scratch once
+   took the card. The two binaries are built with `-cl-intel-256-GRF-per-thread` on this die: no spill, the same
+   arithmetic. The B70 build is clean without the option. The test fails without the change on a B390 build.
+
+8. `6cb07e76` `l0`: on a B390, the driver's pool counts toward what the host has available. The gate reads
+   `MemAvailable + GPUReclaim` (Linux 7.4's line for TTM's pool of freed write-combined pages): TTM serves a new GPU
+   buffer from that pool first, page order by page order, and the kernel's reclaim hands over the rest once free
+   memory runs low, so the pool is the host's to give although `MemAvailable` leaves it out. `golden_server_test` no
+   longer skips on a B390: there it caps the server (two fifths of the RAM, its flag) and each decoder (a third, the
+   variable), and passes. `plannable_memory_test` makes a pool with a child that takes 4 GiB of device memory and
+   exits, and finds it in the figure. Built at the tip: 318 of 318 host tests on both builds; on the GPU the golden
+   test passes twice (17:53 from a 28 GiB pool, 17:56 from a 9 GiB one) and the gate's test with it.
+   - What was tried first and does not work (D7): the engine pressing the pool out at its gate with anonymous
+     memory. Three golden runs failed at the second or the third decoder: with the server resident and 11 GiB free,
+     the pool (19.4 GiB) did not move through thirteen seconds of pressure, down to 1.9 GiB free. The kernel's source
+     says why: `wakeup_kswapd` leaves `kswapd` asleep while the node still has free 2 MiB blocks, and TTM's pool is
+     freed only by reclaim. Pressing on to exhaustion is where the 15:50 kill came from (`memory.md`). That code is
+     gone from the tree.
+
+How the fold was made (2026-12-25). Each commit's tree is its old commit's tree, the review patches that belong to it
+applied by 3-way merge, and the old 14's rename applied by content (`scripts/b390-port/fold_rename.py`: the rename in
+56 blocks, each looked for by its lines and never by its line number; a block that is not in a tree, because a later
+commit wrote its lines, is left alone). Five things no patch carries, written by `scripts/b390-port/handfix.py`: the
+reason `golden_server_test` prints when it skips, in every commit from the third on (it said the server and
+`b70-decode` cannot be resident together, which the run by hand disproves: "The long test groups"); at 3,
+one block of the rename would put `vram_limit_test` into the host-test list, where it is the fourth commit's, so the
+line is upstream's there; and the test's include of `l0/memory.h`. At 4, the help and `docs/17`'s row, which under the
+old order described the fifth commit's behaviour; and two declarations in `context.h`, whose block carried a comment
+of the fifth commit. The old 5 added an include to `context.cc` that the old 9 took out again: it is in none of the
+seven.
+
+Each of the seven was built on its own, whole, with the kernels for this die (`scripts/b390-port/fold_verify.sh`, its
+logs in `scripts/b390-port/ctest/fold/`), in a worktree of its own. The first attempt built the third commit without the
+include named above and stopped on `meminfo_kib` not being a member of `l0`; with it:
+
+- Host tests, as upstream's CI runs them (no `HF_HOME`): 314 passed and 3 skipped at 1–3, 315 and 3 at 4–7, none failed.
+- On the GPU, the test each commit stands on: `scratch_reserve_test` fails at 1 and passes at 2; `plannable_memory_test`
+  passes at 3 and `golden_server_test` skips there, 77; `prefill_scratch_test` fails at 6 and passes at 7.
+- No kernel GPU fault line in 16 minutes. Once the skip's reason was corrected, the third and the seventh commit were
+  built and tested again, with the same result. In the main build at the new tip the host tests are 318 of 318.
+
+Not in git, from the same review: the launcher's header no longer says the int8 pass gives the same ids (it does on one
+prompt, not on another), and the drain tool's floor went from 8 GiB to 4 GiB (`memory.md`).
+
+The history was rebuilt three times. The first version of commits 3–5 kept 16 GiB back for the host
+(`min(device, MemAvailable − 16 GiB)`); that is not what was wanted on this machine, and the three commits were replaced
+from commit 2 upward, each built and tested as it was recreated. A commit of the first session ("configure without the
+tokenizer") was dropped once Rust was there: `b70-decode` could not link without it anyway. Then the rebase onto
+`d914adc` (above), then the fold.
+
+## What commits 3–5 decide, measured
+
+- Before commit 3 the card line showed one figure and the plan said "of 62.350 GB": the planner used the GPU's claimed
+  memory.
+- With commit 3, after a drain: `card 0: … 57.3–57.6 GB, of the host's memory`, and every plan is "of" the same.
+- With the launcher's defaults (64k context, no limit) the server holds about 45 GiB and leaves the host **7.8 GiB**
+  with it idle. That is what "whatever is available" means here: the engine's own reserve is 1.25 GB, and the prefix
+  cache keeps 8 GiB for the server and the OS.
+- With `--max-vram-gb 30` (64k context): 30.7 GB held, prompt-pass buffers shrunk to 7.3 GB, no prefix cache
+  ("1.4 GiB left of the 30 GiB limit"), host left 24.3 GiB. With `--max-vram-gb 40` at 16k: 36.1 GB held. An explicit
+  `--prefix-cache-gb 8` under the 30 GiB limit: "warning: … of the 30 GiB VRAM limit, 28.6 GiB are on the
+  card", pinned as asked, host left 16.3 GiB.
+- 2026-12-24 22:46, `MAX_VRAM_GB=40` at 16k with the DFlash 2 drafter, after the commits above and with 27 GiB of the pool
+  not drained: the figure was 28.55 GB, under the limit, so the card line did not name it; the server held 27.09 GB of
+  it (the prompt-pass buffers had grown to 7.0 GB) and gave the prefix cache 6 GiB ("15 GiB available, 14.8 GiB left
+  of the 40 GiB limit"). The host had 10.0 GiB while it served. Two greedy requests gave the same text, and it
+  stopped cleanly on one SIGTERM.
+- **No kernel limit on GPU memory is in force on this machine** (checked 2026-12-24): nothing on the boot command
+  line, no module option, and `ttm.pages_limit` at its default of half the RAM (31.1 GiB), which the engine has
+  already gone past. So the limit switch is the only cap there is.
+
+## Verified on this machine
+
+- Device: `0xB080`, IP version 120.0.4; 12 Xe cores (2 slices × 6), 96 EUs, 10 threads an EU, SIMD16; one copy engine;
+  one memory region "DDR", 58.07 GiB, the system's RAM; compute-runtime build 40734, IGC 2.44, GuC interface 1.46.0.
+- Kernels: all 8,731 binaries of the `ptl-h` build load natively (16,415 kernel functions), none recompiled by the
+  runtime; no required work-group above 1024; at most 129,024 B of shared local memory a work-group (limit 131,072);
+  nothing in the 6,187 engine kernels above the 16,384 B scratch reserve; 196 engine binaries spill registers on this
+  die (worst `attn_v2_M16_T32`, 11,328 B a thread).
+- Scratch reserve: 0 KiB of growth with it, 7,684 KiB without (`scratch_reserve_test --no-reserve` is meant to fail).
+- Tests that need no model: 296 host tests pass (`vram_limit_test` is new; 2 d1 decision tests skip: no d1 model).
+  After commits 8–13 (before the fold), 2026-12-24 22:41, and again after commit 14 (23:03, 27 s) with every test
+  program rebuilt:
+  294 passed and the same 2 skipped;
+  the Level Zero group with both scratch tests and `plannable_memory_test`, 9 of 9; zero kernel GPU fault lines.
+  The tests that load the model were not run again that evening, but for the golden test (it skips) and one
+  `b70-decode --max-vram-gb 22` run: 8 ids, its card line "23.6 GB, of the host's memory, by the VRAM limit"
+  (run again at 23:10 after commit 14, before the fold: the same first four ids).
+  GPU, model-free: 124 tests, 119 passed and 5 skipped after commit 7 (`tp_kernels_test`, `qwen4exp_tp_mail_test`
+  and three `qwen4exp_pf_glue_*_against_test`: two cards or reference data). The groups: Level Zero 9 of 9
+  (`plannable_memory_test` is new), decode kernels 30 of 30, prompt pass 26 of 26, engine 34 passed and 4
+  skipped of 39, large GEMM and MoE 19 passed and 1 skipped of 20. The one that failed before commit 7 was
+  `prefill_scratch_test`. Zero kernel GPU fault lines all day.
+- Tests on the checkpoint's tokenizer (Rust build): `tokenizer_smoke_test`, `parity_test`, `template_test`,
+  `streamer_test`, `prompt_order_test`, `tokenizer_extend_test`, `tokenizer_pieces_test` pass.
+- The model: all 64 layers load in 26 s on mains (13.2 GB read from disk at 4.15 GB/s); plain greedy decoding at
+  6.6–6.9 tok/s (14.27 GB read a token); with the model's MTP head the same 128 greedy ids as the plain run's.
+- Both drafters: with the MTP head (at most 3 drafts) and with DFlash 2 (at most 7) the server's answer to a prompt
+  begins with the same words, and the same request twice gives the same text.
+- The int8 prompt pass (`--prefill-backend l0-int8`), first run on this GPU after commit 7: it runs, turns the int8
+  KV cache on, and needs about 24 GB more for its int8 copy of the prompt linears. On the suite's 42-id prompt its
+  128 greedy ids are the bf16 pass's; on the 43-id prose prompt in the server the answer diverges from the bf16
+  pass's after about ten tokens (it is a lossy pass). Speed in `benchmarks.md`: about 1,050–1,080 tok/s from 2,048
+  tokens on, against 420–650 for the bf16 pass.
+- The sequence commit 7 protects, run on the model: a prompt pass after DFlash decoding, with the int8 pass, two
+  requests: no fault, in order to the end.
+- The tests on the checkpoint: see the end of this file.
+
+## Not done yet
+
+- `golden_server_test` passes on a B390 since the eighth commit (2026-12-25, 17:53 and 17:56). Its skip, and the run
+  by hand that stood in for it, are history: "The long test groups".
+- 44 tests on this checkpoint need what is not here: reference data (21), two cards (16), a 32k/128k run (4), the
+  vision tower (3). The 42 that need the DFlash 2 drafter can run since it was downloaded; they are not in the first
+  checkpoint list.
+- What the prompt-pass buffers are worth: the engine gives the budget's free part to the buffers first (about
+  16 GB), which leaves the prefix cache what is left of the host's memory above 8 GiB.
+- `~/local/inference` is not under version control. The port's tools have copies in `~/local/inference/scripts/b390-port/`
+  (the drain tool's source and the test logs since the evening); their paths still point at `/tmp/opencode`, which
+  the reboot of 2026-12-28 emptied again.
+- Not made, on purpose until the maintainer answers #38: the one-line fix of the drafter loader for
+  `"quantization_config": null` and its test ("B-Line's DBlaze-V4 drafter in the port"); whether it joins the pull
+  request is the user's to say.
+- Still open towards the pull request (`plan-upstream-pr.md`): the maintainer's answer on #38 (T2), where the B390's
+  speeds belong (T9), the "what ran" section (T11), and the user's steps T14–T16. To tell the maintainer besides:
+  `dflash_buffers_test`, `wait_rounds_test` and the Inkling `--spec mtp` server start, three regressions of
+  upstream's own at 1.15.0.
+- Not measured on the port: Qwen4-35B-A3B on mains; the defaults of `run-b70-inkling` (the trained context, int8 KV,
+  the cap of 40 GiB).
+
+## Things that went wrong, and were put right
+
+- The first version of commit 3 reached only the card line; the planner kept the GPU's 62 GB (found on the first
+  server run).
+- A check of mine piped starting engines' output to a reader that left after the first line; the engine's next write
+  then ends it, so eight starts were cut short a few seconds into loading. No fault line appeared and 8 GPU tests
+  passed right after; such checks now write to a log that is read after the engine is up.
+- One throwaway script sent SIGTERM to a loading server through a readiness loop that gave up before the process
+  existed; another reported a server as gone while it was still draining the pool. No fault line appeared (13 GPU
+  tests passed right after the first). The helpers wait on a known pid now.
+- A reader of the driver's per-process figures (`/proc/self/fdinfo`) was written for "what the process holds" and
+  thrown away: a fresh 256 MiB allocation adds 256 GiB to them and a freed one does not come off. The count kept by
+  the engine's own allocation class is used instead.
+- A check of mine reported "8,731 kernels changed" after a rebuild: it compared every binary with the stamp's
+  timestamp instead of the build's start. One binary had been rebuilt, the test fixture of commit 2.
+- The drain tool stopped at an 8 GiB floor on `MemAvailable`. With little page cache that is just above where the
+  kernel returns the pool (7.6 GiB): three passes left 27 GiB of it in place after the 22:22 run, and the launcher
+  went on with "27 GiB of the pool would not drain". At a 4 GiB floor the same kind of pool came back within a step
+  (`memory.md`). The floor is 4 GiB now.
+- The review proposed capping the server at half of the host's memory to let `golden_server_test` run. Built and run,
+  that let one decoder through, not two: the first one fills its whole budget, and its memory is in the pool when the
+  second starts. So the test skipped on a B390 until the eighth commit; since then the figure counts the pool, and
+  the test runs under caps.
+
+## The long test groups
+
+- Model-free GPU tests, 2026-12-24 15:29–15:46, on battery, one at a time with the pool drained: 87 run, 81 passed,
+  5 skipped (`tp_kernels_test`, `qwen4exp_tp_mail_test`, and three `qwen4exp_pf_glue_*_against_test`: two cards or
+  reference data), 1 failed: `prefill_scratch_test`, which is commit 7. After commit 7 it passes, and so do the seven
+  kernel-level tests of the int8 prompt pass against the rebuilt binaries.
+- The tests on the checkpoint that can run here are 94 (the model alone, with either drafter, on one card). 36 ran
+  on 2026-12-24, 33 passed, 2 skipped, 1 not passed; the run was stopped at 19:28 at the user's request, on
+  battery at 23%. Not run: 49 more that are allowed an hour or less, and the 9 allowed 90 minutes to two hours
+  (`dflash_gpu_test`, `dflash_gpu_kv8_test`, `dflash_lookup_gpu_test`, `mtp_lookup_gpu_test`,
+  `dflash_engine_test`, `dflash_engine_kv8_test`, `dflash_verify_kv8_test`, `flash_long_kv8_test`,
+  `mtp_gpu_kv8_test`). The lists are in `~/local/inference/scripts/b390-port/`.
+- What the 36 cover: loading the checkpoint; the engine with and without the int8 KV cache; the prompt pass
+  consistent with itself and repeatable, with the int8 KV cache and at the 4,096 chunk cap; decoding repeatable
+  with the int8 head and the int8 KV cache; the int8 prompt pass on the model, and the prefix cache with it;
+  snapshot restore; the KV pool; MTP drafting verified over long outputs (`mtp_gpu_test` 81 minutes,
+  `mtp_verify_deep_test` 19); the DFlash 2 drafter loaded and repacked; the memory plans with and without MTP
+  and the int8 KV cache; the two CLI checks of the int8 pass's startup notice.
+- The 2 skips, `dflash_profile_test` and `dflash_load_checkpoint_test`, name the z-lab release of the drafter
+  (`z-lab/Qwen3.8-27B-DFlash2`, 3.85 GB), which was not on disk (it is since 2026-12-25, and both pass: "The models
+  the tests name"); the other 27 DFlash tests in the list name
+  the packed int4 export that is, and one of them ran (`dflash_load_packed_test`). (The skip reason was not
+  read from their output, only the command lines.)
+- `golden_server_test`, 19:0x: its server half works (it came up at the full 262,144 context holding 50.7 GB and
+  answered); it then runs `b70-decode` three times beside the server, once a prompt, and with no cap the
+  server has taken what the host had: the decoder saw 6.9 GB and was refused. Its other mode
+  (`B70_SERVE_DECODE_AFTER=1`) stops the server first, and then the server's memory sits in the reclaimable pool,
+  which is not counted as available.
+- The same test at 22:22 with a cap on the server, `--max-vram-gb 27` (half of what the host had): the server came up
+  at a 135,424 context within 28.99 GB (its card line named the cap; prefix cache off,
+  "1.2 GiB left of the 27 GiB limit"),
+  and the first decoder ran beside it: prose, prompt ids identical, 32 of 32 generated ids identical to the server's.
+  The second decoder saw 0.8 GB and was refused. The first, planned at 16k (19.0 GB), had taken about 26 GiB: the
+  free part of its budget is the engine's (the prompt-pass buffers), and once it exited that memory was in the pool.
+  Three decoders one after another do not fit on this host for this model, so the test skips on a B390 (the old commit
+  12, the third since the fold).
+  Two things it showed stay: an engine beside another needs a cap of its own, or it fills what is left; and the
+  server's greedy ids are the decoder's on the prose prompt.
+- 2026-12-25, 15:09, by hand on all three prompts (`scripts/b390-port/golden_by_hand.sh 24 20`, on battery at 71%):
+  the pool drained first; the server under `B70_MAX_VRAM_GB=24` (ready in 46 s; `25.8 GB, of the host's memory, by
+  the VRAM limit`; a context of 87,808; prefix cache off); and for each prompt one `b70-decode` beside it under
+  `B70_MAX_VRAM_GB=20`, the pool drained between them (19 GiB came back each time). **Prose, code and cjk: the
+  prompt ids are the golden `.ids` (42, 61 and 38), and all 32 generated ids are `b70-decode`'s.** `MemAvailable`
+  at its least 11.77 GiB and `GPUActive` at its most 44.94 GiB; the server exited 0 on one SIGTERM. So what the
+  test checks holds on this die. What the test cannot do is run its three decoders in turn, because it does not
+  drain the pool. The reason it prints said the server and `b70-decode` "cannot be resident together", which this
+  run disproves; since the same day it says what does keep the later decoders from running (the third commit).
+- 2026-12-25, 17:53 and 17:56: the test itself, in a unit of its own (`scripts/b390-port/pool_gpu.sh`), passes twice
+  on this B390: prose, code and cjk, every prompt id and all 32 generated ids `b70-decode`'s. The test caps the server
+  at two fifths of the RAM (24 GiB) and each decoder at a third (20 GiB); with the pool counted, a server starting over
+  a 28 GiB pool took 23.5 GiB of its 24 from it, and each decoder the 19 GiB the one before it left, `MemAvailable`
+  staying at 12 GiB. The memory stall never passed 0.6%. Three runs of the pressing drain that came before it failed at
+  the second or the third decoder (D7).
+
+## The models the tests name (2026-12-25)
+
+On the user's word ("download missing models required by the tests"). What is on disk, at which revisions and how each
+file was checked: `models.md`, "Models the engine's tests name (installed 2026-12-25)" (13 directories on 2026-12-25,
+the fourteenth since 2026-12-28; the script is
+`scripts/b390_test_models_dl.sh`, its rows `scripts/b390_test_models.tsv`).
+
+- **Host tests: 318 of 318, none skipped** (main build). The three that skipped for a model on 2026-12-24
+  (`d1_decide_test_d1-2B`, `d1_decide_test_d1-Omni-2B`, `muse15_tokenizer_test`) pass, and so do the tokenizer tests
+  that take the Kolibri, Qwen4 and Inkling tokenizers. The kernels-off build, configured without `HF_HOME` as
+  upstream's CI does, keeps its three skips (315 passed).
+- **Two configure-time switches are on** (build-directory settings; the tree was unchanged at `69f90512`, before the fold).
+  `B70_QWEN4_MOE_SNAPSHOT` was set by hand to the Qwen4 export's snapshot: the command of 52 tests changed. The Inkling
+  pair was found by the configure itself once the model and incoai's drafter were in the cache: 89 tests added, 23 of
+  them on one card without reference data, 64 with reference data, 2 on two cards. 883 tests are registered. Nothing
+  was recompiled either time: the 17 programs behind the 89 were in the first build.
+- **GPU checks, one test at a time** (`scripts/b390-port/ctest/one_by_one/`, lists `b390_list_dl_{a,b,c,d}.txt`).
+  - The first four models: `dspine_draft_test`, `dflash_load_checkpoint_test`, `dflash_profile_test`,
+    `d1_pass_packed_bf16_test`, `d1_audio_server_test` pass; `d1_pass_packed_w8a8_test` skips (no W8A8 export here).
+  - The 13 Qwen4 engine tests on one card pass: `qwen4_moe_dflash_test` and its `seqs`, `kv8`, `int4` and `full_pool`
+    forms, the three `qwen4exp_verify_rows_bitwise_*`, `qwen4exp_media_test`.
+  - The two that start the server ran with `B70_MAX_VRAM_GB=44`. `qwen4_moe_served_stop_vision_test` passes (40 s).
+    `qwen4_moe_served_determinism_one_test` cannot pass here (`memory.md`, the table under the port's rule): with no
+    cap the kernel kills the server, with a cap the prefix cache is off and two of its cells need one. Every other
+    cell of it held.
+  - Inkling 2 Mini (3 of its 23 run): `expert_fp_release_test`, `inkling2_dflash_loader_test`,
+    `inkling2_snapshot_test` pass.
+  - Muse Glimmer (5 of its 10 run): `muse_load_readback_test`, `muse_replay_determinism_test` pass; two fail,
+    `muse_dflash_test` and `muse_verify_rows_bitwise_test` (both pass on `5941441`: "The rebase onto upstream
+    `5941441`").
+- **Muse's verify rows are wrong at 8 on this die.** `muse_verify_rows_bitwise_test` holds the multi-row verify lists'
+  logits against the one-row step's, bit for bit. At 2 and at 4 rows they are equal over 256 positions of the prose
+  prompt. At 8 rows, position 14, 193,687 of 202,048 logits differ, the most by 2.35. The test stops at its first
+  failure: 16 rows and the other two prompts were not reached. `muse_dflash_test` shows what it means for a request:
+  at K 3 the speculative ids are the plain greedy run's on all three prompts, 64 tokens each; at K 7 they part at the
+  32nd token of the first (341 against 1936), at the same token on a second run. Qwen4's verify rows pass their
+  bitwise test on this die today, so it is in Muse's own kernels for 8 rows, not in the multi-row path as such. Not
+  looked for: the release `1.14.0` replaced those kernels, and on `5941441` both tests pass.
+- **A server with no cap took the machine's whole memory once**, at 01:33: `memory.md`, "Without a cap the rule can
+  take the machine's whole memory", and decision D6 in the plan.
+
+## Qwen4-35B-A3B measured on the port (2026-12-27)
+
+The first speed figures of the port on Qwen4-35B-A3B, against B-Line v1.5.11, in one battery period: the launcher
+`run-b70-qwen4` (native context 262,144, `--parallel 1`), `b70-decode --ids` for the plain run, and B-Line's own
+suite of correctness scenarios against both servers. The figures and the method: `benchmarks.md`, "The port against
+B-Line on Qwen4-35B-A3B"; the memory: `memory.md`. In short: the port is ahead at everything measured (plain 34-36
+against 26-28 tok/s, its MTP head 39 / 168 / 68 against B-Line's 37 / 51 / 40 on prose / code / cjk, the prompt pass
+about level in bf16 and ahead with `l0-int8`), and both engines pass the same suite in full.
+
+- `b70-decode` runs this model plain only: for Qwen4-35B-A3B it refuses `--spec mtp` ("served by b70-serve --spec mtp
+  and measured by qwen4exp_mtp_test") and `--spec dflash`.
+- The golden `.ids` files hold one token less than the `.txt` prompts: the texts end in a newline the files lack, so a
+  server reading the text answers a slightly different prompt from `b70-decode --ids`.
+- `run-b70-qwen4` defaults to port 8080, as `run-b70-qwen38` does; another program held it that day, and both
+  launchers fail to bind until `PORT=` names a free one.
+- Stopped through a launcher, `systemd-inhibit` ends first (exit 143) and the engine follows within seconds; the
+  launcher of the next start refuses meanwhile.
+- Not done: these figures on mains; the long Qwen4 checkpoint tests (D4 stands).
+
+## The third rebase, onto 1.15.0 (2026-12-27)
+
+Your word "update and rebase our fork". Upstream's `main` had moved by three commits since `5941441`: 1.14.1, a
+README commit, and 1.15.0 (300 files, +26,802/-7,445: 16 requests at once on two cards for every chat model). The
+branch is `6bb6a44b`, `d07639ab`, `d5dc858e` on `87409661`; the tip before it is `b390-port-before-rebase3`
+(`8034cf79`), local. Pushed to the fork on your word "push the port" (23:00 MSK): `git push --force-with-lease fork
+b390-port`, a forced update of `8034cf79`; GitHub shows the tip under `aglyzov`. The plan's record:
+`plan-upstream-pr.md`, its state block, T4, T13 and T22.
+
+What the rebase changed in the patch, beyond context:
+
+- **Commit 1 lost `cli::one_card_too_small` and its test.** Upstream's 1.15.0 decides `--parallel auto` by model,
+  card count and request count (`cli::resolve_parallel` in `cli/parallel_auto.h`), with no fit check in the CLI: the
+  error it reworded has no path left, and a plan too large is the planner's refusal now.
+- **Commit 2's `MuseEngine::prepare_prefill()` is a call into upstream's.** Upstream lifted the Muse engine's
+  prompt-pass scratch into the private `ensure_prefill_scratch(rows)` as our commit lifted it into the public
+  `prepare_prefill()`; ours is now `ensure_prefill_scratch(0)`: the scratch and its tables, no prompt weight copies
+  (those the first `prefill()` makes, as before). Muse's construction in `b70-serve` is upstream's pool-based one
+  (`runtime::muse::served_pool`) with our call after it.
+- **The prefix-cache warning's VRAM-limit case moved into upstream's `cli::prefix_cache_warning()`**, which 1.15.0
+  introduced for the host's case: two defaulted parameters (`limit`, `held`), the limit's warning when the limit
+  leaves less than the host has and the cache goes beyond it, the text as before; two checks in
+  `tests/cli/prefix_cache_size_test.cc`.
+- The rows of `docs/17-running-models.md` and `docs/18-development.md`: upstream's wording with our B390 sentence.
+
+On `87409661`, on mains: the main build (366 s) and the kernels-off build (170 s); 348 host tests in either, all
+passed; the model-free GPU suite 117 passed, 5 skipped (two cards), 2 failed (upstream's, the next section); T7's
+two starts with the cap as before (`3113 7810 279 1118`; the launcher ready in 14 s over a 21.6 GiB pool).
+
+The nine parts of `dflash_sampled_slots_test` (its successor names since 1.15.0) all passed. Each commit on its own
+in the recut worktree (`recut_verify.sh`): `6bb6a44b` builds (323 s) and passes 348 host tests (as CI builds it:
+345 passed, 3 skipped); `d07639ab` builds (181 s), 348 (345 and 3), the gate's test passes and `golden_server_test`
+skips, as that commit says; `d5dc858e` builds (187 s), 348, the gate's test and `golden_server_test` pass (86 s);
+in the CI build `prefix_server_test` failed once there, in a case that paces a mock engine by the clock
+(`prefix_server_test.cc:269`, `again.cached != 12u`), 1 of 12 runs, the suite passing again as a whole: upstream's,
+untouched by the branch.
+
+## Two of upstream's GPU tests fail on a B390 at 1.15.0 (2026-12-27)
+
+Neither file is touched by the branch.
+
+- `dflash_buffers_test` passed on `5941441` and fails at line 64 (`CHECK_EQ failed: b.bytes() != ...`): the release
+  made a session's taps 16 rows (`kTapRows`, `runtime/dflash/dflash_sizes.h`) where it was a block's 8 and changed
+  `rows_sizes` to divide by `kTapRows`; the test's expected bytes still divide `s.taps` by `kM`. Confirmed on
+  upstream's own tip, `87409661`, built alone in the recut worktree: it fails there too (0.48 s).
+- `wait_rounds_test`, new in 1.15.0: on one card it launches every built kernel that waits for the other card and
+  times the wait. On this GPU 24 of its launches are over the test's bound (`tp_cross` 16, `q4_moe`'s TP variants 4,
+  `q4_rot_h`'s 3, Muse's 1): 2.46-5.50 s at the engines' counts, two of them past the driver's 5 s. Kernels for two
+  cards, unused on one B390. No GPU fault line came of it.
+- `dflash_sampled_slots_test`, one test on `5941441`, is nine registered parts since 1.15.0
+  (`dflash_sampled_slots_{rows,behind1,behind2,behind3,planned1,planned2,planned3,scheduler_tp,scheduler_one}_test`).
+
+Both failures go into the pull request's "what ran"; the first is worth a word to the maintainer on its own.
+
+## B-Line's DBlaze-V4 drafter in the port, and the loader's null (2026-12-27)
+
+`nxtlvltech/Qwen4-35B-A3B-B-Line-DBlaze-V4`: the architecture and the tap layers (19/23/27/31/35) of the drafter the
+port ships with, BF16, 395M parameters. Measured on battery against the port's own export (`benchmarks.md`,
+"DBlaze-V4 in the port"): 39.4 / 118.7 / 61.9 tok/s against 35.7 / 123.0 / 60.7 on prose / code / cjk, its equal.
+On prose the own export ran 44 of 106 steps without a draft and DBlaze-V4 none of 80. Drafting is lossless with it,
+and the port's correctness suite passes with it in full (the needle at 32K, 128K and 250K).
+
+- **The loader refuses it as shipped.** Its `config.json` carries `"quantization_config": null`, and
+  `DFlashCheckpoint::open_and_check` (`src/loader/dflash_repack.cc`) has
+  `if (cfg.find("quantization_config")) qc = QuantConfig::parse(cfg);`: the find returns the null, which counts as
+  present, so the loader takes the drafter for a packed int4 export and reads `bits` out of a null ("json: expected
+  object, value is null"). The target loader guards the same key with `is_object()`
+  (`check_qwen4exp_checkpoint_config`, `src/loader/qwen4exp_repack.cc`); the drafter's check should too. One line,
+  `if (const common::json::Value* q = cfg.find("quantization_config"); q && q->is_object())`, and a check in
+  `tests/loader/dflash_loader_test.cc` (a config with the null key opens unpacked). Not made: the branch waits for
+  the maintainer's answer on #38, and whether this joins that pull request or goes as its own is yours to say.
+- For the measurements a copy loads: `~/local/models/Qwen4-35B-A3B-B-Line-DBlaze-V4-for-b70-serve`
+  (`model.safetensors` a hard link of the original, `config.json` without that line, `WHY-THIS-COPY.txt` beside).
+  `run-b70-qwen4` takes `DRAFTER=<folder>` for it.
+- Memory: the drafter 0.868-0.870 GB against the export's 0.742-0.744; the plan 31.888 GB of 38.655 GB;
+  `GPUActive` 37.0-37.1 GiB.
+
+## Muse Glimmer 1.5 measured on the port (2026-12-28)
+
+- The first benchmark of the port on this model here, on mains, for `benchmarks.md`, "The port against B-Line on
+  Muse-Glimmer-1.5-30B" (the launcher `~/local/bin/run-b70-muse`, made the same night).
+- `b70-decode --ids` on Meta's release: plain 7.4-7.5 tokens/s (132.7-134.5 ms a token; upstream's B70 figure is 36.1
+  at 4k), with its own DFlash 2 drafter 11.4 / 27.8 / 7.3 on prose / code / cjk; the server 7.6-7.7 plain and
+  11.8 / 31.2 / 8.2 drafted. The prompt pass 466 / 506 / 484 tokens/s in bf16 and 1,349 / 1,245 / 1,110 in int8
+  (`--bench` at 2,000 / 8,000 / 32,000); upstream's B70: 1,998 / 1,885 and 3,805 / 3,057. `b70-decode` read Muse's
+  own `muse_long.ids` (3,240 ids) at 497 t/s and 29,946 ids at 481.
+- **Lossless:** `b70-decode` plain and drafted and the server plain and drafted give the same 128 ids on each of the
+  three prompts, twice. B-Line's DBlaze-P8 run on the same model departs from B-Line's own plain run.
+- **The speculative settings make no difference on this GPU:** nine swept (the tree on and off, the confidence cut
+  on and off, `--spec-max` 7 and 11, `--spec-fixed-k`, and two of them together): the same count of draft rounds in
+  nearly all, as the drafter's acceptance is spent by about the eighth draft (prose 64-69 rounds for 128 ids, code
+  25-29, cjk 92-98); only `--spec-max 7` with the tree off is clearly slower. A verify of 8 rows takes 130-153 ms
+  and one of 16 rows 136-149 ms: on this die the weights, not the rows, are the cost.
+- **Two things a user of the port meets on this model:**
+  - Its server built a kernel at its first long prompt (37.09 s for 3,240 ids through a fresh server; 8.59 s for the
+    same prompt through the next one, and `b70-decode` had read it in 6.5 s just before): a first-use cost that did
+    not recur in a later start.
+  - Its prompt pass's buffers grow with the prompt: 21.0 GiB held at ready on short prompts, 36.9 GiB (the cap)
+    after two long ones.
+- `b70-decode` on Muse prints its result as `tg: 127 ids in ... ms (... t/s, ... ms/tok)` where the other models
+  print `generate:`, and its `--bench` a table on stdout where the others print `pp:` lines on stderr:
+  `compare_ids.py` reads both.
+- The Muse prompts under `~/local/inference/scripts/b390-bline/prompts/muse/` (`models.md`).
+
+## Inkling 2 Mini measured on the port (2026-12-28)
+
+- The first benchmark of the port on this model here, on battery, for `benchmarks.md`, "The port against B-Line on
+  Inkling-2-Mini" (the launcher `~/local/bin/run-b70-inkling`, made the same day).
+- `b70-decode --ids` on the release: plain 20.5-20.9 tokens/s (48-50 ms a token), with the model's own head (DSpark)
+  35.0 / 36.1 / 22.9 and with DFlash 2 (upstream's W4A16 export of incoai's) 43.1 / 40.5 / 23.9 on prose / code / cjk;
+  the server plain 23.1-24.9 and DFlash 2 45.8 / 47.8 / 23.6. The prompt pass 1,400 / 1,462 / 1,354 tokens/s in bf16
+  and 1,530 / 1,588 / 1,418 in int8 (`--bench` at 2,000 / 8,000 / 32,000); upstream's B70: 5,752 / 5,000 and
+  6,068 / 5,146, and 191 on its decode mix with DFlash 2.
+- **Lossless:** the server plain and with DFlash 2, `b70-decode` plain, with DSpark and with DFlash 2: one sequence of
+  128 ids a prompt, all five alike. B-Line's drafted runs on the same model are not.
+- **Two things a user of the port meets on this model:**
+  - `b70-decode` turns the model's own head on by default: a plain run by ids needs `--spec off` (the first pass of
+    the comparison's by-ids leg had it on in every "plain" run; `compare_port.sh` says it since). `b70-serve` takes
+    DFlash 2 by default when it is downloaded, else the head.
+  - `b70-serve <Inkling> --spec mtp --parallel 1` does not start at 1.15.0: "SlotsEngine: --spec dflash without the
+    engine's drafter". In `serve_inkling` (`src/cli/b70_serve.cc`) the slots engine is built with the drafter flag on
+    for `mtp` as well (`draft = f.spec != "off" && ...`), while `Traits::dflash(engine)` is false without a DFlash 2
+    drafter, and `cli::SlotsEngineT` throws on that pair (`src/cli/slots_engine.h:477`). Upstream's own code, in no
+    file the branch touches, and not of the GPU; `b70-decode --spec mtp` runs the head. A second regression to tell
+    the maintainer, with `dflash_buffers_test`.
+- The server's speculative line is `dspark:` for every drafter on this model, with its plain steps counted as
+  "iterations at K 0..7: a/b/c/..."; `compare_ids.py` reads it. Its first start of the day built kernels (53 s against
+  15-19 s after).
+- An uncapped start of the launcher at the trained context ran the machine out of memory (`memory.md`, 12:07): the
+  engine pins its prefix cache first ("31 GiB pinned system RAM (auto: 62 GiB RAM, 53 GiB available)") and counts on
+  the pool and the rest after. `MAX_VRAM_GB` bounds it; the launcher now starts with 40, and every launcher raises its
+  `oom_score_adj` so that the kernel takes the engine first.
+- The Inkling prompts under `~/local/inference/scripts/b390-bline/prompts/inkling/` (`models.md`).

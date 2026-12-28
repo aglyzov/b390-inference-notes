@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 16: pf_flash_attn_test
+1/1 Test #16: pf_flash_attn_test ...............   Passed    1.72 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   1.77 sec

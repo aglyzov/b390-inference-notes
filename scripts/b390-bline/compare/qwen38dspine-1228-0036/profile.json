@@ -1,0 +1,1 @@
+{"profile": "qwen38dspine", "long": ["long", "long32k"], "block": "dspine", "labels": {"bline_mtp": "B-Line MTP 3", "bline_block": "B-Line DSpine b16", "port_block": "port DSpine b16", "port_dflash": "port DSpine 16"}}

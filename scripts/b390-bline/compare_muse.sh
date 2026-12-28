@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Muse-Glimmer-1.5-30B, the port against B-Line, each with its own drafter (compare_port.sh, profile muse): the steps in
+# order, each in a unit of its own; a chain stops at a failed step and shows its last lines. The port's b70-decode leg
+# (step "port") first, so every sequence exists when the texts are made (ptexts: the port's server, as B-Line's engine
+# has no prompt log-probabilities on this model and can neither echo nor score).
+# PASSES=2 runs the three server steps (bline, blinedblaze, portserve) once more in <NAME>-p2, a third time in -p3: the
+# machine's speed moves a few per cent between identical runs, and compare_ids.py passes gives the medians over the
+# folders at the end.
+#   NAME    the comparison's folder under compare/ (required: a folder that exists is overwritten step by step)
+#   STEPS   space-separated (default: port bline blinedblaze portserve bline2)
+#   PASSES  the passes of the three server steps (default 1)
+set -u
+s=$HOME/local/inference/scripts/b390-bline
+[ -n "${NAME:-}" ] || { echo "usage: NAME=<folder under compare/> [STEPS=\"...\"] [PASSES=2] compare_muse.sh"; exit 2; }
+name=$NAME
+steps=${STEPS:-port bline blinedblaze portserve ptexts}
+power() { echo "$(sed 's/1/on mains/;s/0/on battery/' /sys/class/power_supply/AC/online), battery $(cat /sys/class/power_supply/BAT0/capacity)%"; }
+mema() { awk '/^MemAvailable:/ { printf "%.1f", $2 / 1048576 }' /proc/meminfo; }
+start=$(date '+%F %T')
+echo "=== chain MUSE start $start, $name, steps: $steps, passes: ${PASSES:-1}; $(power); MemAvailable $(mema) GiB ==="
+one() {  # folder, step: in a unit of its own; the chain's console lines for it
+  local name=$1 step=$2 t0 rc logs=() f log
+  t0=$(date '+%T')
+  systemd-inhibit --what=idle --mode=block -- systemd-run --user --scope --quiet --unit="cmp-muse-$step-$$-$RANDOM" -p OOMPolicy=kill -- \
+    env PROFILE=muse bash "$s/compare_port.sh" "$name" "$step" > "$s/logs/compare-$name-$step.out" 2>&1
+  rc=$?
+  echo "$name $step: exit $rc, $t0 to $(date '+%T'); $(power); MemAvailable $(mema) GiB"
+  if [ "$rc" != 0 ]; then
+    echo "the chain stops here: $step failed; its last lines:"; tail -14 "$s/logs/compare-$name-$step.out" | cut -c1-240
+    return 1
+  fi
+  case $step in
+    port)
+      echo "--- the port's decode runs and bench rows ---"
+      grep -E '^port |l0 pp|l0-int8 pp' "$s/logs/compare-$name-$step.out" | cut -c1-240 | head -16 ;;
+    bline)        logs=(bline.plain.log) ;;
+    blinedblaze)  logs=(bline.dblaze.log) ;;
+    portserve)    logs=(serve.off.log serve.dflash.log) ;;
+  esac
+  # what the servers said of themselves: the integrated GPU's budget, the plan, the drafter
+  for f in "${logs[@]}"; do
+    log=$s/compare/$name/log/$f
+    [ -f "$log" ] || continue
+    echo "--- $f: $(wc -l < "$log") lines; its lines on the budget, the plan, the drafter ---"
+    grep -n -i -E 'integrated|budget|margin|kv pool|pool|weights|GiB|drafter|dflash|slots|plan' "$log" | head -14 | cut -c1-240
+  done
+}
+for step in $steps; do one "$name" "$step" || { echo "kernel GPU fault lines since the start: $(journalctl -k --since "$start" --no-pager 2>/dev/null | grep -c -E 'PAGEFAULT|CAT error|GPU HANG|GPU reset')"; exit 1; }; done
+for pass in $(seq 2 "${PASSES:-1}"); do
+  for step in bline blinedblaze portserve; do one "$name-p$pass" "$step" || exit 1; done
+  env PROFILE=muse bash "$s/compare_port.sh" "$name-p$pass" report > "$s/logs/compare-$name-p$pass-report.out" 2>&1; echo "$name-p$pass report: exit $?"
+done
+env PROFILE=muse bash "$s/compare_port.sh" "$name" report > "$s/logs/compare-$name-report.out" 2>&1; echo "report: exit $?"
+echo "kernel GPU fault lines since the start: $(journalctl -k --since "$start" --no-pager 2>/dev/null | grep -c -E 'PAGEFAULT|CAT error|GPU HANG|GPU reset')"
+echo "=== chain MUSE end $(date '+%F %T'), $(power) ==="
+cut -c1-230 "$s/logs/compare-$name-report.out"
+if [ "${PASSES:-1}" -gt 1 ]; then
+  folders=$(for pass in $(seq 2 "$PASSES"); do echo -n " $s/compare/$name-p$pass"; done)
+  echo "--- the passes: each server's speed on each prompt in each folder, and the median ---"
+  python3 "$s/compare_ids.py" passes "$s/compare/$name" $folders | cut -c1-230
+fi

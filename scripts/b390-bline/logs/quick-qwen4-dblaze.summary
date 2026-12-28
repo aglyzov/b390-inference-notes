@@ -1,0 +1,9 @@
+end:   MemAvailable 54.46 GiB, GPUReclaim 0.00 GiB (freed 38400 MiB)
+=== 2026-12-27 20:22:07, qwen4-dblaze: on battery, battery 43%; before the start GPUActive 1.48 GiB, pool 0.00 GiB, MemAvailable 54.46 GiB
+ready after 69 s; then GPUActive 31.25 GiB, pool 0.04 GiB, MemAvailable 24.33 GiB
+xenithium-bench exit 2 after 0 s; GPUActive 31.25 GiB, pool 0.04 GiB, MemAvailable 24.33 GiB
+--- the tables ---
+xenithium-bench: unknown option --drafter
+`xenithium-bench help` lists the commands and options.
+stopped with exit 0 at 2026-12-27 20:23:17: server: stopped
+kernel GPU fault lines since the start: 0

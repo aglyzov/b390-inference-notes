@@ -1,0 +1,16 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 152: prefill_scratch_test
+1/1 Test #152: prefill_scratch_test .............***Failed    0.16 sec
+FAIL pf_requant_rot_L0/pf_colmax_rot: spill 64 B, private 0 B a thread
+FAIL pf_requant_rot_L1/pf_colmax_rot: spill 64 B, private 0 B a thread
+86 binaries, 155 entries, 2 with scratch
+FAIL
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.20 sec
+
+The following tests FAILED:
+	152 - prefill_scratch_test (Failed)
+Errors while running CTest

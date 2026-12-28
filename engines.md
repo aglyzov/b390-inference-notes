@@ -1,0 +1,790 @@
+# Engines, launchers, and source findings
+
+Last updated: 2026-12-28.
+
+> **2026-12-28: xpu-serve, inferzero and XeMaya were removed** at the user's request, with their sources, installs,
+> caches, launchers and the models only they read (every GGUF). Only the port (intel-arc-inference-server) and B-Line
+> are installed. Their sections below are kept as history; nothing in them can be run, and their scripts, prompts
+> and logs (`scripts/q6/`, `scripts/inferzero/`, `gemma4_*.sh`, `gguf_header.py`, `prompts/`) were removed the same
+> day. The xpu-serve note on stopping an engine ("Stopping the server") still applies as a lesson.
+
+## xpu-serve (fast path; removed 2026-12-28, history)
+
+Installed at `~/local/xpu-serve/bin/xpu-serve` (version `0.4.0`). The wrapper
+`~/local/bin/xpu-serve` sources `/opt/intel/oneapi/setvars.sh` then execs the binary.
+
+### Qwen3.8 launchers
+
+`~/local/bin/run-qwen38` — Q8_0 default:
+
+| Variable | Default | Notes |
+|---|---|---|
+| `MODEL` | `~/local/models/Qwen3.8-27B-GGUF/Q8_0/Qwen3.8-27B-Q8_0.gguf` | Path to GGUF |
+| `CTX` | `65536` | Deliberately below native 262,144 because Q8_0 does not fit full context here |
+| `PORT` | `8080` | Server port |
+| `SPEC` | `mtp` | `off` disables speculative decoding |
+| `SPEC_K` | `7` | Max drafts per round |
+| `ADAPTIVE` | `1` | Adds `--spec-adaptive` |
+| `KV_DTYPE` | `i8` | KV cache format |
+| `VISION` | `0` | Adds `--no-vision` unless `1` |
+| `MTP` | unset | Optional separate MTP/draft GGUF; embedded head is used otherwise |
+
+`~/local/bin/run-qwen38-q4` — Q4_0 wrapper:
+
+- Sets `MODEL` to the Q4_0 GGUF and `CTX=262144`, then execs `run-qwen38`.
+- Inherits all other overrides from `run-qwen38`.
+- Passes extra CLI args through to `xpu-serve serve`.
+
+Examples:
+
+```bash
+~/local/bin/run-qwen38-q4
+CTX=65536 ~/local/bin/run-qwen38-q4          # lighter context
+PORT=8081 SPEC=off ~/local/bin/run-qwen38-q4 # plain decoding, other port
+```
+
+### Gemma 4 launcher
+
+`~/local/bin/run-gemma4` — Gemma 4 26B-A4B IT QAT, Unsloth `UD-Q4_K_XL` GGUF, through xpu-serve
+(text only unless `MMPROJ` is set). Unlike the Qwen GGUFs, this file carries no draft head:
+Gemma 4's drafter is a separate `gemma4-assistant` GGUF, passed with `--drafter`.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `MODEL` | `~/local/models/gemma-4-26B-A4B-it-qat-GGUF/UD-Q4_K_XL/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf` | Path to GGUF |
+| `DRAFTER` | `~/local/models/gemma-4-26B-A4B-it-qat-GGUF/mtp/mtp-gemma-4-26B-A4B-it.gguf` | The assistant drafter |
+| `CTX` | `262144` | Native context; it fits here because only 5 of 30 layers keep full-length KV |
+| `PORT` | `8080` | Server port |
+| `SPEC` | `mtp` | `off` disables speculative decoding |
+| `SPEC_K` | `2` | Drafts per round; upstream's value for 26B-A4B |
+| `ADAPTIVE` | `0` | `1` adds `--spec-adaptive` |
+| `KV_DTYPE` | `i8` | KV cache format |
+| `MMPROJ` | unset | Optional vision tower GGUF; without it the server gets `--no-vision` |
+
+Extra arguments are passed to `xpu-serve serve`. The first start imports the GGUF and the drafter
+into packs under `~/.cache/xpu-serve` (about the files' size again on disk).
+
+```bash
+~/local/bin/run-gemma4
+CTX=65536 ~/local/bin/run-gemma4
+~/local/bin/run-gemma4 --prefill-chunk 2048
+```
+
+### Stopping the server
+
+**Stop xpu-serve only when its GPU is idle, with `~/local/bin/stop-xpu-serve`.** The engine
+installs no signal handler: Ctrl-C or `kill` ends it at once and the GPU driver tears down
+whatever was in flight. On this machine that faulted the GPU every time it happened while the
+engine was busy (2026-12-24, Gemma 4, kernel journal): a page fault `VM_NOT_IN_FAULT_MODE` from
+the dying process's engine, then an engine "CAT error" and reset. After each blitter fault the
+engine stayed wedged until something else happened: once until a later job timed out (about 2
+minutes), once until a suspend/resume re-initialised the GPU. A server started on the wedged
+engine hangs before loading its weights, then spins at 100 % CPU in teardown until killed.
+
+| How the server was stopped | GPU faults |
+|---|---:|
+| Within ~10 ms of a reply (a script) | 2 of 7, blitter (`bcs`): it copies the sliding windows to host memory after a reply |
+| 2 s or more after the last reply | 0 of 5 |
+| 1.5 s into a generation | 1 of 1, compute engine (`ccs`), reset at once |
+
+- The kernel journal has no such fault from the 2026-12-23 sessions (Qwen3.8, Qwen4). A process
+  that ends by itself (`bench`, `run`) tears down through the engine's own code and has not been
+  seen to fault. The hazard is killing a process whose GPU work is still running.
+- `stop-xpu-serve [--port N]` reads the kernel's per-process GPU cycle counters for the server
+  (`/proc/<pid>/fdinfo`, `drm-cycles-*`), which advance only while the GPU runs its work, waits
+  until they have been still for 2 s, sends SIGTERM, and reports any kernel fault line. A server
+  still busy after 15 minutes is left running (exit status 1) unless `--force` is given;
+  `--status` only reports. It never sends SIGKILL.
+- After a stop the engine's GPU memory sits in `GPUReclaim` (18.7 GiB after Gemma 4 at full
+  context). Run `~/local/bin/gpu-reclaim-pressure` before the next large load or benchmark.
+
+### Relevant xpu-serve options
+
+- `--spec mtp`, `--spec-k N`, `--spec-adaptive`: speculative decoding with the model's MTP head.
+  Adaptive picks 1..`N` drafts per round from acceptance and measured round cost.
+- `--spec dflash --drafter <pack>`: z-lab's DFlash 2 block drafter (its recipe for Qwen3.8-27B: a q4 pack of its own,
+  `~/local/models/Qwen3.8-27B-DFlash2-q4`; `--spec dspine` wants Tencent's original drafter, which is not on disk).
+  Measured 2026-12-28 on the three golden prompts: 11.8 / 31.4 / 8.7 tok/s, level with the MTP head on prose and
+  code (`benchmarks.md`, "Q6_K against the Q4_0"). Its request lines do not say how many drafts were kept.
+- `--kv-dtype auto|i8|turbo4|turbo3|turbo2|i8:turbo4`:
+  - `auto` = f16 KV cache.
+  - `i8` = int8 KV; used by local launchers.
+  - `turbo4`/`turbo3`/`turbo2` = lossy TurboQuant formats; reduce memory further at some
+    accuracy/speed cost.
+- `--ctx N`: reserves the KV cache for the whole context at load time.
+- `--no-vision`: keeps Qwen3.8 text-only (avoids loading a vision tower).
+- `--spec-k 7` is a **maximum** with adaptive; fixed k=5/6 is also viable.
+- Upstream B390 recipe (`model_recipes.md`) recommends `--spec-k 5` for Qwen3.8-27B chat use;
+  local short-bench sweeps favored fixed k=6 and adaptive max-k=7. Acceptance is text-dependent,
+  so keep adaptive enabled unless testing a fixed count.
+
+### Memory behavior found in source
+
+- GGUF import is cached as a pack under `~/.cache/xpu-serve/`. Serving a path imports once.
+- `src/util/mmap_file.cpp`: pack loading uses `mmap(..., PROT_READ, MAP_PRIVATE, ...)`.
+- `src/backend/sycl/sycl_backend.cpp`: device buffers are allocated with `sycl::malloc_device`
+  and are separate from the mapped pack.
+- Therefore the process can have both the mapped pack pages and a full GPU-visible weight copy.
+- No supported flag found to avoid the pack mapping/device copy; account for both in memory planning.
+
+### Upstream B390 reference numbers
+
+From `~/local/src/xpu-serve/model_recipes.md`, gone with the clone (upstream measurements, not local tests):
+
+- Qwen3.8-27B on Arc B390, q4 GPTQ pack: plain 6.9 tok/s; MTP k=5 18 tok/s;
+  prefill 460 tok/s.
+- With `--group 128` q4 pack: MTP 20 tok/s, DFlash2 k=7 23 tok/s.
+- Qwen3.8-27B GGUF Q4_0 on Arc B390: 6.4 tok/s plain, 17.4 tok/s with MTP k=6
+  (17.2 at k=5).
+- `--group 128` on `convert` gives faster decode on B390, but the local launchers use the
+  Unsloth GGUF imports, not converted packs.
+
+These upstream numbers use different packs/prompts (and upstream's B390 system had 30 GB RAM),
+so compare them only directionally with the local measurements in `benchmarks.md`.
+
+## inferzero (budget-aware engine; removed 2026-12-28, history)
+
+- Binary/symlink: `~/local/bin/serverz`
+- Source: `~/local/src/inferzero/`, a clone of `rizagp/inferzero`, at the tag `2026.12.28.01` (`29f6b09e`, detached
+  HEAD) since 2026-12-28 (`bee7e88b` on `main`, 2026-12-26, before; `146a54a`, 2026-12-22). The launchers point into
+  `~/local/inferzero/`, a copy of the clone without `.git` with the programs built in place: `./build.sh` in the clone
+  (about 200 s, nine programs, g++ and nothing else), then `rsync -a --delete --exclude=.git ~/local/src/inferzero/ ~/local/inferzero/`.
+  To update: `git fetch origin --tags` and `git checkout <tag>` in the clone (no longer a `git pull`), build, rsync.
+- Qwen4 launcher: `~/local/bin/run-inferzero` (defaults to Qwen4-35B-A3B, port 8090, `--mtp`
+  and `--ctx 250000`; override `MODEL`/`CTX` for other models or call `serverz` directly).
+- Qwen3.8 server invocation used for tests:
+
+```bash
+~/local/bin/serverz \
+  -m ~/local/models/Qwen3.8-27B-GGUF/Q4_0/Qwen3.8-27B-Q4_0.gguf \
+  --ctx 262144 --mtp --port 8090
+```
+
+or `--ctx auto --mtp` to let inferzero select the context.
+
+### Memory behavior found in source
+
+- `src/platform.h`: GGUF is mapped read-only with `mmap(..., PROT_READ, MAP_PRIVATE, ...)`.
+- On Linux, `trim_working_set()` is a no-op; mapped file pages can remain in process RSS for the
+  server lifetime. They are clean, reclaimable file cache, not anonymous memory growth.
+- `src/platform.h` also has `release_mapped()` using `madvise(MADV_DONTNEED)` for specific passes.
+- inferzero plans iGPU memory using a conservative Linux budget rather than the driver's reported
+  near-total RAM share (details and formula in `memory.md`).
+- `--fast` is for Qwen4 / Qwen3.8 Flash Next fast mode, not the Qwen3.8-27B path tested here.
+- `--faster-precise` is Qwen4-specific.
+
+### inferzero observed fit/spill behavior
+
+On Q4_0 at full 262,144 context with MTP, the earlier low-budget state caused host weight spill:
+
+- `/props` reported GPU total 23.31 GiB against a 24.0 GiB device budget.
+- **1.35 GiB of weights spilled to host**, process RSS ~15.5–15.7 GiB (mostly mapped file pages).
+- `GPUActive` ~26.0–26.6 GiB; `GPUReclaim` ~4.25 GiB; `MemAvailable` ~28.3 GiB afterward.
+
+With `--ctx auto --mtp`, inferzero chose **249,856** tokens and ran without that reported spill.
+
+### Stopping it
+
+One SIGTERM, two seconds or more after the last reply, as for xpu-serve: with no request running the server ends at
+once (exit status 143), and the kernel journal showed no GPU fault on the four stops of 2026-12-26. Its memory then
+sits in `GPUReclaim` (about 43 GiB after a start that kept the decoded weights resident), so drain the pool before
+the next large load (`gpu-reclaim-pressure`).
+
+### The update of 2026-12-26
+
+`146a54a` to `bee7e88b`: 4,411 commits and 309 files in four days, the tip 70 commits past the release
+`2026.12.25.01`. What matters here:
+
+- **The build is as before:** the default program set and the compile flags are unchanged, and the server takes the
+  same `--ctx`, `--mtp`, `--host` and `--port`. Two compiler warnings, both in the Whisper engine, which nothing here
+  runs.
+- **The iGPU budget counts the driver's pool** since upstream's 2026.12.24.01 (`memory.md`): the share is planned on
+  `MemAvailable + GPUReclaim`, so a pool left by an earlier run no longer shrinks it.
+- **The first start after an update compiles the kernels again:** 199 s to ready against 125 s on the next start
+  (battery), 178 files written to `~/.inferzero/kernels`.
+- **Under the `xe` driver a token's kernels still go one call each:** the recorded lists (`ARC_BATCH=64`, fewer submits
+  a token) are on by default only under `i915`.
+- **A stop while kernels compile ends the program cleanly** (Linux), where before the driver's compiler could take
+  the signal.
+- **With a share of 46 GiB the server keeps the decoded weights resident for the prompt pass** at any context
+  ("W8 resident": 23.25 GiB of system RAM beside the model's 14.95 GiB), so even `--ctx 8192` holds 43.6–44.9 GiB
+  and leaves the host 10.5–11.9 GiB. `--budget 0` gives the resident copy back; the prompts then decode the weights
+  each time.
+- **`--mtp` takes the head from inside the GGUF** (0.94 GiB in `/props`); no file beside the model is needed.
+
+Speeds on the three golden prompts, before and after the update: `benchmarks.md`, "inferzero on the three golden
+prompts".
+
+### The update of 2026-12-28
+
+`bee7e88b` to the tag `2026.12.28.01` (`29f6b09e`): 441 commits, built on mains. 201 s for the nine programs (one
+warning, in the Whisper engine) in an `OOMPolicy=kill` scope under `systemd-inhibit`; the rsync left no difference
+between the clone and `~/local/inferzero/`. The flags the launchers pass (`-m`, `--ctx`, `--mtp`, `--port`) are
+unchanged. **Measured on it the same evening** (Qwen3.8-27B Q4_0, context 65,536; `benchmarks.md`, "Q6_K against
+the Q4_0"): the first start compiled the kernels again (ready in 160 s, the next in 101 s); plain 6.8–6.9 tok/s
+against 5.6–5.8 recorded on `bee7e88b`; the MTP head 11.8 / 29.3 / 8.9; a 14,544-token prompt read at 710 tok/s with
+the resident copy. `--dflash DIR` loads z-lab's DFlash 2 beside the MTP block and picks one per step: on the three
+golden prompts DFlash 2 took 0–4 steps a request, so the result is the MTP row's, and the weights then ran just in
+time (`memory.md`). What upstream says changed, for this GPU (the release
+notes, `.github/release-notes/2026.12.28.01.md` in the clone):
+
+- **The graphics cards' faster kernels are on by default for iGPUs with XMX, the B390 named among them.** Measured
+  upstream only on an Arc 140T (Qwen4 UD-Q4_K_XL in Fast: a 4K prompt at 846–848 tok/s instead of 653–656); the B390
+  is unmeasured, and issue #126 is the thread where the maintainer asks for its numbers.
+- **Qwen4's default mode (Balanced) keeps a rotated int8 KV cache by default on every GPU with XMX.** Upstream: "about
+  as accurate as before, not identical", so the Qwen4 answers recorded on `bee7e88b` do not reproduce on this build.
+- **The sparse attention of Qwen4 and Flash Next** selects its keys over many work-groups by default on 16-lane iGPUs
+  from 32,768 tokens (`ARC_QSA_PAR`); measured upstream on NemoChonk only (46.6 to 38.0 ms a token after 135K).
+- **The experts kept in RAM stop growing when RAM runs short**, and a failed SSD read no longer ends the start.
+- **The programs carry a checksum of `zero/kernels`** (`build.sh` through `scripts/kernels-sum.sh`) and warn at a
+  start when that folder is not the one they were built with: the whole clone is copied, as the rsync does.
+- **Gemma 4 does not run in this release** (its code is being rewritten for the QAT Q4_0 files; `run-gemma4` goes
+  through xpu-serve).
+- **Weight types:** `Q1_0` added, nothing else changed. The loader reads `Q5_0`, `Q5_1`, `Q5_K`, `Q6_K`, `Q8_0` and
+  `Q8_1` as they are and refuses `Q8_K` by name. Both files run here already hold `Q5_K` and `Q6_K` tensors, and the
+  27B's "Q4_0" file a `Q8_0` tensor too. The 27B's `Q8_0` file on disk is pure `Q8_0` (27.04 GiB, 866 tensors by the
+  new build's `gguf_dump`), not tried: about 27 GiB of weights in the GPU's share against 15 for the "Q4_0" file.
+  The `UD-Q6_K` (20.47 GiB) was tried the same day: no resident copy fits beside it, so 4.0–4.5 tok/s plain
+  (`benchmarks.md`, "Q6_K against the Q4_0").
+
+## XeMaya (Arc-native MoE engine, verified on B390; removed 2026-12-28, history)
+
+- Install: `~/local/xemaya/` (release **0.3.1**, engine `strata xe0.2.8-1`, icpx 2026.2 contrib build;
+  commit `65de36ee`). This is the latest upstream release (Jumbomuffin777/XeMaya).
+- Launcher: `~/local/bin/xemaya` (wrapper for `xemaya.sh`) and `~/local/bin/run-xemaya`
+  (Qwen4-35B-A3B UD-IQ4_XS, default `CTX=250000`, `--kv int8`, `--prompt-chunk 4096`, port 8095;
+  override `MODEL`, `CTX`, `PORT`, `XEMAYA_KV`, `XEMAYA_PROMPT_CHUNK`; extra args pass to the
+  server). `XEMAYA_PROMPT_CHUNK=auto` passes no chunk and leaves the choice to the engine
+  (the largest the free memory lends, up to 32,768: about 20 GiB more GPU memory at launch for
+  ~10% faster long-prompt prefill). Do not use `0`: that selects the slow decode-window prompt
+  path.
+- Fork of XeStrata (itself a Strata port) targeting **Project Maya's models**: GLM-5.3-Flash,
+  DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next plus experimental Qwen4-35B-A3B (`qwen4exp`) and Inkling
+  2 Mini. Native SYCL/Level Zero with XMX paths, expert tiers (VRAM/RAM/SSD), MTP drafting.
+- Configs/tokenizers live under `~/.local/share/xemaya/configs/`; generated by
+  `~/local/xemaya/xemaya.sh models <dir>`.
+- `~/local/xemaya/xemaya.sh doctor` and `selftest` both pass on the B390 (integrated, Level Zero,
+  host/device USM, FP64, subgroups 16/32).
+
+### Integrated-GPU (UMA) handling
+
+Unlike Project Maya itself and TensorFold, XeMaya explicitly supports integrated GPUs:
+
+- `docs/DETAILS.md`: an iGPU's free memory is counted as the smaller of the runtime report and
+  Linux `MemAvailable` **less 6 GiB** headroom (`STRATA_UMA_HEADROOM_GIB` changes the 6).
+- GPU selection prefers a discrete card when several exist (`docs/XE.md`); with only the B390 it is
+  chosen automatically (`doctor` lists it as ordinal 0).
+- IGC 2.25–2.31 miscompile workaround is automatic (`IGC_EnableGEPSimplification=0`); CachyOS ships
+  IGC 2.44.5, outside the affected range.
+
+### B390 measurements (2026-12-23)
+
+`run-xemaya` with UD-IQ4_XS and `--kv int8`:
+
+- CTX 16384: `GPUActive` 34.0 GiB, `MemAvailable` ~26.6 GiB. CTX 65536: `GPUActive` 46.2 GiB,
+  `MemAvailable` ~14.4 GiB.
+- Prefill 232.8 / 324.4 / 349.5 tok/s at 2.1K / 9.6K / 35.8K-token prompts; drafted decode
+  34–36 tok/s after long prompts; 100% expert-cache hit; accurate summaries of the documents.
+  These used the engine's largest prompt chunk (32,768); the launcher now defaults to 4,096,
+  which measured 209 / 259 / 267 tok/s and 20–31 tok/s decode in the same later period as
+  211 / 290 / 303 tok/s for the large chunk (`benchmarks.md`).
+- Short prompts (43 tokens) report 32–75 tok/s prefill, which is fixed per-request cost, not
+  throughput. The batched prompt path needs thousands of tokens to show its speed.
+- On the same text xpu-serve prefills ~2.3× faster (table in `benchmarks.md`).
+- Release notes cover only discrete Arc Pro (B70/B65/B60); these are our own integrated-GPU
+  measurements. The iGPU prefill is in line with the upstream B60 record for the same file
+  (309.5 tok/s at 32.7K tokens).
+- Drain a stale `GPUReclaim` first (`~/local/bin/gpu-reclaim-pressure`, see `memory.md`): the
+  resident expert tier is sized from `MemAvailable − 6 GiB`.
+
+### Memory layout (where the VRAM goes)
+
+Measured 2026-12-24 on Qwen4-35B-A3B UD-IQ4_XS, CTX 65536, `--kv int8`, by running
+`engine/strata --serve` directly so its load plan is visible (`serve/server.py` relays only some
+lines and keeps no engine log):
+
+- **Weights on the GPU: about 18.5 GiB**, the same as xpu-serve's 18.9 GiB. All 10,496 experts
+  (256 × 41 layers, 16.77 GiB) sit in a VRAM tier; `expert cache 100.0% hit` while serving.
+- **The 10.73 GiB n-gram table is not uploaded.** Shard 2 of the GGUF is one tensor,
+  `per_layer_token_embd.weight` IQ4_NL `[128 × 160,003,584]`; the engine reports it "read from
+  the mapping a token at a time". xpu-serve leaves it out of device memory too.
+- **The difference is a batched-prefill arena.** "prompt chunks of N tokens (the largest the tier
+  lends, `--prompt-chunk` sets it)": about **0.70 MiB of VRAM per chunk token**, allocated at
+  start whether or not a long prompt ever arrives. The default N is the largest the free memory
+  allows, up to 32,768, so the footprint depends on how much was free at launch:
+
+| Prompt chunk | CTX | GPUActive at READY | `MemAvailable` at READY |
+|---:|---:|---:|---:|
+| 32,768 (engine default when ~53–56 GiB was available) | 65,536 | ~46.3 GiB | ~13 GiB |
+| 16,384 (engine default when ~44 GiB was available) | 65,536 | ~35.0 GiB | not measured |
+| 4,096 (`--prompt-chunk 4096`, the launcher's default) | 65,536 | ~26.4 GiB | ~33 GiB |
+| 32,768 (engine default, 56.5 GiB available) | 250,000 | **~49.2 GiB** | **~11 GiB** |
+| 4,096 (the launcher's default) | 250,000 | **~29.2 GiB** | **~31 GiB** |
+| xpu-serve, same model | 65,536 | ~22 GiB | ~37 GiB while serving |
+
+`GPUActive` is system-wide and includes the desktop's ~1.5 GiB. At the old default's 250,000
+setting the kernel had already evicted 11 GiB of page cache to fit the arena.
+
+- Host side at READY the engine process is small (RSS 2.4–2.6 GiB, mostly file-backed); the
+  table pages in as rows are used.
+- `~/local/bin/run-xemaya` defaults to `--prompt-chunk 4096` (since 2026-12-24).
+  `XEMAYA_PROMPT_CHUNK=N` sets another chunk and `auto` restores the engine's choice. The speed
+  cost of 4096 is in `benchmarks.md`.
+
+### Project Maya (upstream, not usable here)
+
+`mw00/project-maya` is the CUDA/HIP/Metal engine whose GGUF quants XeMaya serves. Its Intel Arc
+backend is a **preview** for discrete A/B-series cards on Windows or WSL2, explicitly
+"Integrated Intel graphics are not supported", and tested only on an Arc B580. Not viable on this
+CachyOS Linux machine; use XeMaya for the Maya quantisations instead.
+
+## intel-arc-inference-server (B390 port, 2026-12-24)
+
+A from-scratch C++ LLM server with hand-written Level Zero kernels (OpenCL C compiled ahead of time with
+`ocloc`), by Jürgen Kozyrev. v1.13.0 when it came here, 1.15.0 since 2026-12-27; AGPL-3.0-only or commercial. It
+reads its own GPTQ safetensors exports, not GGUF. As shipped it refuses the B390: a device-id table, binaries
+for one die, and a memory plan for a card with VRAM of its own. It runs here on a branch of three commits over
+1.15.0 (eight until the re-cut of 2026-12-25), built for this die. It reads, of the models on this machine,
+Qwen3.8-27B, Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini and the two d1 releases; Qwen3.8-Flash-Next, which it
+also reads, is not here (`models.md`).
+
+- **Source and build:** `~/local/src/intel-arc-inference-server`, branch `b390-port` on upstream `87409661`
+  (on the fork `aglyzov/intel-arc-inference-server` since 2026-12-26, not on upstream), built with
+  `-DB70_OCLOC_DEVICE=ptl-h`. Rust is needed for the tokenizer (installed from Arch's `rust`). The commits, and what
+  each one is needed for: `port-b390-notes.md`. Until the third rebase (2026-12-27) the base was `5941441`.
+- **Programs:** `build/src/cli/b70-decode` (greedy from token ids, `--bench`, `--profile`) and
+  `build/src/cli/b70-serve` (OpenAI- and Anthropic-compatible APIs, `--port 8000` by default).
+- **Models:** the project's Qwen3.8-27B export in `~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/`
+  (20.06 GB) and its DFlash 2 drafter in `~/local/models/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/`
+  (1.22 GB), each downloaded with a script in `~/local/inference/scripts/` that checks every file against a
+  SHA-256. A Hugging Face cache layout of 8 KB per repository at `~/local/models/hf-cache/` points at them:
+  the engine looks a repo id and a drafter up under `HF_HOME`, and the launcher sets
+  `HF_HOME=~/local/models/hf-cache`. With the drafter there, `--spec auto` uses it.
+- **Launcher:** `~/local/bin/run-b70-qwen38`. Defaults: `CTX=65536`, no cap on VRAM, port 8080 on
+  127.0.0.1, `SPEC=auto` (the DFlash 2 drafter, up to 7 drafts; `mtp` is the model's own head, up to 3;
+  `off`), bf16 KV cache, prefix cache `auto`, one request at a time. Overrides: `CTX` (a number, or `auto`
+  for the largest that fits, up to 262144), `MAX_VRAM_GB` (the most the server may hold in all), `PORT`, `HOST`,
+  `SPEC`, `PREFILL=l0-int8` (the int8 prompt pass: about 24 GB more, and much faster from 2,000 tokens on),
+  `KV=int8` (halves the KV cache), `PREFIX` (prefix cache in GiB), `PREFIX_SPLIT_LAST=1` (for coding agents that
+  drop the model's reasoning from the history; off for benchmarks). Extra arguments go to `b70-serve`. It refuses
+  to start while another engine runs: `b70-serve`, `b70-decode` or B-Line's `xenithium-server`, found by
+  `~/local/bin/engine-running` (since 2026-12-28; until then three of the four port launchers did not look for
+  B-Line's server, and B-Line's four looked for nothing). Another DFlash 2 or DSpine drafter by folder, as extra arguments:
+  `--spec dflash --draft-model <folder>`, e.g. urakozz's W4A16 export of Tencent's DSpine b16 under
+  `~/local/models/` (up to 15 drafts).
+- **Qwen4-35B-A3B: `~/local/bin/run-b70-qwen4`** (2026-12-27). The project's W4A16 GPTQ export (41 GB with its 21 GB
+  n-gram table, read from the drive as each step needs it), `--parallel 1`, context 262,144 by default (`CTX=auto` for
+  the largest that fits), `--prefix-cache-gb auto`; the same overrides as above, and `SPEC=dflash` wants the drafter
+  named (`--draft-model ~/local/models/Qwen4-35B-A3B-DFlash2-W4A16-g64-AutoRound`). Measured on battery under
+  `MAX_VRAM_GB=36` with `PREFIX=4`: plain 33.9-35.6 tok/s, the MTP head 38.8 / 168.4 / 67.9 and DFlash 2 36.8 /
+  125.1 / 67.1 on prose / code / cjk; the prompt pass 2,173-2,512 tok/s in bf16 and 2,666-2,827 with
+  `PREFILL=l0-int8`; it held 36-37 GiB and left the host 18 GiB (`benchmarks.md`). `b70-decode` serves this model
+  plain only. All four port launchers default to port 8080, which another program held on 2026-12-27: pass `PORT=8093`.
+  `DRAFTER=<folder>` names another DFlash 2 drafter (`--spec dflash --draft-model`). The loader refuses a release
+  whose config carries `"quantization_config": null`, B-Line's DBlaze-V4 as shipped; the copy
+  `~/local/models/Qwen4-35B-A3B-B-Line-DBlaze-V4-for-b70-serve` loads, and is the own export's equal in speed
+  (`benchmarks.md`, "DBlaze-V4 in the port"; `port-b390-notes.md`).
+- **Muse-Glimmer-1.5-30B: `~/local/bin/run-b70-muse`** (2026-12-28). Meta's INT4 QAT release
+  (`~/local/models/Muse-Glimmer-1.5-30B-INT4`, 15 GB) with its own DFlash 2 drafter beside it
+  (`Muse-Glimmer-1.5-30B-INT4-assistant`, 1.7 GB, up to 15 drafts a round): `SPEC=dflash` by default, `off` plain,
+  `DRAFT=<folder>` another drafter. The trained context, 1,048,576, by default (`CTX=`): with no cap the server holds
+  45.7 GiB and leaves the host 9 GiB (its prefix cache takes 22 GiB, sized by the engine to keep 8 GiB free); under
+  `MAX_VRAM_GB=36` with `PREFIX=4` and `CTX=40960`, the comparison's settings, 21-23 GiB on short prompts and 37 GiB
+  after a long one. Ready in 23-39 s. The other overrides as above. Measured on mains (2026-12-28): plain 7.6-7.7
+  tok/s, with the drafter 11.8 / 31.2 / 8.2 on prose / code / cjk; the prompt pass 466-506 tok/s in bf16 and
+  1,110-1,349 with `PREFILL=l0-int8`; its drafting changes no id (`benchmarks.md`, "The port against B-Line on
+  Muse-Glimmer-1.5-30B"). Its server built a kernel at its first long prompt here (37 s for 3,240 ids, 8.6 s after).
+- **Inkling-2-Mini: `~/local/bin/run-b70-inkling`** (2026-12-28). Thinking Machines' release
+  (`~/local/models/Inkling-2-Mini`, 20.19 GB: a looped mixture of experts whose experts keep their NVFP4 and MXFP8
+  codes) with a drafter: `SPEC=dflash` by default, upstream's W4A16 export of incoai's DFlash 2
+  (`Inkling-2-Mini-DFlash2-W4A16-g64-AutoRound`, 0.4 GB; the BF16 release beside it loads too), `mtp` the release's own
+  head (DSpark: by `b70-decode` only, the server refuses `--spec mtp` on one card), `off` plain. The trained context,
+  1,048,576, by default with the int8 KV cache (`KV=`), and a cap of 40 GiB by default (`MAX_VRAM_GB=` removes it:
+  uncapped with the prefix cache on auto the engine pinned 31 GiB first and ran the machine out of memory on
+  2026-12-28, `memory.md`). Under `MAX_VRAM_GB=36 PREFIX=4 CTX=40960`, the comparison's settings, 26.4-27.5 GiB while
+  serving. Ready in 19-46 s. The other overrides as above. Measured on battery (2026-12-28): plain 23.1-24.9 tok/s,
+  with DFlash 2 45.8 / 47.8 / 23.6 on prose / code / cjk; the prompt pass 1,354-1,462 tok/s in bf16 and 1,418-1,588
+  with `PREFILL=l0-int8`; its drafting changes no id (`benchmarks.md`, "The port against B-Line on Inkling-2-Mini").
+- **It raises its own victim score** (since 2026-12-28, every launcher of either engine): `oom_score_adj` 1000, so
+  that if the machine runs out of memory the kernel kills the engine first and not the desktop (`memory.md`).
+- **It does not drain the GPU's pool before starting** (since 2026-12-25): the engine counts the pool
+  (`MemAvailable + GPUReclaim`), and a load takes those pages first. Checked over a 21.6 GiB pool: ready in 11 s.
+  Until the port's eighth commit (the old numbering, `port-b390-notes.md`: the third of the three since the re-cut)
+  it drained the pool first, up to three passes of
+  `~/local/bin/gpu-reclaim-pressure`, because the engine then planned on `MemAvailable` alone and a second start
+  was refused as "does not fit one card" (`memory.md`).
+
+### Stopping it
+
+Unlike xpu-serve, `b70-serve` handles SIGINT and SIGTERM itself: one Ctrl-C or `pkill -TERM -x b70-serve`
+cancels every request at its next decode step or prompt chunk, then shuts the engine down in order and
+exits (3–5 s when idle). A second signal ends the process at once without freeing the GPU's memory, so send
+one. A stop while idle left no kernel GPU fault line in 12 of 12 tries. One stop landed during the load (a
+test script's mistake) and left none either; 13 GPU tests passed right after it. Eight starts were cut short
+a few seconds into loading by a check whose reader left early: no fault line, 8 GPU tests passed right after.
+
+Stopped through a launcher, the signal goes to `systemd-inhibit`, which ends first (the launcher's exit status
+143) while `b70-serve` shuts down a few seconds later: on 2026-12-27 it was gone within 3 s of the signal on
+Qwen4-35B-A3B. A script that starts the next server at once is refused ("another engine is running") unless it
+waits for the engine itself.
+
+### What it does on the B390
+
+- Every one of the 8,731 kernel binaries of the first build compiled for `ptl-h` loads natively on this GPU; the
+  runtime recompiled none of them. (The build after the rebase has 8,856; its 125 new ones are not censused yet.)
+- Qwen3.8-27B loads in 26 s on mains. Plain greedy decoding runs at 6.6–6.9 tok/s.
+- By `b70-decode --ids` on mains (2026-12-25, upstream `5941441`, twice, 128 ids over prose, code and cjk): plain
+  6.8–6.9 tok/s; with the model's MTP head 10.7, 18.1 and 9.3 tok/s; with the DFlash 2 drafter (K 7) 16.6, 38.8 and
+  9.1. The greedy ids with a drafter are the plain run's (`scripts/b390-port/t19_drafter_speeds.sh`).
+- **The same on 1.15.0** (2026-12-27, on mains, `scripts/b390-bline/compare/qwen38-1227-2321`): plain 6.5-7.2; the
+  MTP head 11.4 / 19.2 / 9.9; DFlash 2 17.5 / 41.2 / 8.6; and DSpine, urakozz's W4A16 export of Tencent's b16
+  drafter (`--spec dflash --draft-model <folder>`, K 15), 14.5 / 49.6 / 12.0 tok/s; the ids with a drafter the plain
+  run's. Its server on the prompts' text: plain 7.2, the MTP head 11.9 / 27.8 / 10.9 (79 of the 128 code ids by its
+  prompt lookup), DFlash 2 16.3 / 37.1 / 9.8, DSpine 13.5 / 40.5 / 12.6. Against B-Line on this model:
+  `benchmarks.md`, "The port against B-Line on Qwen3.8-27B".
+- **The same text through both servers, one battery period (2026-12-24, 15:25–15:30), 128 tokens, greedy:**
+
+  | | port, MTP head (≤3 drafts) | port, DFlash 2 (≤7 drafts) | xpu-serve Q4_0, MTP (≤7 drafts) |
+  |---|---:|---:|---:|
+  | prose prompt, 43 tokens: generation | 9.7 tok/s | **13.0 tok/s** | 9.0 tok/s |
+  | natural text, 665 tokens: generation | 12.5 tok/s | **16.5 tok/s** | 12.1 tok/s |
+  | natural text, 665 tokens: first token | 3.77 s | 3.87 s | **2.90 s** |
+
+- In each engine's own benchmark on mains (its own synthetic text): plain decoding is close, the port 5–10%
+  ahead; xpu-serve's prompt pass is 1.75× faster at 512 tokens; xpu-serve's drafter reaches 27–33 tok/s
+  there, where it accepts 6–8 of its drafts, and 9–12 on the natural text above. The tables are in
+  `benchmarks.md`.
+- The port's prompt pass by length (`b70-decode --bench`, mains, both passes in the same minutes as xpu-serve's):
+
+  | prompt length | port, bf16 pass | port, int8 pass (`--prefill-backend l0-int8`) | xpu-serve Q4_0 |
+  |---|---:|---:|---:|
+  | 512 | 230 tok/s | 185 tok/s | **408–419 tok/s** |
+  | 2,048 | 422 tok/s | **1,079 tok/s** | 363–383 tok/s |
+  | 4,096 | 650 tok/s | **1,038 tok/s** | 364–371 tok/s |
+
+  Re-measured on upstream `5941441` (2026-12-25, on mains, twice, `scripts/b390-port/t20_speeds.sh`): decoding 6.88
+  and 6.78 tok/s; the bf16 pass 199 and 224 tok/s at 512 tokens (12% between the two runs), 394 and 408 at 2,048,
+  672 at 4,096; the int8 pass 216 and 212, 1,077 and 1,071, 1,080. The table stands.
+
+- The int8 prompt pass ran on this GPU for the first time after the seventh commit (below). It is lossy: on one
+  prompt its 128 greedy ids were the bf16 pass's, on another the answer diverged after about ten tokens. With it
+  and the DFlash 2 drafter the server read 665 tokens in 1.14 s and wrote at 17.8 tok/s (the bf16 pass: 3.8 s).
+  It keeps an int8 copy of every prompt linear, about 24 GB: with the drafter at an 8k context the server held
+  51 GB and left the host 5 GiB, so pair it with `MAX_VRAM_GB`.
+
+### Memory rules on a B390 (the port's own)
+
+- The engine plans against `min(the GPU's 58 GiB, MemAvailable + GPUReclaim)` when it starts, read once, and keeps
+  nothing back (the pool counted since the commit that counts it: `8034cf79` on upstream `5941441`, `d5dc858e` on
+  `87409661`). The startup
+  line `card 0: … 57.6 GB, of the host's memory` is the figure; every plan is "of" it.
+- `--max-vram-gb N` on either program, or `B70_MAX_VRAM_GB` (`MAX_VRAM_GB` in the launcher), caps everything it
+  holds: weights, KV cache, prompt-pass buffers and the prefix cache alike, which is sized last, from what
+  the buffers leave. The card line then ends `…, 32.2 GB, of the host's memory, by the VRAM limit`.
+- With the server idle: the launcher's defaults (64k context, no limit) leave the host **7.8 GiB**;
+  `MAX_VRAM_GB=30` leaves 24.3 GiB; `MAX_VRAM_GB=40` at 16k leaves 19.4 GiB.
+- The prefix cache keeps 8 GiB for the server and the OS and takes the rest of what the buffers leave: 11 GiB
+  at an 8k context, 8 GiB at 64k, nothing under a 30 GiB limit at 64k. A cached 665-token prompt gives its
+  first token in 14 ms against 3.8–4.9 s.
+- **No kernel limit on GPU memory is in force on this machine** (checked 2026-12-24), so without `MAX_VRAM_GB`
+  "whatever is available" is all of the host's free RAM.
+- **That went wrong twice.** 2026-12-25, 01:33: with its defaults and `--max-len auto` on the Qwen4-35B-A3B export
+  the server reached 56.5 GiB of the 62.2 GiB and the kernel's OOM killer ended it. 2026-12-28, 12:07: an uncapped
+  `run-b70-inkling` at the trained context pinned its `auto` prefix cache first and ran the machine out of memory,
+  the desktop with it. So a start with no cap is not to be trusted where the context is long or left to `auto`;
+  the Qwen4 export's two server tests run with `B70_MAX_VRAM_GB=44`, and `run-b70-inkling` caps at 40 GiB by
+  default (`memory.md`, "Without a cap the rule can take the machine's whole memory" and the 12:07 entry).
+- The commit `pf_colmax_rot: no scratch on ptl-h` (the old seventh, now part of the second of the three): on this die
+  the int8 pass's setup kernel spilled 64 B a thread, which the project's `prefill_scratch_test` refuses (a prompt
+  pass after a decode list with a larger scratch once took the card). The two binaries are now built with 256 GRF a
+  thread on this die only.
+
+### Verification state
+
+- Host tests, on `87409661` (2026-12-27): **348, all passed**, in the main build and in this clone's kernels-off
+  build (`cmake-build-ci/`, which finds the models). As upstream's CI builds a fresh tree, without `HF_HOME`, three
+  skip for a model (`recut_verify.sh`: 345 passed, 3 skipped at the first two commits; at the third 344 and 3 skipped,
+  `prefix_server_test` failing once in 12 runs, a case timed by the clock). Before that: 323 on `5941441`; 318
+  with the models the tests name on disk (2026-12-25); on `d914adc` 318, 315 passed and 3 skipped. `vram_limit_test`
+  is ours.
+- Model-free GPU tests, on `87409661` (2026-12-27, on mains): 125 names, 117 passed, 5 skipped (two cards), 2 failed,
+  both upstream's own at 1.15.0 in files the branch does not touch (`dflash_buffers_test`, `wait_rounds_test`;
+  `port-b390-notes.md`, "Two of upstream's GPU tests fail on a B390 at 1.15.0"); the nine parts of
+  `dflash_sampled_slots_test` pass; the gate's test and `golden_server_test` pass at the tip; zero kernel GPU fault
+  lines. On `5941441` (2026-12-25): 124, 119 passed, the same 5 skipped.
+- The checkpoint's tokenizer tests (the Rust build): 7 pass, `parity_test` among them.
+- Of the 94 tests that load the model, 36 ran and all 36 pass: 34 at the count of 2026-12-25, and the two that had
+  skipped for the z-lab drafter once it was on disk (the plan's T10). The other 58 did not run (the plan's D4).
+  `golden_server_test` is among those that pass since the eighth commit (2026-12-25, twice: prose, code and cjk, every
+  id identical), with the server and the decoders capped by the test and the driver's pool counted in the budget
+  (`port-b390-notes.md`, "The commits").
+- The other model families (2026-12-25, their models on disk; `port-b390-notes.md`, "The models the tests name"):
+  28 of their tests ran on the GPU, one at a time. 24 passed: the DFlash tests that name the z-lab and DSpine
+  drafters, the d1 tests, the 13 Qwen4-35B-A3B engine tests on one card, the Qwen4 server's stop with vision, and
+  samples of Inkling 2 Mini and Muse Glimmer. One skips as expected. `qwen4_moe_served_determinism_one_test` cannot
+  pass here as registered (`memory.md`). On upstream `d914adc` two failed, Muse's verification rows being wrong at
+  8 on this die (`muse_verify_rows_bitwise_test`: 193,687 of 202,048 logits differ at one position, where 2 and 4
+  rows are bit for bit right). On upstream `5941441` (the release commit 1.14.0, 2026-12-25) both pass, so Muse
+  with its drafter needs no `--spec off` or `--spec-max 3` on this base (the plan's T17, closed). On `5941441` also
+  pass the 124 model-free GPU tests (119, the same 5 skipped), `golden_server_test`, and 25 of the newer models'
+  other tests (24, 1 skipped as expected; the plan's T6, T18 and T21).
+
+## B-Line (SYCL engine with Arc B390 support, 2026-12-27)
+
+`nxtlvlyt/b-line`, v1.5.12, Apache-2.0: a C++20 / SYCL / ESIMD engine for Intel Arc B-series and Pro cards, a much
+changed fork of Niluthon's Xenithium (created 2026-12-04, a release most days). Its B390 support came in on
+2026-12-22 (PRs #84-#87 by `glorysdj`) and is described in its `docs/ptl-b390.md`. It reads its own safetensors
+packs, not GGUF: Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and others. It runs here on Qwen3.8-27B too since 2026-12-27,
+on a W4A16 AutoRound pack it serves (not on its B390 page: `run-bline-qwen38`). On Qwen4-35B-A3B it is far ahead of
+xpu-serve and XeMaya, and behind the port at everything measured in one period with its MTP head (its DBlaze-V4
+drafter, measured that evening, is ahead on prose alone) (`benchmarks.md`, "B-Line on the
+B390" and "The port against B-Line on Qwen4-35B-A3B"); on Qwen3.8-27B each leads on its own side (the same file,
+"The port against B-Line on Qwen3.8-27B"); on Muse-Glimmer-1.5-30B (2026-12-28) level plain and ahead with its
+DBlaze-P8 drafter, 34-59 % over the port's own drafter ("The port against B-Line on Muse-Glimmer-1.5-30B"); on
+Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the first token of a short prompt: plain
+24-37 %, with a drafter 18-83 %, long prompts 2.1-2.2 times ("The port against B-Line on Inkling-2-Mini").
+
+- **Source and build:** `~/local/src/b-line`, a clone at tag v1.5.12 (`8ae57c1`, detached; until the evening of
+  2026-12-27 v1.5.11, `159c1eb`), built by
+  `~/local/inference/scripts/b390-bline/build.sh`: oneAPI 2026.3's `icpx` (already on the machine),
+  `-DXENITHIUM_SYCL_DEVICE=ptl-h`, the targets `xenithium-server` and `xenithium-bench`, into `build/`. The clone
+  with its build is 527 MB. From an empty build folder: 540 s on mains at `-j12`, 264 compiler warnings; v1.5.12
+  over v1.5.11: 361 s on battery.
+- **Two things the build needed that the machine lacked:**
+  - oneDNN 3.13 or newer, driven through its SYCL interface (`dnnl::sycl_interop`: the prefill trunk GEMMs run on
+    oneDNN). The distro has 3.11.3 and the AUR nothing newer, so oneDNN 3.15.0's own SYCL build
+    (`onednn-v3.15-sycl-linux-x64.tar.gz`, 27 MB, checked against its sha256 file) is unpacked in
+    `~/local/dnnl/onednn-v3.15-sycl-linux-x64/`. `XEN_DNNL_ROOT` points the build at it, and the launchers put its
+    `lib/` first in `LD_LIBRARY_PATH`, since the distro's library carries the same name. The reference (`-omp`)
+    build has no SYCL side and does not do.
+  - the device compiler the engine's own build recipe uses. The system's IGC 2.44.5 (through `ocloc`) crashes at
+    the server's link on one kernel for `ptl-h` (`SdpaGateKE`: "LLVM ERROR: VISA builder API call failed"); the
+    bench program links. IGC 2.43.9 with `ocloc` 26.44.40734.8, unpacked from Intel's four packages
+    (`get_device_compiler.sh`: 103 MB of downloads, 353 MB unpacked, the checksums of B-Line's own script, nothing
+    installed) into `~/local/neo-26.44.40734.8/root`, builds it: `build.sh` puts a wrapper named `ocloc` first on
+    `PATH`. The server then runs on the system runtime, the same 26.44 release. The failed log is kept as
+    `logs/build-igc-2.44.5-failed.log` (602 s on battery, step 328 of 329).
+- **Programs:** `build/xenithium-server` (sha256 `c3c7e225143a` at v1.5.12, `c8a920b66493` at v1.5.11;
+  `bline-server` is the engine's other name for it)
+  and `build/xenithium-bench`. The server speaks `/v1/chat/completions`, `/v1/responses`, `/v1/messages` and
+  `/v1/completions`; `GET /health` is 200 when ready; `GET /metrics` carries per-request figures (the time to first
+  token, the time per output token, the drafts).
+- **Models** (`models.md`): `~/local/models/b-line/Qwen4-35B-A3B-B-Line-int4` (65 files, 42 GB) and
+  `~/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line` (three folders, 138 files, 34 GB), each checked file by
+  file against the Hub's own hashes. For Qwen3.8-27B: `~/local/models/b-line/Qwen3.8-27B-W4A16-AutoRound` (18
+  files, 18 GiB) and its DSpine b16 drafter `~/local/models/b-line/Qwen3.8-27B-DSpine-b16` (3.8 GiB), as checked.
+- **Launchers:** `~/local/bin/run-bline` (Qwen4-35B-A3B: one card, one slot, context and KV pool 40,960,
+  `--kv int8-v4`, B-Line's DBlaze-V4 drafter by default, the pack's MTP drafter at depth 2 with `DRAFTER=`, none
+  with `MTP_DEPTH=0`, any DFlash 2 drafter with `DRAFTER=<folder>`; `MODEL`, `CONTEXT`, `KV` and `PORT` (8092)
+  override; the 21 GB engram table stays on disk, `XEN_PLE_RESIDENT=0`) and `~/local/bin/run-bline-muse`
+  (the W4-g32 pack with its QAT g256 overlay on oneDNN, int8 KV, by default the DBlaze-P8 drafter quantised at load
+  in the tree B-Line's page found fastest; `DRAFTER=0` without it). Both carry the flags of `docs/ptl-b390.md`.
+  Start either in a unit of its own after a drain of the pool; every `run-bline*` launcher refuses while another
+  engine runs (`~/local/bin/engine-running`), as the port's do (since 2026-12-28). On Muse's own prompt ids
+  (2026-12-28): 7.6 tok/s plain and 15.8 / 46.2 / 13.0 with the drafter on prose / code / cjk (`benchmarks.md`,
+  "The port against B-Line on Muse-Glimmer-1.5-30B").
+- **Inkling-2-Mini: `~/local/bin/run-bline-inkling`** (2026-12-28). B-Line's own pack for 24-32 GB cards
+  (`~/local/models/b-line/B-Line-Mini-Inkling-2-Mini/B70-B60-NVFP4-MXFP8-Q8`, 17.4 GiB: the release's NVFP4 and
+  MXFP8 expert codes in a Q8_0 trunk), one card, one slot, int8 KV, the trained context 1,048,576 by default (35.5
+  GiB held, the host left 19 GiB; `CONTEXT=131072`, the pack's figure: 20.8 and 33.8). B-Line's `--drafter` is on by
+  default: the launcher runs plain only for `MTP_DEPTH=0`; `DRAFTER=` (empty) is the pack's own head, the release's
+  `mtp.safetensors` bit-exact ("DFlare", loaded as int4, depth 5), `DRAFTER=<folder>` a drafter of that kind, by
+  default B-Line's `DBlaze-FT-V4` beside the pack (its fine-tune of the same head, 0.59 GiB). Starts in 41-95 s on
+  this pack. Measured on battery (2026-12-28) at a context of 131,072: plain 18.2-18.7 tok/s, DFlare 38.8 / 29.9 /
+  12.0, DBlaze-FT-V4 35.2 / 28.1 / 12.9; depth 7 no faster; its drafted runs are not its plain one's equal
+  (`benchmarks.md`, "The port against B-Line on Inkling-2-Mini").
+- **Qwen3.8-27B: `~/local/bin/run-bline-qwen38`** (2026-12-27). The W4A16 AutoRound pack the engine serves (18 GiB;
+  it refuses the port's g64 export: for this model it takes symmetric int4 in groups of 128), one card, one slot,
+  context and KV pool 40,960, `--kv int8` (the engine's own setting for the model; the page's `int8-v4` is Qwen4's).
+  The drafter: `DRAFTER=<folder>` a block drafter in place of the MTP layer, its segment taken from the drafter's
+  config: Tencent's DSpine b16 (16 rows, B-Line's depth table for one stream, no MTP layer; the default where its
+  folder is) or z-lab's DFlash 2 release (`~/local/models/Qwen3.8-27B-DFlash2`, 8 rows). `DRAFTER=`: the pack's own
+  MTP layer at `MTP_DEPTH` (3); `MTP_DEPTH=0`: none, said as `--drafter 0`, since the engine drafts with that layer
+  unless told not to. Measured on mains (`benchmarks.md`, "The port against B-Line on Qwen3.8-27B"): plain
+  7.5-7.6 tok/s, the MTP layer 13.9 / 22.2 / 10.8, DFlash 2 16.4 / 30.2 / 9.2 and DSpine 15.8 / 37.8 / 11.8 on
+  prose / code / cjk; the first token in 0.17-0.21 s; a 32,768-token prompt read in 41.3 s (793 tok/s). It holds
+  28.4-31.9 GiB and leaves the host 23-27 GiB. Ready in 35-68 s. With DSpine it answers 33 of 34 of B-Line's
+  correctness questions (the port 34 of 34), finds the needle at 32,000 tokens, repeats every request identically.
+- **The QAT overlay** is found without a setting when `QAT-g256/qat` lies beside the model folder; the launcher
+  names it anyway, as the page does.
+- **More than one slot** (`--slots`) was not tried: the page says it is not measured on a B390, and with one slot
+  the server queues requests.
+- **The drafter:** `~/local/models/b-line/Qwen4-35B-A3B-B-Line-DBlaze-V4` (`models.md`), started with
+  `--drafter 1 --drafter-model <folder> --drafter-feat-tap 1` in place of the MTP head, as its B390 page's
+  "DFlash2" line says. On mains, one period: the quick suite's benchmark mix 68.9 tok/s against MTP depth 2's 50.6,
+  3.53 tokens a speculative step against 2.18, the prompt pass as plain's; level on chat, +22 % on prose, +28 % on
+  code, +52 % on json, +94 % on math, 5 % behind at 32K depth. The correctness suite passes with it
+  (`benchmarks.md`, "B-Line's DBlaze-V4 drafter on the B390"). It is the launcher's default since that evening.
+- **Against the port on Qwen4-35B-A3B** (2026-12-27, one battery period, the same prompt ids): behind at everything
+  measured with its MTP head. Plain 25.8-27.9 against the port's 33.9-35.6 tok/s; MTP depth 2 36.9 / 51.0 / 39.6 against
+  the port's MTP head 38.8 / 168.4 / 67.9; the prompt pass 2,037-2,263 against 2,173-2,512 tok/s. Both pass the same
+  correctness suite in full, and both draft without changing a token (`benchmarks.md`, "The port against B-Line").
+- With DBlaze-V4 (the same evening, on mains and v1.5.12): the quick mix 68.9 tok/s, for which the port has no figure
+  on that mix; the three prompts 40.1-41.7 / 63.4-70.1 / 36.4-41.2 on battery against the port's MTP head 38.8 /
+  168.4 / 67.9 and DFlash 2 36.8 / 125.1 / 67.1 of the period before: ahead on prose, behind on code and cjk.
+- **Against the port on Qwen3.8-27B** (2026-12-27/28, one period on mains, the same prompt ids): each engine leads
+  on its own side. Plain 7.5-7.6 against the port's 7.2 tok/s; with the best drafter for the prompt level on prose
+  (16.4 against 16.3), behind on code (37.8 against 40.5) and cjk (11.8 against 12.6); first to the first token
+  (0.18 against 0.24 s) and 26-33 % faster on a long prompt than the port's bf16 pass (877 and 793 against 695 and
+  596 tok/s); it holds 28-32 GiB against the port's 40-41 under its cap. Both draft without changing a token,
+  and both pass B-Line's correctness suite (33 and 34 of 34: `benchmarks.md`, "The port against B-Line on
+  Qwen3.8-27B").
+- The log carries a Mesa "Rusticl" warning at every start: the engine's OpenCL probe reaches the Mesa driver too.
+  Nothing here uses it.
+
+### Stopping it
+
+One SIGTERM when idle: the server prints `server: stopped` and exits 0 (eight stops on Qwen4 and Muse on
+2026-12-27, eleven on Qwen3.8-27B that night, seven more on Muse-Glimmer-1.5-30B in the night of 2026-12-28 and
+fifteen on Inkling-2-Mini that day, all so); by its documentation it writes parked conversations first,
+for at most 20 s. Its memory then sits in `GPUReclaim` (30-33 GiB after a Qwen4 start, 17-21 GiB after Muse), so
+drain the pool before the next large load.
+
+### Memory rule on a B390
+
+`src/rt/l0.cpp` (`igpu_vram_state`): what is free is `MemAvailable` at that moment, never more than the device's
+total less what it already holds, less a margin of 4 GiB (`XEN_IGPU_MARGIN_GIB`). The pool is not counted: the word
+`GPUReclaim` appears nowhere in the engine, so a pool left by an earlier engine shrinks the plan, and the drain
+comes first. The card is "not in the card table": the server takes its memory and core count from the device and
+says so in its first line. What it held is in `memory.md`.
+
+## Engines evaluated and not installed
+
+### simoneiacomino/xenolith (inspected 2026-12-24)
+
+A pure-C inference engine for Intel iGPUs on Linux (MIT), first commit 2026-08-17, 59 commits,
+43 stars. The GPU does the prefill through Level Zero (five SPIR-V modules embedded in the
+binary and JIT-compiled for the actual GPU at startup); the CPU does the decode (AVX2 +
+AVX-VNNI, one worker per physical core). The author says the kernels were generated with AI
+tooling ("a mix of Fable and Sol"); the tree carries a numerical-validation workflow (Google
+FP64 reference, llama.cpp Vulkan baselines).
+
+**When inspected (2026-12-24) it was the only evaluated engine that officially supports the B390**; B-Line's own
+B390 support (the section above) was evaluated here three days later. `0xb080` is in the tested
+set in `xenolith.c` (`xe_gpu_classify`), and the Panther Lake baselines in
+`tools/quality/fixtures/gemma4/manifest.json` were captured on a Core Ultra X7 358H / Arc B390.
+
+**It runs exactly one model.** The shape is hard-coded (`XE_LAYERS 30`, `XE_EMBD 2816`,
+`XE_EXPERTS 128`, `XE_EXPERTS_USED 8`, `XE_TENSOR_COUNT 658`, …) and `xe_bind_tensors()` demands
+the exact name, GGML type (Q4_0 or F32) and shape of all 658 tensors, a 262,144-token vocabulary
+with 514,906 merges, and the Gemma 4 chat template. The Qwen GGUFs this machine had until 2026-12-28 are
+rejected; another architecture means rewriting the kernels and the loader.
+
+**Verified here without a model** (commit `2995b0b`, 2026-12-04, the XMX prefill commit):
+
+- Builds in 6 s with the local GCC 16.2.1 and `ocloc` 26.44 (`-O3 -march=native`); one
+  `-Wformat-truncation` warning. The only missing dependency is `level-zero-headers`. For this
+  test build the Arch package `level-zero-headers-1.34.0-1` was unpacked to
+  `/tmp/opencode/ze-headers` and `CPATH` pointed at it; nothing was installed system-wide.
+- `./xenolith check-device`: `Intel(R) Arc(TM) B390 GPU (8086:b080) — tested`.
+- `make check-gpu` (no model): exit 0 in 38 s. 92 KV prefill checks at capacities 64–71, 95, 129,
+  519–528 and 1025 against a CPU reference, the 88-case KV edge matrix, session capacities up to
+  262,144, snapshots, KV store, 33 route-reset cases, attention and vision-ring checks.
+- Dispatch chosen on this GPU: `projections=f16-all`, `global_attention=three-stage` (context
+  ≥ 4096, 512 MiB scratch), `dense_slm_activation=block-2d`, `shared_gate_up_kernel=
+  xe_f16_shared_gate_up_2d`, i.e. the XMX paths.
+- `make check-vnni` (CPU decode arithmetic), `make check-workers`, `make check-host`: exit 0. The
+  host log contains `zeModuleCreate F16 ALL failed: 0x70000004`; that is the deliberate fault
+  injection of `tests/test_gpu_alloc.c` (mocked Level Zero in a forked child), not a GPU result.
+- The smallest GPU test (two engine opens, kernel JIT included) takes 3.3–3.6 s.
+
+**What running it would take:**
+
+- Model: `unsloth/gemma-4-26B-A4B-it-qat-GGUF`, file
+  `gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf`, 14.25 GB, SHA-256 `a7c5bc715f5ff8e9…` (the file used
+  for the B390 measurements); optional `mmproj-F16.gguf` 1.19 GB for vision (not downloaded).
+  The model and the drafter were on disk from 2026-12-24 until the GGUFs were removed on 2026-12-28;
+  `models.md` keeps their record.
+- Memory: there is no `MemAvailable` check. Weights are repacked from the mmap into Level Zero
+  shared memory in parts of at most 512 MiB and the source pages are dropped, so the file cache
+  is not counted twice: ~13.3 GiB. KV is FP16 for the 5 global layers only (sliding window 1024
+  on the other 25): K+V 1.25 GiB at context 65,536, 2.5 GiB at 131,072, 5.0 GiB at the default
+  262,144; plus four 100 MiB sliding-window slabs, 0.5 GiB scratch and the workspace. The disk
+  KV cache defaults to 16 GiB under `~/.cache/xenolith/kv`.
+- CPU plan: the X9 388H is not in the SKU catalog (`cpu_policy.c` lists the X7 358H), so the
+  engine prints `generic fallback (CPU SKU not in catalog)` and uses 6 workers on CPUs 0–5
+  (4P + 2E). The measured 358H recipe is 12 workers (4P + 8E): `--cpu-list 0,1,2,3,4,5,6,7,8,9,10,11`
+  here.
+- Interface: no OpenAI-compatible HTTP endpoint. A stateful JSON protocol over a Unix socket
+  (`xenolith serve`) or stdin/stdout (`xenolith wire`), one generation at a time. Clients are
+  `xenolith chat`, XenoPi (pi) and CodeXe (Codex fork); anything else needs an adapter.
+- No speculative decoding (the Unsloth repo ships an `mtp-…gguf` that the engine does not use).
+- Releases: `v0.1.0-rc.1` (2026-11-09) predates the XMX prefill, so XMX needs a source build.
+
+**Known speed on the B390:** only CPU decode, measured by the maintainers on a remote Core Ultra
+X7 358H with experimental builds: 28.2 → 34.3 tok/s (6 → 12 workers, prompt 512) and 21.8 → 25.2
+tok/s (prompt 8192). No prefill figure for the B390 with XMX exists. The maintainer's i7-13700H
+gets 204 / 171 tok/s at pp512 / pp2048, measured before XMX.
+
+**xpu-serve ran the same model** (verified 2026-12-24: the files' GGUF headers, read over HTTP
+range requests, then a served import; launcher `run-gemma4` above, measurements in
+`benchmarks.md`): `general.architecture` is `gemma4` and
+the layout is what `src/convert/gguf/gemma4.cpp` imports: all 23 `gemma4.*` keys are in its
+known-key list, and the 658 tensors (266 Q4_0, 392 F32; fused `ffn_gate_up_exps`, router and
+per-expert scales, no `attn_v` on the 5 full-attention layers) match its per-layer names. The
+repository's `mtp-gemma-4-26B-A4B-it.gguf` is a `gemma4-assistant` (4 layers, 23 Q4_0 + 26 F32
+tensors), the drafter for `--spec mtp --spec-k 2`, given with `--drafter <file>`. xpu-serve's
+recipe names the non-QAT repository (`unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q4_K_M`, 17.1 GB of
+weights) and publishes only Arc Pro B60 numbers for the model (decode 62–73 tok/s, 84–102 with
+the assistant). The import takes the file's size twice on disk (GGUF + pack). The header parser
+(`scripts/gguf_header.py`) was removed with the engine.
+
+Evidence: clone and build at `/tmp/opencode/xenolith`, headers at `/tmp/opencode/ze-headers`,
+logs `/tmp/opencode/xenolith-{build,check-device,check-gpu,check-vnni,check-workers,check-host}.log`.
+`/tmp` is a tmpfs here, so none of this is durable.
+
+### urakozz/intel-arc-inference-server
+
+Ported to the B390 on 2026-12-24 and running: see "intel-arc-inference-server (B390 port)" above. It is
+not an installed upstream release; the engine is a local branch of the source, built on this machine. What
+kept it from running as shipped, and the evidence gathered before the port, is in `port-b390-notes.md`.
+
+### TensorFold (inspected 2026-12-23)
+
+Released binaries target Metal, CUDA and HIP. The Intel path is an unofficial, source-only Level
+Zero backend written for the Arc Pro B70 (Xe2, `0xe223`); the B390 is Xe3 (`0xb080`). Its
+admission check counts only Sysman memory modules with `location == 1`, and the B390 reports its
+memory with `location == 0`, so it sees `{free: 0, size: 0}` and refuses with `StreamDoesNotFit`.
+It also needs sharded safetensors checkpoints (MLX 4-bit or GPTQ int4), not GGUF, Zig 0.17.0
+exactly and oneDNN nGEN headers. A port is a larger effort than the engine above.
+
+## Relationship between engines
+
+The state of 2026-12-24, before the GGUFs and the three engines that read them were removed on 2026-12-28. Of the
+engines below only the port is installed; B-Line, which came on 2026-12-27, is not in this list, and the current
+recommendations are the README's ("Quick recommendations"). The imperative sentences below are kept as they were
+written then.
+
+- **Qwen4-35B-A3B:** both xpu-serve and XeMaya run it on the B390. xpu-serve is faster on every
+  measured axis with the same text and settings (prefill ~750–790 vs ~325–350 tok/s; drafted
+  decode ~43–44 vs ~34–36 tok/s). Use XeMaya for it only when exercising its expert tiers or
+  its server features.
+- **Where XeMaya is the only option here:** Project Maya's other families (GLM-5.3-Flash,
+  DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next) and models larger than RAM through its VRAM/RAM/SSD
+  expert tiers. None of those has been run on this machine yet.
+- xpu-serve was consistently much faster for Qwen3.8-27B MTP decoding in local tests.
+- inferzero plain decode was similar to xpu-serve plain decode, but inferzero MTP was roughly
+  2–3× slower than xpu-serve MTP (~9–11 vs ~26–36 tok/s in the 8k short benchmark).
+- Then: use xpu-serve for interactive Qwen3.8 performance, and inferzero when testing its automatic
+  context planning, spill behavior, or other inferzero-specific features.
+- Do not run two engines at once on this shared-memory iGPU.
+- **Gemma 4 26B-A4B:** ran on xpu-serve alone (`~/local/bin/run-gemma4`, removed with it; numbers in
+  `benchmarks.md`); gone with the GGUF.
+  Xenolith also lists the B390 as tested and its GPU tests pass here, but it is not installed: it
+  has no OpenAI-compatible endpoint and no drafter, and the CPU decode its maintainers measured
+  on a sibling machine (25–34 tok/s) is in the band xpu-serve's GPU reached here without the
+  assistant (32–37 tok/s) and below what it reached with it (42–59 tok/s). Xenolith has not been
+  run on this machine, so that is a comparison across machines, not a measurement of it here.
+- **Qwen3.8-27B on intel-arc-inference-server (the port):** the same model from a different export (W4A16
+  GPTQ, 20 GB). On the same natural text: plain decoding is about equal (the port 5–10% ahead in the
+  benchmarks); the prompt pass is xpu-serve's at 512 and 665 tokens (408–419 tok/s against the port's 230,
+  and 229 against 172–177) and the port's at 2,048 and 4,096 (1.1–1.8× in bf16, 2.8–2.9× with the int8
+  pass, which also reads the 665 tokens faster: 584 tok/s); on drafting the port with the DFlash 2 drafter is the faster (13.0
+  against 9.0 tok/s on a 43-token prompt, 16.5 against 12.1 on 665 tokens, both on battery), and about
+  equal with the model's own MTP head. xpu-serve's 27–33 tok/s in its own benchmark comes from a text on
+  which it accepts 6–8 drafts a round. The advice then: for a short prompt or the smallest memory
+  footprint, xpu-serve; for long prompts and turn after turn, the port with `PREFILL=l0-int8` and the DFlash 2
+  drafter. Since 2026-12-27 B-Line takes xpu-serve's side of that on this model (first to the token and
+  faster on a long prompt than the port's bf16 pass), and the port keeps its own. The port also
+  brings a second, independent implementation to check the first one's output against,
+  an Anthropic-compatible API, and the DFlash 2 / DSpine drafters.

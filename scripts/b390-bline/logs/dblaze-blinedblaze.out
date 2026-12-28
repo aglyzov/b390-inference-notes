@@ -1,0 +1,16 @@
+end:   MemAvailable 54.35 GiB, GPUReclaim 0.00 GiB (freed 36352 MiB)
+=== 2026-12-27 20:00:57, B-Line, the DBlaze-V4 drafter in place of the MTP head: on battery, battery 57%; before the start GPUActive 1.48 GiB, pool 0.00 GiB, MemAvailable 54.35 GiB
+ready after 38 s; then GPUActive 32.34 GiB, pool 0.13 GiB, MemAvailable 22.46 GiB
+8:server: model loaded in 27.2 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8-v4; hot experts 10240 of 10240 (whole on the card); graphs on; DFlash 2 drafter /home/smart/local/models/b-line/Qwen4-35B-A3B-B-Line-DBlaze-V4 (block 8) (draf
+9:server: DFlash features = the attention input (HC mix) of the next layer (--drafter-feat-tap 1)
+17:server: steps of up to 16 rows (step VRAM per card: 385.84 MiB (-33.65 MiB vs 64 rows; head 74.42, qsa 45.82, moe 94.71, act 8.78, tree 128.00, wire 0.00, dflash 34.12, mtp 0.00); host staging: 0.52 MiB total (+0.00 MiB vs 64 rows, mode 
+21:server: warm-up took 7519 ms (step graphs recorded 10, drafter graphs 4)
+22:server: bound-bucket graphs recorded ahead: 2 (step 2, drafter 0) in 14 ms, 2 of 2 buckets, up to 40960 of 40960 tokens; VRAM free 18.462 -> 18.460 GiB
+23:server: rows by the drafts' confidence: off (it needs the DFlash drafter alone and steps of 4-row blocks)
+  bline dblaze prose     first token 0.098 s | prompt 42 | 23.7 tok/s | 8 ids kept
+  bline dblaze prose     first token 0.097 s | prompt 42 | 41.7 tok/s | 128 ids kept
+  bline dblaze code      first token 0.123 s | prompt 61 | 70.1 tok/s | 66 ids kept
+  bline dblaze cjk       first token 0.109 s | prompt 38 | 36.4 tok/s | 128 ids kept
+after the DBlaze requests GPUActive 32.36 GiB, pool 0.13 GiB, MemAvailable 22.42 GiB
+stopped with exit 0
+END 2026-12-27 20:01:56, on battery, battery 57%

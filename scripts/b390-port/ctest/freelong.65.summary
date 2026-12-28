@@ -1,0 +1,10 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 334: tp_fold_send_test
+1/1 Test #334: tp_fold_send_test ................   Passed    1.01 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+tp    =   1.01 sec*proc (1 test)
+
+Total Test time (real) =   1.04 sec

@@ -1,0 +1,61 @@
+end:   MemAvailable 53.75 GiB, GPUReclaim 0.06 GiB (freed 38144 MiB)
+=== 2026-12-28 03:08:02, B-Line for the decoding and the scoring: on mains, battery 100%; before the start GPUActive 1.68 GiB, pool 0.06 GiB, MemAvailable 53.75 GiB
+ready after 34 s; then GPUActive 17.24 GiB, pool 0.00 GiB, MemAvailable 37.90 GiB
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 439, in <module>
+    decode(d, sys.argv[3])
+    ~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 201, in decode
+    prompt_text[prompt] = echo(url, model, ids)
+                          ~~~~^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 174, in echo
+    a = post(url + '/v1/completions', {'model': model, 'prompt': ids, 'max_tokens': 1, 'temperature': 0, 'echo': True,
+                                        'logprobs': 1})
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 88, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 441, in <module>
+    xscore(d, sys.argv[3])
+    ~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 255, in xscore
+    a = post(url + '/v1/completions', {'model': model, 'prompt': p + gen, 'max_tokens': 1, 'temperature': 0, 'echo': True,
+                                       'prompt_logprobs': 5})
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 88, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+after it GPUActive 17.24 GiB, pool 0.00 GiB, MemAvailable 37.88 GiB
+stopped with exit 0
+END 2026-12-28 03:08:36, on mains, battery 100%

@@ -1,0 +1,6 @@
+| b70-decode unknown int8-head int8-kv | 512 | 256 | 6.73 | 148.52 |
+| b70-decode unknown int8-head int8-kv l0-int8 pp | 512 | 16384 | 2413.3 | 212.16 |
+| b70-decode unknown int8-head int8-kv | 2048 | 256 | 6.78 | 147.49 |
+| b70-decode unknown int8-head int8-kv l0-int8 pp | 2048 | 16384 | 1912.7 | 1070.72 |
+| b70-decode unknown int8-head int8-kv | 4096 | 256 | 6.75 | 148.13 |
+| b70-decode unknown int8-head int8-kv l0-int8 pp | 4096 | 16384 | 3793.6 | 1079.72 |

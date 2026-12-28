@@ -1,0 +1,39 @@
+=== decode speed, tok/s: greedy ids after the same prompt (the port's server reads the same text) ===
+prompt    B-Line plain      B-Line MTP 2      port b70-decode   port srv plain    port MTP head     port DFlash 2     B-Line DBlazeV4   port DBlazeV4     
+prose     29.5              31.7              -                 31.1              -                 35.7              40.1              39.4              
+code      28.3              50.7              -                 36.2              -                 123.0             63.4              118.7             
+cjk       28.5              37.2              -                 34.3              -                 60.7              41.2              61.9              
+--- tokens a step: the prompts in the order above ---
+prose      B-Line MTP 2 1.80 | port DFlash 2 1.21 (44 without a draft) | B-Line DBlazeV4 2.13 | port DBlazeV4 1.60
+code       B-Line MTP 2 2.64 | port DFlash 2 6.40 | B-Line DBlazeV4 3.67 | port DBlazeV4 6.40
+cjk        B-Line MTP 2 2.06 | port DFlash 2 2.78 | B-Line DBlazeV4 2.17 | port DBlazeV4 2.84
+--- first token, s ---
+prose      B-Line plain 0.095 | B-Line MTP 2 0.122 | port srv plain 0.120 | port DFlash 2 0.130 | B-Line DBlazeV4 0.100 | port DBlazeV4 0.120
+code       B-Line plain 0.119 | B-Line MTP 2 0.123 | port srv plain 0.130 | port DFlash 2 0.150 | B-Line DBlazeV4 0.135 | port DBlazeV4 0.130
+cjk        B-Line plain 0.103 | B-Line MTP 2 0.110 | port srv plain 0.110 | port DFlash 2 0.110 | B-Line DBlazeV4 0.109 | port DBlazeV4 0.110
+q4exp_4k   B-Line plain 1.983 | port srv plain 1.880
+q4exp_32k  B-Line plain 12.457 | port srv plain 11.830
+--- the prompt pass, tok/s ---
+bline.plain        q4exp_4k   4096 tokens to the first token in 1.98 s = 2066 tok/s
+port srv plain     q4exp_4k   4097 ids read, first token after 1.88 s = 2174 tok/s
+bline.plain        q4exp_32k  32768 tokens to the first token in 12.46 s = 2630 tok/s
+port srv plain     q4exp_32k  28673 ids read, first token after 11.83 s = 2423 tok/s
+
+=== a drafter against the plain run of its engine (greedy: every id the same) ===
+  bline.mtp    prose     against plain: identical, 128 ids
+  bline.mtp    code      against plain: identical, 66 ids
+  bline.mtp    cjk       against plain: identical, 128 ids
+  bline.dblaze prose     against plain: identical, 128 ids
+  bline.dblaze code      against plain: identical, 66 ids
+  bline.dblaze cjk       against plain: identical, 128 ids
+  serve.dflash prose     against plain: identical, 128 ids
+  serve.dflash code      against plain: identical, 128 ids
+  serve.dflash cjk       against plain: identical, 128 ids
+  serve.dblaze prose     against plain: identical, 128 ids
+  serve.dblaze code      against plain: identical, 128 ids
+  serve.dblaze cjk       against plain: identical, 128 ids
+
+=== the same prompt, token for token: where two runs first differ ===
+prose      bline.plain  against bline.mtp   : the first 128 of 128 and 128 ids alike
+code       bline.plain  against bline.mtp   : the first 66 of 66 and 66 ids alike
+cjk        bline.plain  against bline.mtp   : the first 128 of 128 and 128 ids alike

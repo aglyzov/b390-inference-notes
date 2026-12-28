@@ -1,0 +1,7 @@
+expert_fp_release_test                         rc=0      0s  batt 94%  pool 5GiB  Test #702: expert_fp_release_test ........... Passed 0.10 sec
+inkling2_dflash_loader_test                    rc=0      7s  batt 94%  pool 5GiB  Test #719: inkling2_dflash_loader_test ...... Passed 7.37 sec
+inkling2_snapshot_test                         rc=0    193s  batt 95%  pool 21GiB  Test #800: inkling2_snapshot_test ........... Passed 192.97 sec
+muse_load_readback_test                        rc=0     18s  batt 95%  pool 13GiB  Test #812: muse_load_readback_test .......... Passed 17.79 sec
+muse_replay_determinism_test                   rc=0     39s  batt 96%  pool 14GiB  Test #813: muse_replay_determinism_test ..... Passed 38.80 sec
+muse_dflash_test                               rc=8     71s  batt 96%  pool 16GiB  Test #818: muse_dflash_test .................***Failed 71.15 sec
+END after 6 tests (13:51:25, battery 96%)

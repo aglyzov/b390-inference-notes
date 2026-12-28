@@ -1,0 +1,20 @@
+dspine_draft_test                              rc=0     52s  batt 46%  pool 5GiB  Test #587: dspine_draft_test ................ Passed 51.78 sec
+dflash_load_checkpoint_test                    rc=0     33s  batt 46%  pool 20GiB  Test #576: dflash_load_checkpoint_test ...... Passed 32.85 sec
+dflash_profile_test                            rc=0     53s  batt 48%  pool 20GiB  Test #588: dflash_profile_test .............. Passed 52.53 sec
+d1_pass_packed_bf16_test                       rc=0     12s  batt 48%  pool 4GiB  Test #778: d1_pass_packed_bf16_test ......... Passed 11.62 sec
+d1_pass_packed_w8a8_test                       rc=0      0s  batt 48%  pool 4GiB  Test #779: d1_pass_packed_w8a8_test .........***Skipped 0.03 sec
+d1_audio_server_test                           rc=0     11s  batt 49%  pool 4GiB  Test #780: d1_audio_server_test ............. Passed 10.82 sec
+qwen4_moe_dflash_test                          rc=0     51s  batt 50%  pool 20GiB  Test #657: qwen4_moe_dflash_test ............ Passed 51.00 sec
+qwen4_moe_dflash_seqs_one_test                 rc=0     80s  batt 51%  pool 20GiB  Test #665: qwen4_moe_dflash_seqs_one_test ... Passed 80.52 sec
+qwen4_moe_dflash_seqs3_one_test                rc=0    166s  batt 54%  pool 21GiB  Test #666: qwen4_moe_dflash_seqs3_one_test ... Passed 165.78 sec
+qwen4_moe_dflash_seqs8_one_test                rc=0    298s  batt 58%  pool 22GiB  Test #676: qwen4_moe_dflash_seqs8_one_test ... Passed 297.94 sec
+qwen4_moe_dflash_seqs_kv8_one_test             rc=0     79s  batt 60%  pool 20GiB  Test #667: qwen4_moe_dflash_seqs_kv8_one_test ... Passed 78.92 sec
+qwen4_moe_dflash_int4_one_test                 rc=0     54s  batt 61%  pool 20GiB  Test #679: qwen4_moe_dflash_int4_one_test ... Passed 54.82 sec
+qwen4_moe_dflash_int4_seqs_one_test            rc=0     80s  batt 62%  pool 20GiB  Test #680: qwen4_moe_dflash_int4_seqs_one_test ... Passed 80.14 sec
+qwen4_moe_dflash_full_pool3_one_test           rc=0     50s  batt 63%  pool 20GiB  Test #671: qwen4_moe_dflash_full_pool3_one_test ... Passed 50.05 sec
+qwen4_moe_dflash_full_pool8_one_test           rc=0     65s  batt 65%  pool 22GiB  Test #672: qwen4_moe_dflash_full_pool8_one_test ... Passed 64.52 sec
+qwen4exp_verify_rows_bitwise_test              rc=0    176s  batt 67%  pool 20GiB  Test #687: qwen4exp_verify_rows_bitwise_test ... Passed 176.45 sec
+qwen4exp_verify_rows_bitwise_images_test       rc=0     83s  batt 69%  pool 20GiB  Test #689: qwen4exp_verify_rows_bitwise_images_test ... Passed 83.17 sec
+qwen4exp_verify_rows_bitwise_images_int8_test  rc=0     79s  batt 70%  pool 22GiB  Test #690: qwen4exp_verify_rows_bitwise_images_int8_test ... Passed 79.16 sec
+qwen4exp_media_test                            rc=0     63s  batt 71%  pool 20GiB  Test #658: qwen4exp_media_test .............. Passed 62.52 sec
+END after 19 tests (13:14:11, battery 71%)

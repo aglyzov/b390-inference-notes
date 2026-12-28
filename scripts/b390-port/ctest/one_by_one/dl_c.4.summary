@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 812: muse_load_readback_test
+1/1 Test #812: muse_load_readback_test ..........   Passed   17.79 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  17.79 sec*proc (1 test)
+muse_gpu      =  17.79 sec*proc (1 test)
+
+Total Test time (real) =  17.82 sec

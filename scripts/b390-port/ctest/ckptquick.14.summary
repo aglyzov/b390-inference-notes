@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 291: prefix_gpu_int8_kv8_test
+1/1 Test #291: prefix_gpu_int8_kv8_test .........   Passed  295.00 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    = 295.00 sec*proc (1 test)
+kv8           = 295.00 sec*proc (1 test)
+
+Total Test time (real) = 295.07 sec

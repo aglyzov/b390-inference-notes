@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Launch intel-arc-inference-server (b70-serve) on Qwen4-35B-A3B: OpenAI- and
+# Anthropic-compatible APIs, with the model's own MTP head or its DFlash 2
+# drafter.
+# The model is the project's own W4A16 GPTQ export (41 GB of safetensors with
+# its 21 GB n-gram table, not a GGUF), shared under ~/local/models. The engine
+# is the B390 port on branch b390-port of ~/local/src/intel-arc-inference-server,
+# built for this GPU (~/local/inference/port-b390-notes.md). One card
+# (--parallel 1): the B390 is a single device.
+# The n-gram table is read from the model's drive as each step needs it
+# (--n-gram-location ssd, the engine's default): it wants a fast NVMe.
+# Memory: the engine holds whatever the host has available when it starts -
+# nothing is kept back - within MAX_VRAM_GB if set, which bounds the video
+# memory it holds (on this GPU that is the host's RAM): weights, KV cache,
+# prompt-pass buffers and the prefix cache alike. It does not bound the
+# rest of the server's RAM (tokenizer, load buffers).
+# The prefix cache is sized last, from what the buffers leave.
+# PREFILL=l0-int8 is the int8 prompt pass: every prompt linear is kept in int8
+# as well (much more memory), it turns the int8 KV cache on (KV=bf16 is
+# refused) and it is lossy (close to the bf16 pass, not identical). What it
+# costs and gains on Qwen4-35B-A3B here: ~/local/inference/benchmarks.md.
+# No kernel limit on GPU memory is in force on this machine as of
+# 2026-12-24 (~/local/inference/memory.md).
+# Memory an earlier engine run freed stays in the kernel's GPU pool
+# (/proc/meminfo's GPUReclaim), which MemAvailable leaves out. The engine
+# counts it, and a new load takes those pages first: no drain before a
+# start.
+# Environment overrides:
+#   CTX (default 262144, the model's trained context; "auto" = the largest
+#     that fits), MAX_VRAM_GB (default unset: no limit; the engine's
+#     --max-vram-gb), PORT (default 8080), HOST (default 127.0.0.1),
+#   SPEC (default auto: the DFlash 2 drafter when its files are in
+#     ~/local/models/hf-cache, else the MTP head; off, mtp, dflash),
+#   DRAFTER (default empty): a DFlash 2 drafter's folder; given, it drafts in
+#     place of the MTP head, whatever SPEC says (--spec dflash --draft-model
+#     DIR), e.g. ~/local/models/Qwen4-35B-A3B-B-Line-DBlaze-V4-for-b70-serve,
+#   PREFILL (default l0, the bf16 prompt pass; l0-int8 for the int8 one),
+#   KV (default: the engine's, bf16; int8 doubles the context),
+#   PREFIX (prefix cache in GiB; default auto),
+#   PREFIX_SPLIT_LAST (default 0; 1 for coding agents that drop the model's
+#     reasoning from the history - leave off for benchmarks).
+# Extra arguments are passed to b70-serve.
+# Run one engine at a time: this refuses while b70-serve, b70-decode or B-Line's xenithium-server is running
+# (~/local/bin/engine-running).
+# Stop it with ONE Ctrl-C or SIGTERM (pkill -TERM -x b70-serve): the server
+# ends every request at its next step and shuts its GPU work down in order.
+# A second signal ends it at once without freeing the GPU's memory.
+set -euo pipefail
+
+MODEL="${MODEL:-$HOME/local/models/Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ}"
+ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
+CTX="${CTX:-262144}"
+MAX_VRAM_GB="${MAX_VRAM_GB:-}"
+PORT="${PORT:-8080}"
+HOST="${HOST:-127.0.0.1}"
+SPEC="${SPEC:-auto}"
+DRAFTER="${DRAFTER:-}"
+KV="${KV:-}"
+PREFIX="${PREFIX:-auto}"
+PREFILL="${PREFILL:-l0}"
+PREFIX_SPLIT_LAST="${PREFIX_SPLIT_LAST:-0}"
+
+running=$("$HOME/local/bin/engine-running")   # b70-serve, b70-decode, B-Line's xenithium-server; set -e stops here if the helper cannot run
+if [[ -n "$running" ]]; then
+  echo "run-b70-qwen4: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+if [[ ! -x "$ENGINE" ]]; then
+  echo "run-b70-qwen4: engine not built: $ENGINE (see ~/local/inference/port-b390-notes.md)" >&2
+  exit 1
+fi
+if [[ ! -r "$MODEL/config.json" ]]; then
+  echo "run-b70-qwen4: model not found: $MODEL" >&2
+  exit 1
+fi
+if [[ -n "$MAX_VRAM_GB" ]] && ! [[ "$MAX_VRAM_GB" =~ ^[0-9]+$ ]]; then
+  echo "run-b70-qwen4: MAX_VRAM_GB must be a whole number of GiB, got '$MAX_VRAM_GB'" >&2
+  exit 1
+fi
+
+# The HF cache layout under ~/local/models (a drafter is looked up there; nothing is in ~/.cache).
+export HF_HOME="${HF_HOME:-$HOME/local/models/hf-cache}"
+
+args=("$MODEL" --host "$HOST" --port "$PORT" --parallel 1 --max-len "$CTX" --prefix-cache-gb "$PREFIX" --prefill-backend "$PREFILL")
+if [[ -n "$KV" ]]; then
+  args+=(--kv-cache "$KV")
+fi
+if [[ -n "$MAX_VRAM_GB" ]]; then
+  args+=(--max-vram-gb "$MAX_VRAM_GB")
+fi
+if [[ -n "$DRAFTER" ]]; then
+  SPEC=dflash   # the named drafter drafts, whatever SPEC said
+  args+=(--draft-model "$DRAFTER")
+fi
+if [[ "$SPEC" != "auto" ]]; then
+  args+=(--spec "$SPEC")
+fi
+if [[ "$PREFIX_SPLIT_LAST" == "1" ]]; then
+  args+=(--prefix-split-last)
+fi
+
+# If the machine runs out of memory, the kernel must kill this engine first and not the desktop: its victim score is
+# raised below (on 2026-12-28 12:07 an uncapped start ran the machine out and the kernel took Firefox, plasmashell and
+# OpenCode before the engine: ~/local/inference/memory.md).
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (2026-12-28 12:07: memory.md)
+exec systemd-inhibit --what=idle --mode=block --who="${USER}" \
+  --why="b70-serve: Qwen4-35B-A3B on the Arc B390 (keep going)" -- \
+  "$ENGINE" "${args[@]}" "$@"

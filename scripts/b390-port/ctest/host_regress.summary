@@ -1,0 +1,613 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+        Start  27: spec_accept_test
+        Start 580: dflash_accept_test
+        Start  47: replica_server_test
+        Start  44: scheduler_test
+        Start  53: ready_limits_server_test
+        Start 627: engine_adapter_test
+        Start 737: tp_plan_test_fp32_ops_none
+        Start 327: tp_plan_test
+  1/296 Test #737: tp_plan_test_fp32_ops_none ...........................   Passed    5.10 sec
+        Start 734: tp_plan_test_fp32_operands
+  2/296 Test #327: tp_plan_test .........................................   Passed    5.11 sec
+        Start 486: qwen4exp_snapshot_test
+  3/296 Test #627: engine_adapter_test ..................................   Passed    6.25 sec
+        Start 320: tp_crossing_protocol_test
+  4/296 Test  #53: ready_limits_server_test .............................   Passed    8.55 sec
+        Start  25: images_server_test
+  5/296 Test #486: qwen4exp_snapshot_test ...............................   Passed    4.19 sec
+        Start 401: qwen4exp_plan_test
+  6/296 Test #320: tp_crossing_protocol_test ............................   Passed    3.20 sec
+        Start 735: qwen4exp_plan_test_fp32_operands
+  7/296 Test  #44: scheduler_test .......................................   Passed    9.49 sec
+        Start 736: qwen4exp_plan_test_fp32_ops_none
+  8/296 Test #734: tp_plan_test_fp32_operands ...........................   Passed    5.00 sec
+        Start  52: protocol_test
+  9/296 Test  #25: images_server_test ...................................   Passed    3.38 sec
+        Start 730: qwen_vision_plan_test
+ 10/296 Test #735: qwen4exp_plan_test_fp32_operands .....................   Passed    2.87 sec
+        Start 399: qwen4exp_repack_test
+ 11/296 Test  #52: protocol_test ........................................   Passed    2.48 sec
+        Start 569: dflash_ref_test
+ 12/296 Test #401: qwen4exp_plan_test ...................................   Passed    3.39 sec
+        Start 115: contract_loop_lint
+ 13/296 Test  #47: replica_server_test ..................................   Passed   12.76 sec
+        Start  89: attn_verify_ref_test
+ 14/296 Test #736: qwen4exp_plan_test_fp32_ops_none .....................   Passed    3.45 sec
+        Start 720: hostile_image_test
+ 15/296 Test #730: qwen_vision_plan_test ................................   Passed    3.38 sec
+        Start 721: hostile_image_test_no_webp
+ 16/296 Test #399: qwen4exp_repack_test .................................   Passed    3.17 sec
+        Start 421: qwen4exp_pf_ref_test
+ 17/296 Test #720: hostile_image_test ...................................   Passed    2.61 sec
+        Start  46: replica_engine_test
+ 18/296 Test #569: dflash_ref_test ......................................   Passed    3.11 sec
+        Start 368: kolibri1_repack_test
+ 19/296 Test  #89: attn_verify_ref_test .................................   Passed    3.02 sec
+        Start 330: tp_protocol_test
+ 20/296 Test #115: contract_loop_lint ...................................   Passed    3.14 sec
+        Start 719: image_test
+ 21/296 Test  #46: replica_engine_test ..................................   Passed    1.08 sec
+        Start 382: kolibri_pf_ref_test
+ 22/296 Test #421: qwen4exp_pf_ref_test .................................   Passed    1.32 sec
+        Start 293: pf_moe_ref_test
+ 23/296 Test #330: tp_protocol_test .....................................   Passed    1.07 sec
+        Start 488: gpu_state_unannotated_test
+ 24/296 Test #719: image_test ...........................................   Passed    1.30 sec
+        Start 489: gpu_state_unplanned_test
+ 25/296 Test #368: kolibri1_repack_test .................................   Passed    1.45 sec
+        Start 134: batch_rows_test
+ 26/296 Test #580: dflash_accept_test ...................................   Passed   17.35 sec
+        Start 628: engine_adapter_dflash_test
+ 27/296 Test #382: kolibri_pf_ref_test ..................................   Passed    0.88 sec
+        Start  33: reconfigure_server_test
+ 28/296 Test #721: hostile_image_test_no_webp ...........................   Passed    2.23 sec
+        Start 574: dflash_plan_test
+ 29/296 Test #293: pf_moe_ref_test ......................................   Passed    1.08 sec
+        Start  41: session_store_test
+ 30/296 Test #134: batch_rows_test ......................................   Passed    0.80 sec
+        Start 714: inkling_server_test
+ 31/296 Test #488: gpu_state_unannotated_test ...........................   Passed    1.17 sec
+        Start  54: api_key_server_test
+ 32/296 Test #628: engine_adapter_dflash_test ...........................   Passed    0.75 sec
+        Start 723: hostile_audio_test
+ 33/296 Test  #33: reconfigure_server_test ..............................   Passed    0.63 sec
+        Start 405: qwen4exp_ref_test
+ 34/296 Test #574: dflash_plan_test .....................................   Passed    0.64 sec
+        Start  21: loop_guard_test
+ 35/296 Test #489: gpu_state_unplanned_test .............................   Passed    1.13 sec
+        Start 369: kolibri1_rope_test
+ 36/296 Test  #54: api_key_server_test ..................................   Passed    0.51 sec
+        Start 329: tp_slice_test
+ 37/296 Test #714: inkling_server_test ..................................   Passed    0.61 sec
+        Start  26: prefix_server_test
+ 38/296 Test  #41: session_store_test ...................................   Passed    0.67 sec
+        Start 117: lm_head_int8_test
+ 39/296 Test #405: qwen4exp_ref_test ....................................   Passed    0.51 sec
+        Start 726: inkling_image_test
+ 40/296 Test #723: hostile_audio_test ...................................   Passed    0.57 sec
+        Start 135: pool_plan_test
+ 41/296 Test  #21: loop_guard_test ......................................   Passed    0.49 sec
+        Start  28: prompt_lookup_test
+ 42/296 Test #369: kolibri1_rope_test ...................................   Passed    0.52 sec
+        Start 136: kv_pool_test
+ 43/296 Test  #26: prefix_server_test ...................................   Passed    0.39 sec
+        Start  23: prefix_disk_test
+ 44/296 Test  #28: prompt_lookup_test ...................................   Passed    0.31 sec
+        Start 715: cpu_expert_test
+ 45/296 Test #135: pool_plan_test .......................................   Passed    0.36 sec
+        Start  37: mtp_lookup_server_test
+ 46/296 Test #329: tp_slice_test ........................................   Passed    0.50 sec
+        Start  45: round_parts_test
+ 47/296 Test #136: kv_pool_test .........................................   Passed    0.29 sec
+        Start 394: kolibri_session_test
+ 48/296 Test #117: lm_head_int8_test ....................................   Passed    0.52 sec
+        Start 111: kv8_test
+ 49/296 Test #726: inkling_image_test ...................................   Passed    0.52 sec
+        Start 716: cpu_expert_q4_test
+ 50/296 Test  #23: prefix_disk_test .....................................   Passed    0.26 sec
+        Start 717: served_bench_test
+ 51/296 Test  #37: mtp_lookup_server_test ...............................   Passed    0.21 sec
+ 52/296 Test  #45: round_parts_test .....................................   Passed    0.20 sec
+        Start 738: memory_plan_test_fp32_ops_none
+        Start   2: step_budget_draft_test
+ 53/296 Test #715: cpu_expert_test ......................................   Passed    0.29 sec
+        Start 132: memory_plan_test
+ 54/296 Test #394: kolibri_session_test .................................   Passed    0.23 sec
+        Start 395: toolcall_kolibri_test
+ 55/296 Test #111: kv8_test .............................................   Passed    0.20 sec
+        Start 713: toolcall_inkling2_test
+ 56/296 Test #716: cpu_expert_q4_test ...................................   Passed    0.19 sec
+        Start 584: dflash_engine_accept_oracle_test
+ 57/296 Test #738: memory_plan_test_fp32_ops_none .......................   Passed    0.17 sec
+        Start   1: probe_fused_small_cli_test
+ 58/296 Test   #2: step_budget_draft_test ...............................   Passed    0.17 sec
+        Start  51: trace_test
+ 59/296 Test #132: memory_plan_test .....................................   Passed    0.15 sec
+        Start  40: session_store_build_test
+ 60/296 Test #395: toolcall_kolibri_test ................................   Passed    0.14 sec
+        Start  32: mtp_server_test
+ 61/296 Test #713: toolcall_inkling2_test ...............................   Passed    0.14 sec
+        Start  42: session_lookup_test
+ 62/296 Test #717: served_bench_test ....................................   Passed    0.26 sec
+        Start 402: qwen4exp_ple_reader_test
+ 63/296 Test #584: dflash_engine_accept_oracle_test .....................   Passed    0.13 sec
+        Start  20: toolcall_test
+ 64/296 Test  #51: trace_test ...........................................   Passed    0.12 sec
+        Start 718: readme_cells_test
+ 65/296 Test   #1: probe_fused_small_cli_test ...........................   Passed    0.13 sec
+        Start  22: prefix_cache_test
+ 66/296 Test  #42: session_lookup_test ..................................   Passed    0.10 sec
+        Start  49: replica_lookup_server_test
+ 67/296 Test #402: qwen4exp_ple_reader_test .............................   Passed    0.10 sec
+        Start 563: probe_offload_kernel_drift_test
+ 68/296 Test  #20: toolcall_test ........................................   Passed    0.09 sec
+        Start 328: tp_desc_test
+ 69/296 Test  #32: mtp_server_test ......................................   Passed    0.15 sec
+        Start 109: parallel_for_test
+ 70/296 Test  #40: session_store_build_test .............................   Passed    0.16 sec
+        Start 114: contract_loop_test
+ 71/296 Test  #22: prefix_cache_test ....................................   Passed    0.09 sec
+        Start  50: metrics_test
+ 72/296 Test  #49: replica_lookup_server_test ...........................   Passed    0.09 sec
+        Start 709: template_inkling2_test
+ 73/296 Test #718: readme_cells_test ....................................   Passed    0.11 sec
+        Start  34: lookup_server_test
+ 74/296 Test #563: probe_offload_kernel_drift_test ......................   Passed    0.09 sec
+        Start 373: kolibri_ref_test
+ 75/296 Test #109: parallel_for_test ....................................   Passed    0.06 sec
+        Start  43: step_k_test
+ 76/296 Test #328: tp_desc_test .........................................   Passed    0.08 sec
+        Start 392: template_kolibri_test
+ 77/296 Test #114: contract_loop_test ...................................   Passed    0.07 sec
+        Start 564: dflash_loader_test
+ 78/296 Test  #50: metrics_test .........................................   Passed    0.06 sec
+        Start  36: dflash_lookup_server_test
+ 79/296 Test #709: template_inkling2_test ...............................   Passed    0.07 sec
+        Start 121: ab_int4_test
+ 80/296 Test  #43: step_k_test ..........................................   Passed    0.05 sec
+        Start 722: audio_decode_test
+ 81/296 Test #392: template_kolibri_test ................................   Passed    0.05 sec
+        Start 191: cli_decode_help
+ 82/296 Test #373: kolibri_ref_test .....................................   Passed    0.06 sec
+        Start 407: qwen4exp_variant_names_test
+ 83/296 Test  #34: lookup_server_test ...................................   Passed    0.07 sec
+        Start 319: cli_readme_flags
+ 84/296 Test #564: dflash_loader_test ...................................   Passed    0.05 sec
+        Start 733: fp32_operands_plan_test
+ 85/296 Test #722: audio_decode_test ....................................   Passed    0.03 sec
+        Start 105: moe_ref_test
+ 86/296 Test #191: cli_decode_help ......................................   Passed    0.03 sec
+        Start 396: kolibri_server_test
+ 87/296 Test #121: ab_int4_test .........................................   Passed    0.03 sec
+        Start  57: structured_output_test
+ 88/296 Test #407: qwen4exp_variant_names_test ..........................   Passed    0.02 sec
+        Start 318: cli_serve_help
+ 89/296 Test  #36: dflash_lookup_server_test ............................   Passed    0.04 sec
+        Start  84: gemm_sm_ref_test
+ 90/296 Test #733: fp32_operands_plan_test ..............................   Passed    0.03 sec
+        Start 360: cli_reject_serve_pipeline_split_removed
+ 91/296 Test  #57: structured_output_test ...............................   Passed    0.03 sec
+        Start 626: dflash_scheduler_test
+ 92/296 Test  #84: gemm_sm_ref_test .....................................   Passed    0.02 sec
+        Start 747: vision_kernel_shapes_test
+ 93/296 Test #105: moe_ref_test .........................................   Passed    0.03 sec
+        Start 314: cli_reject_serve_flag_no_model
+ 94/296 Test #360: cli_reject_serve_pipeline_split_removed ..............   Passed    0.02 sec
+        Start 312: cli_reject_serve_flag_unknown
+ 95/296 Test #396: kolibri_server_test ..................................   Passed    0.04 sec
+        Start 313: cli_reject_serve_flag_extra
+ 96/296 Test #319: cli_readme_flags .....................................   Passed    0.06 sec
+        Start 296: minja_ext_test
+ 97/296 Test #318: cli_serve_help .......................................   Passed    0.05 sec
+ 98/296 Test #747: vision_kernel_shapes_test ............................   Passed    0.02 sec
+        Start 573: dflash_rows_test
+        Start  35: lookup_in_dflash_test
+ 99/296 Test #626: dflash_scheduler_test ................................   Passed    0.02 sec
+        Start 635: flash_next_dflash_loader_test
+100/296 Test #314: cli_reject_serve_flag_no_model .......................   Passed    0.02 sec
+        Start 332: qwen38_tp_names_test
+101/296 Test #312: cli_reject_serve_flag_unknown ........................   Passed    0.01 sec
+        Start 199: cli_reject_turbo_unknown
+102/296 Test #313: cli_reject_serve_flag_extra ..........................   Passed    0.02 sec
+        Start 180: cli_reject_flag_extra
+103/296 Test  #35: lookup_in_dflash_test ................................   Passed    0.02 sec
+        Start 210: cli_reject_profile_and_bench
+104/296 Test #296: minja_ext_test .......................................   Passed    0.02 sec
+        Start 179: cli_reject_flag_unknown
+105/296 Test #635: flash_next_dflash_loader_test ........................   Passed    0.02 sec
+        Start 204: cli_reject_ids_without_n
+106/296 Test #573: dflash_rows_test .....................................   Passed    0.02 sec
+        Start 202: cli_reject_unknown_flag
+107/296 Test #332: qwen38_tp_names_test .................................   Passed    0.02 sec
+        Start 181: cli_reject_flag_no_model
+108/296 Test #199: cli_reject_turbo_unknown .............................   Passed    0.02 sec
+109/296 Test #180: cli_reject_flag_extra ................................   Passed    0.01 sec
+        Start 190: cli_reject_pipeline_split_removed
+        Start 203: cli_reject_no_model
+110/296 Test #210: cli_reject_profile_and_bench .........................   Passed    0.01 sec
+        Start 211: cli_reject_profile_and_ids
+111/296 Test #179: cli_reject_flag_unknown ..............................   Passed    0.01 sec
+        Start 705: tap_mean_test
+112/296 Test #202: cli_reject_unknown_flag ..............................   Passed    0.01 sec
+        Start 724: log_mel_test
+113/296 Test #204: cli_reject_ids_without_n .............................   Passed    0.01 sec
+        Start 119: ct_loader_test
+114/296 Test #190: cli_reject_pipeline_split_removed ....................   Passed    0.01 sec
+        Start 234: sampling_test
+115/296 Test #203: cli_reject_no_model ..................................   Passed    0.01 sec
+        Start 544: cli_reject_serve_qwen4exp_seqs_one
+116/296 Test #181: cli_reject_flag_no_model .............................   Passed    0.02 sec
+        Start 541: cli_reject_serve_layers_other
+117/296 Test #705: tap_mean_test ........................................   Passed    0.01 sec
+        Start 543: cli_reject_serve_qwen4exp_seqs_five
+118/296 Test #724: log_mel_test .........................................   Passed    0.01 sec
+        Start 621: cli_reject_serve_dflash_spec_max
+119/296 Test #211: cli_reject_profile_and_ids ...........................   Passed    0.01 sec
+        Start 623: cli_reject_serve_dflash_no_draft_model_hint
+120/296 Test #119: ct_loader_test .......................................   Passed    0.01 sec
+        Start 561: cli_reject_serve_vision_text_image_token
+121/296 Test #541: cli_reject_serve_layers_other ........................   Passed    0.01 sec
+        Start 546: cli_reject_serve_flash_next_replica
+122/296 Test #544: cli_reject_serve_qwen4exp_seqs_one ...................   Passed    0.01 sec
+123/296 Test #543: cli_reject_serve_qwen4exp_seqs_five ..................   Passed    0.01 sec
+        Start 556: cli_reject_serve_vision_min_pixels_above_given_max
+        Start 550: cli_reject_serve_qwen4exp_vision_no_tower
+124/296 Test #623: cli_reject_serve_dflash_no_draft_model_hint ..........   Passed    0.01 sec
+        Start 562: cli_reject_serve_vision_text_mrope
+125/296 Test #234: sampling_test ........................................   Passed    0.01 sec
+126/296 Test #621: cli_reject_serve_dflash_spec_max .....................   Passed    0.01 sec
+127/296 Test #561: cli_reject_serve_vision_text_image_token .............   Passed    0.01 sec
+        Start 364: cli_reject_serve_replica_no_model
+        Start 555: cli_reject_serve_vision_min_pixels_above_max
+        Start 549: cli_reject_serve_qwen4exp_vision_missing
+128/296 Test #550: cli_reject_serve_qwen4exp_vision_no_tower ............   Passed    0.01 sec
+        Start 624: cli_reject_serve_spec_value
+129/296 Test #546: cli_reject_serve_flash_next_replica ..................   Passed    0.01 sec
+        Start 307: cli_reject_serve_flag_disk_gb
+130/296 Test #556: cli_reject_serve_vision_min_pixels_above_given_max ...   Passed    0.01 sec
+        Start 620: cli_reject_serve_dflash_model_alone
+131/296 Test #562: cli_reject_serve_vision_text_mrope ...................   Passed    0.01 sec
+132/296 Test #555: cli_reject_serve_vision_min_pixels_above_max .........   Passed    0.01 sec
+133/296 Test #549: cli_reject_serve_qwen4exp_vision_missing .............   Passed    0.01 sec
+        Start 553: cli_reject_serve_vision_min_pixels_off
+        Start 365: cli_reject_serve_replica_no_architecture
+        Start 545: cli_reject_serve_flash_next_one
+134/296 Test #364: cli_reject_serve_replica_no_model ....................   Passed    0.01 sec
+        Start 358: cli_reject_serve_pp_value
+135/296 Test #307: cli_reject_serve_flag_disk_gb ........................   Passed    0.01 sec
+        Start 540: cli_reject_serve_qwen4exp_tokenizer
+136/296 Test #624: cli_reject_serve_spec_value ..........................   Passed    0.01 sec
+        Start 552: cli_reject_serve_vision_max_pixels_off
+137/296 Test #553: cli_reject_serve_vision_min_pixels_off ...............   Passed    0.01 sec
+        Start 542: cli_reject_serve_qwen4exp_seqs_replica
+138/296 Test #620: cli_reject_serve_dflash_model_alone ..................   Passed    0.01 sec
+139/296 Test #365: cli_reject_serve_replica_no_architecture .............   Passed    0.01 sec
+        Start 622: cli_reject_serve_dflash_no_draft_model
+        Start  19: openai_test
+140/296 Test #545: cli_reject_serve_flash_next_one ......................   Passed    0.01 sec
+141/296 Test #358: cli_reject_serve_pp_value ............................   Passed    0.01 sec
+        Start 557: cli_reject_serve_vision_min_pixels_inkling
+        Start 560: cli_reject_serve_vision_max_pixels_off_inkling
+142/296 Test #552: cli_reject_serve_vision_max_pixels_off ...............   Passed    0.01 sec
+        Start 548: cli_reject_serve_qwen4_moe_vision_missing
+143/296 Test #540: cli_reject_serve_qwen4exp_tokenizer ..................   Passed    0.01 sec
+        Start 356: cli_reject_tp_spec
+144/296 Test #542: cli_reject_serve_qwen4exp_seqs_replica ...............   Passed    0.01 sec
+        Start 558: cli_reject_serve_vision_no_tower_inkling
+145/296 Test  #19: openai_test ..........................................   Passed    0.01 sec
+        Start 176: cli_reject_flag_needs_value
+146/296 Test #622: cli_reject_serve_dflash_no_draft_model ...............   Passed    0.01 sec
+147/296 Test #560: cli_reject_serve_vision_max_pixels_off_inkling .......   Passed    0.01 sec
+        Start 213: cli_reject_depth_zero_profile
+        Start 554: cli_reject_serve_vision_min_pixels_zero
+148/296 Test #557: cli_reject_serve_vision_min_pixels_inkling ...........   Passed    0.01 sec
+149/296 Test #356: cli_reject_tp_spec ...................................   Passed    0.01 sec
+        Start 308: cli_reject_serve_flag_disk_gb_zero
+        Start 305: cli_reject_serve_flag_disk_missing
+150/296 Test #548: cli_reject_serve_qwen4_moe_vision_missing ............   Passed    0.01 sec
+        Start 551: cli_reject_serve_qwen4exp_vision_on_no_tower
+151/296 Test #558: cli_reject_serve_vision_no_tower_inkling .............   Passed    0.01 sec
+152/296 Test #176: cli_reject_flag_needs_value ..........................   Passed    0.01 sec
+        Start 311: cli_reject_serve_d1_request_timeout
+        Start 315: cli_reject_serve_missing_snapshot
+153/296 Test #305: cli_reject_serve_flag_disk_missing ...................   Passed    0.01 sec
+        Start 619: cli_reject_dflash_no_draft_model
+154/296 Test #213: cli_reject_depth_zero_profile ........................   Passed    0.01 sec
+        Start 547: cli_reject_serve_flash_next_layers_auto
+155/296 Test #554: cli_reject_serve_vision_min_pixels_zero ..............   Passed    0.01 sec
+        Start 357: cli_reject_tp_profile
+156/296 Test #308: cli_reject_serve_flag_disk_gb_zero ...................   Passed    0.01 sec
+        Start 178: cli_reject_flag_u32_range
+157/296 Test #551: cli_reject_serve_qwen4exp_vision_on_no_tower .........   Passed    0.01 sec
+        Start 185: cli_reject_flag_parallel_pp_removed
+158/296 Test #311: cli_reject_serve_d1_request_timeout ..................   Passed    0.01 sec
+        Start 299: cli_reject_serve_flag_port
+159/296 Test #619: cli_reject_dflash_no_draft_model .....................   Passed    0.01 sec
+        Start 209: cli_reject_dropped_name
+160/296 Test #357: cli_reject_tp_profile ................................   Passed    0.01 sec
+        Start 419: cli_reject_flash_next_dump_taps
+161/296 Test #178: cli_reject_flag_u32_range ............................   Passed    0.01 sec
+        Start 303: cli_reject_serve_flag_layers_zero
+162/296 Test #315: cli_reject_serve_missing_snapshot ....................   Passed    0.01 sec
+163/296 Test #547: cli_reject_serve_flash_next_layers_auto ..............   Passed    0.01 sec
+        Start 363: cli_reject_serve_kolibri
+        Start 215: cli_reject_repeats_zero
+164/296 Test #185: cli_reject_flag_parallel_pp_removed ..................   Passed    0.01 sec
+        Start 302: cli_reject_serve_flag_seqs_zero
+165/296 Test #209: cli_reject_dropped_name ..............................   Passed    0.01 sec
+166/296 Test #419: cli_reject_flash_next_dump_taps ......................   Passed    0.01 sec
+        Start 198: cli_reject_int8_kv_bf16
+        Start 725: vision_side_test
+167/296 Test #299: cli_reject_serve_flag_port ...........................   Passed    0.01 sec
+        Start 361: cli_reject_serve_dropped_architecture
+168/296 Test #215: cli_reject_repeats_zero ..............................   Passed    0.01 sec
+169/296 Test #302: cli_reject_serve_flag_seqs_zero ......................   Passed    0.01 sec
+        Start 188: cli_accept_prefill_length_list
+        Start 189: cli_accept_flags_profile
+170/296 Test #303: cli_reject_serve_flag_layers_zero ....................   Passed    0.01 sec
+171/296 Test #363: cli_reject_serve_kolibri .............................   Passed    0.01 sec
+        Start 205: cli_reject_missing_ids_file
+        Start 298: cli_reject_serve_flag_u32
+172/296 Test #725: vision_side_test .....................................   Passed    0.01 sec
+        Start 183: cli_reject_flag_kv_value
+173/296 Test #198: cli_reject_int8_kv_bf16 ..............................   Passed    0.01 sec
+        Start 182: cli_reject_flag_layers_zero
+174/296 Test #361: cli_reject_serve_dropped_architecture ................   Passed    0.01 sec
+        Start 301: cli_reject_serve_otlp_d1
+175/296 Test #189: cli_accept_flags_profile .............................   Passed    0.01 sec
+        Start 309: cli_reject_serve_flag_disk_gb_alone
+176/296 Test #188: cli_accept_prefill_length_list .......................   Passed    0.01 sec
+        Start 219: cli_reject_prefill_chunk_without_length
+177/296 Test #205: cli_reject_missing_ids_file ..........................   Passed    0.01 sec
+        Start 194: cli_reject_depth_with_ids
+178/296 Test #298: cli_reject_serve_flag_u32 ............................   Passed    0.01 sec
+        Start 310: cli_reject_serve_d1_vision
+179/296 Test #183: cli_reject_flag_kv_value .............................   Passed    0.01 sec
+        Start 418: cli_reject_flash_next_one
+180/296 Test #182: cli_reject_flag_layers_zero ..........................   Passed    0.01 sec
+        Start 304: cli_reject_serve_flag_cache_gb
+181/296 Test #301: cli_reject_serve_otlp_d1 .............................   Passed    0.01 sec
+182/296 Test #309: cli_reject_serve_flag_disk_gb_alone ..................   Passed    0.01 sec
+183/296 Test #219: cli_reject_prefill_chunk_without_length ..............   Passed    0.01 sec
+        Start 220: cli_reject_prefill_chunk_word
+        Start 193: cli_reject_n_with_bench
+        Start 212: cli_reject_depth_zero_bench
+184/296 Test #194: cli_reject_depth_with_ids ............................   Passed    0.01 sec
+        Start 192: cli_accept_ids_and_bench
+185/296 Test #310: cli_reject_serve_d1_vision ...........................   Passed    0.01 sec
+        Start 196: cli_reject_prefill_backend_with_ids
+186/296 Test #304: cli_reject_serve_flag_cache_gb .......................   Passed    0.01 sec
+        Start 300: cli_reject_serve_otlp_without_metrics
+187/296 Test #418: cli_reject_flash_next_one ............................   Passed    0.01 sec
+188/296 Test #220: cli_reject_prefill_chunk_word ........................   Passed    0.01 sec
+189/296 Test #193: cli_reject_n_with_bench ..............................   Passed    0.01 sec
+        Start 186: cli_accept_flags_ids
+        Start 208: cli_reject_dropped_architecture
+        Start 297: cli_reject_serve_flag_needs_value
+190/296 Test #212: cli_reject_depth_zero_bench ..........................   Passed    0.01 sec
+191/296 Test #192: cli_accept_ids_and_bench .............................   Passed    0.01 sec
+        Start 207: cli_reject_oov_id
+        Start 206: cli_reject_missing_snapshot
+192/296 Test #196: cli_reject_prefill_backend_with_ids ..................   Passed    0.01 sec
+        Start 362: cli_reject_serve_dropped_name
+193/296 Test #208: cli_reject_dropped_architecture ......................   Passed    0.01 sec
+194/296 Test #207: cli_reject_oov_id ....................................   Passed    0.01 sec
+        Start 417: cli_reject_qwen4exp_mtp
+        Start 177: cli_reject_flag_u32_text
+195/296 Test #297: cli_reject_serve_flag_needs_value ....................   Passed    0.01 sec
+196/296 Test #300: cli_reject_serve_otlp_without_metrics ................   Passed    0.01 sec
+197/296 Test #186: cli_accept_flags_ids .................................   Passed    0.01 sec
+198/296 Test #206: cli_reject_missing_snapshot ..........................   Passed    0.01 sec
+        Start 217: cli_reject_prefill_length_and_depth
+        Start 306: cli_reject_serve_flag_disk_without_ram
+        Start 359: cli_reject_serve_pp_removed
+        Start 216: cli_reject_prefill_length_without_bench
+199/296 Test #362: cli_reject_serve_dropped_name ........................   Passed    0.01 sec
+        Start 420: cli_reject_flash_next_layers_auto
+200/296 Test #417: cli_reject_qwen4exp_mtp ..............................   Passed    0.01 sec
+201/296 Test #177: cli_reject_flag_u32_text .............................   Passed    0.01 sec
+        Start 187: cli_accept_flags_bench
+        Start 218: cli_reject_prefill_length_zero
+202/296 Test #306: cli_reject_serve_flag_disk_without_ram ...............   Passed    0.01 sec
+        Start 326: cli_reject_pipeline_replica_decode
+203/296 Test #217: cli_reject_prefill_length_and_depth ..................   Passed    0.01 sec
+204/296 Test #359: cli_reject_serve_pp_removed ..........................   Passed    0.01 sec
+        Start 366: cli_reject_decode_kolibri
+        Start 197: cli_reject_prefill_backend_value
+205/296 Test #216: cli_reject_prefill_length_without_bench ..............   Passed    0.01 sec
+        Start 224: cli_reject_mtp_with_bench
+206/296 Test #420: cli_reject_flash_next_layers_auto ....................   Passed    0.01 sec
+        Start 195: cli_reject_tg_with_ids
+207/296 Test #187: cli_accept_flags_bench ...............................   Passed    0.01 sec
+208/296 Test #218: cli_reject_prefill_length_zero .......................   Passed    0.01 sec
+        Start 317: cli_accept_serve_flags_draft
+        Start 617: cli_reject_dflash_bench
+209/296 Test #197: cli_reject_prefill_backend_value .....................   Passed    0.01 sec
+        Start 223: cli_reject_max_len_word
+210/296 Test #326: cli_reject_pipeline_replica_decode ...................   Passed    0.01 sec
+211/296 Test #366: cli_reject_decode_kolibri ............................   Passed    0.01 sec
+        Start 184: cli_reject_flag_parallel_value
+        Start 222: cli_reject_max_len_zero
+212/296 Test #224: cli_reject_mtp_with_bench ............................   Passed    0.01 sec
+        Start 221: cli_reject_prefill_without_ids
+213/296 Test #195: cli_reject_tg_with_ids ...............................   Passed    0.01 sec
+        Start 618: cli_reject_dflash_spec_max
+214/296 Test #617: cli_reject_dflash_bench ..............................   Passed    0.01 sec
+        Start 112: kv8_sim_test
+215/296 Test #317: cli_accept_serve_flags_draft .........................   Passed    0.01 sec
+        Start 214: cli_reject_repeats_with_bench
+216/296 Test #223: cli_reject_max_len_word ..............................   Passed    0.01 sec
+        Start 325: cli_reject_pipeline_value
+217/296 Test #184: cli_reject_flag_parallel_value .......................   Passed    0.01 sec
+        Start 225: cli_reject_mtp_value
+218/296 Test #112: kv8_sim_test .........................................   Passed    0.01 sec
+219/296 Test #618: cli_reject_dflash_spec_max ...........................   Passed    0.01 sec
+220/296 Test #222: cli_reject_max_len_zero ..............................   Passed    0.01 sec
+        Start 570: dflash_variant_names_test
+        Start 740: lfm3_plan_test
+        Start 227: no_truncation_test
+221/296 Test #221: cli_reject_prefill_without_ids .......................   Passed    0.01 sec
+        Start  24: images_test
+222/296 Test #214: cli_reject_repeats_with_bench ........................   Passed    0.01 sec
+        Start 691: dspark_names_test
+223/296 Test #740: lfm3_plan_test .......................................   Passed    0.01 sec
+        Start 703: inkling2_dflash_names_test
+224/296 Test #325: cli_reject_pipeline_value ............................   Passed    0.01 sec
+        Start 636: flash_next_dflash_names_test
+225/296 Test #570: dflash_variant_names_test ............................   Passed    0.01 sec
+        Start 687: dspark_loader_test
+226/296 Test #225: cli_reject_mtp_value .................................   Passed    0.01 sec
+227/296 Test  #24: images_test ..........................................   Passed    0.01 sec
+        Start 118: quant_test
+        Start 398: qwen4exp_test
+228/296 Test #227: no_truncation_test ...................................   Passed    0.01 sec
+        Start 116: safetensors_test
+229/296 Test #691: dspark_names_test ....................................   Passed    0.01 sec
+        Start 647: qwen4_moe_dflash_names_test
+230/296 Test #636: flash_next_dflash_names_test .........................   Passed    0.01 sec
+        Start  38: adaptive_k_test
+231/296 Test #703: inkling2_dflash_names_test ...........................   Passed    0.01 sec
+        Start 400: qwen4exp_ple_test
+232/296 Test #687: dspark_loader_test ...................................   Passed    0.01 sec
+        Start 331: tp_wire_bf16_test
+233/296 Test #118: quant_test ...........................................   Passed    0.01 sec
+234/296 Test #398: qwen4exp_test ........................................   Passed    0.01 sec
+        Start 565: dflash_tp_split_test
+        Start 102: verify_m8_names_test
+235/296 Test #116: safetensors_test .....................................   Passed    0.01 sec
+236/296 Test #400: qwen4exp_ple_test ....................................   Passed    0.01 sec
+        Start 408: qwen4exp_pool_names_test
+        Start  39: session_record_test
+237/296 Test #647: qwen4_moe_dflash_names_test ..........................   Passed    0.01 sec
+        Start 732: inkling_vision_plan_test
+238/296 Test  #38: adaptive_k_test ......................................   Passed    0.01 sec
+239/296 Test #331: tp_wire_bf16_test ....................................   Passed    0.01 sec
+        Start 495: qwen4exp_mtp_names_test
+        Start 583: dflash_engine_host_test
+240/296 Test #565: dflash_tp_split_test .................................   Passed    0.01 sec
+        Start  85: gemm_sm_names_test
+241/296 Test #102: verify_m8_names_test .................................   Passed    0.01 sec
+        Start  29: update_check_test
+242/296 Test #732: inkling_vision_plan_test .............................   Passed    0.01 sec
+243/296 Test #583: dflash_engine_host_test ..............................   Passed    0.01 sec
+244/296 Test #408: qwen4exp_pool_names_test .............................   Passed    0.01 sec
+245/296 Test #495: qwen4exp_mtp_names_test ..............................   Passed    0.01 sec
+        Start 701: inkling2_variant_names_test
+        Start 625: dflash_prefix_test
+        Start 126: weights_cache_test
+        Start 323: pcie_link_test
+246/296 Test  #39: session_record_test ..................................   Passed    0.01 sec
+247/296 Test  #85: gemm_sm_names_test ...................................   Passed    0.01 sec
+        Start  31: spec_judge_test
+        Start 566: dflash_head_test
+248/296 Test #126: weights_cache_test ...................................   Passed    0.01 sec
+249/296 Test #566: dflash_head_test .....................................   Passed    0.00 sec
+        Start  83: kernel_dir_test
+        Start 729: qwen4_vision_plan_test
+250/296 Test  #31: spec_judge_test ......................................   Passed    0.01 sec
+251/296 Test  #29: update_check_test ....................................   Passed    0.01 sec
+252/296 Test #701: inkling2_variant_names_test ..........................   Passed    0.01 sec
+253/296 Test #323: pcie_link_test .......................................   Passed    0.01 sec
+254/296 Test #625: dflash_prefix_test ...................................   Passed    0.01 sec
+        Start 383: kolibri_pf_variant_names_test
+        Start 646: qwen4_moe_dflash_desc_test
+        Start 702: inkling2_dflash_desc_test
+        Start 692: expert_fp_test
+        Start 645: qwen38_dspine_desc_test
+255/296 Test  #83: kernel_dir_test ......................................   Passed    0.01 sec
+256/296 Test #729: qwen4_vision_plan_test ...............................   Passed    0.01 sec
+        Start 634: flash_next_dflash_desc_test
+        Start 376: kolibri_plan_test
+257/296 Test #383: kolibri_pf_variant_names_test ........................   Passed    0.01 sec
+        Start  86: gemv_kind_test
+258/296 Test #646: qwen4_moe_dflash_desc_test ...........................   Passed    0.01 sec
+        Start 137: kv_elastic_test
+259/296 Test #692: expert_fp_test .......................................   Passed    0.01 sec
+        Start 487: gpu_state_test
+260/296 Test #702: inkling2_dflash_desc_test ............................   Passed    0.01 sec
+        Start 686: dspark_desc_test
+261/296 Test #645: qwen38_dspine_desc_test ..............................   Passed    0.01 sec
+        Start 120: dequant_fixture_test
+262/296 Test #376: kolibri_plan_test ....................................   Passed    0.01 sec
+        Start 128: model_desc_test
+263/296 Test #634: flash_next_dflash_desc_test ..........................   Passed    0.01 sec
+264/296 Test  #86: gemv_kind_test .......................................   Passed    0.01 sec
+265/296 Test #137: kv_elastic_test ......................................   Passed    0.01 sec
+        Start 266: flash_split_rule_test
+        Start 122: drafter_origin_test
+        Start 367: kolibri1_test
+266/296 Test #487: gpu_state_test .......................................   Passed    0.01 sec
+        Start 688: dspark_plan_test
+267/296 Test #120: dequant_fixture_test .................................   Passed    0.01 sec
+        Start  82: int4_test
+268/296 Test #266: flash_split_rule_test ................................   Passed    0.00 sec
+        Start 123: prefix_cache_size_test
+269/296 Test #122: drafter_origin_test ..................................   Passed    0.00 sec
+270/296 Test #686: dspark_desc_test .....................................   Passed    0.01 sec
+        Start 374: kolibri_variant_names_test
+        Start 127: qwen35_test
+271/296 Test #128: model_desc_test ......................................   Passed    0.01 sec
+        Start 124: memory_limit_test
+272/296 Test #367: kolibri1_test ........................................   Passed    0.01 sec
+273/296 Test  #82: int4_test ............................................   Passed    0.00 sec
+        Start 633: tp_shapes_test
+        Start 324: ids_before_bench_test
+274/296 Test #688: dspark_plan_test .....................................   Passed    0.00 sec
+        Start 704: inkling2_ops_test
+275/296 Test #123: prefix_cache_size_test ...............................   Passed    0.00 sec
+        Start 110: json_test
+276/296 Test #374: kolibri_variant_names_test ...........................   Passed    0.00 sec
+        Start 422: qwen4exp_pf_variant_names_test
+277/296 Test #127: qwen35_test ..........................................   Passed    0.00 sec
+        Start  90: verify_attn_test
+278/296 Test #124: memory_limit_test ....................................   Passed    0.01 sec
+279/296 Test #633: tp_shapes_test .......................................   Passed    0.00 sec
+280/296 Test #324: ids_before_bench_test ................................   Passed    0.00 sec
+        Start 125: trained_context_test
+        Start 689: kolibri_spec_plan_test
+        Start 133: vram_bars_test
+281/296 Test #704: inkling2_ops_test ....................................   Passed    0.01 sec
+282/296 Test #110: json_test ............................................   Passed    0.01 sec
+283/296 Test  #90: verify_attn_test .....................................   Passed    0.00 sec
+        Start 321: pipeline_args_test
+        Start  30: greedy_tie_test
+        Start 406: qwen4exp_f32_judge_test
+284/296 Test #422: qwen4exp_pf_variant_names_test .......................   Passed    0.01 sec
+        Start 113: copy_chunks_test
+285/296 Test #125: trained_context_test .................................   Passed    0.01 sec
+        Start 129: variant_names_test
+286/296 Test #689: kolibri_spec_plan_test ...............................   Passed    0.01 sec
+        Start 322: hardware_pair_test
+287/296 Test #133: vram_bars_test .......................................   Passed    0.01 sec
+        Start 741: d1_decide_test_d1-2B
+288/296 Test  #30: greedy_tie_test ......................................   Passed    0.00 sec
+289/296 Test #406: qwen4exp_f32_judge_test ..............................   Passed    0.00 sec
+        Start 742: d1_decide_test_d1-Omni-2B
+290/296 Test #321: pipeline_args_test ...................................   Passed    0.01 sec
+291/296 Test #113: copy_chunks_test .....................................   Passed    0.00 sec
+292/296 Test #129: variant_names_test ...................................   Passed    0.00 sec
+293/296 Test #741: d1_decide_test_d1-2B .................................***Skipped   0.00 sec
+294/296 Test #322: hardware_pair_test ...................................   Passed    0.00 sec
+295/296 Test #742: d1_decide_test_d1-Omni-2B ............................***Skipped   0.00 sec
+296/296 Test  #27: spec_accept_test .....................................   Passed   30.71 sec
+
+100% tests passed out of 296
+
+Label Time Summary:
+cpu         =   0.48 sec*proc (2 tests)
+dflash      =  22.28 sec*proc (32 tests)
+host        = 170.86 sec*proc (296 tests)
+inkling     =   0.84 sec*proc (5 tests)
+kolibri     =   3.43 sec*proc (17 tests)
+lfm3        =   0.01 sec*proc (3 tests)
+prefill     =   2.22 sec*proc (4 tests)
+qwen4exp    =  21.62 sec*proc (44 tests)
+tp          =   0.03 sec*proc (2 tests)
+vision      =   3.43 sec*proc (6 tests)
+
+Total Test time (real) =  30.77 sec
+
+The following tests did not run:
+	741 - d1_decide_test_d1-2B (Skipped)
+	742 - d1_decide_test_d1-Omni-2B (Skipped)

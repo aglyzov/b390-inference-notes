@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 686: qwen4_moe_served_stop_vision_test
+1/1 Test #686: qwen4_moe_served_stop_vision_test ...   Passed   39.90 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  39.90 sec*proc (1 test)
+qwen4exp      =  39.90 sec*proc (1 test)
+
+Total Test time (real) =  39.92 sec

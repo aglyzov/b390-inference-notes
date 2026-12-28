@@ -1,0 +1,15 @@
+__pycache__/
+
+# Raw run output stays on the machine it was produced on (about 33 MB in 2,000 files); the reports beside it are
+# tracked (README.md, "Relevant scripts and files"): per-request GPU counter samples, the per-prompt answers and
+# token ids of a comparison, and server, test and build logs. To put a file in, add a "!path" line as the three
+# logs the notes cite by name have.
+*.metrics
+scripts/b390-bline/compare/*/fig/
+scripts/b390-bline/compare/*/fig-before-the-plain-rerun/
+scripts/b390-bline/compare/*/text/
+scripts/b390-bline/compare/*/gen/
+*.log
+!scripts/b390-bline/logs/build-igc-2.44.5-failed.log
+!scripts/b390-port/ctest/**/launcher_check.log
+!scripts/b390-port/ctest/pool/results.log

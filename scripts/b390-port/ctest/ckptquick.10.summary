@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 276: replay_determinism_kv8_test
+1/1 Test #276: replay_determinism_kv8_test ......   Passed   50.64 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    =  50.64 sec*proc (1 test)
+kv8           =  50.64 sec*proc (1 test)
+
+Total Test time (real) =  50.70 sec

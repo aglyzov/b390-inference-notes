@@ -1,0 +1,447 @@
+# Memory, GPU pools, and inferzero budgeting
+
+Last updated: 2026-12-28.
+
+> **2026-12-28: inferzero, xpu-serve and XeMaya are removed** (at the user's request). The inferzero budget formula,
+> the xpu-serve pack behaviour and the XeMaya figures below are history. Current: "UMA fundamentals", the pool
+> sections, the port's rule and B-Line's rule. `gpu-mem-status` still prints an "inferzero budget" line: an estimate
+> only. The log files the inferzero sections cite (`scripts/inferzero/logs/`, `scripts/q6/logs/`) were removed with
+> their scripts the same day.
+
+## UMA fundamentals
+
+The Arc B390 is an integrated GPU using shared system RAM, not separate VRAM.
+
+Kernel accounting observed on this machine:
+
+- `/proc/meminfo` contains `GPUActive` and `GPUReclaim`.
+- `/proc/vmstat` contains `nr_gpu_active` and `nr_gpu_reclaim`.
+- `GPUReclaim` is tracked by the `xe` driver's shrinker (`xe_shrinker_scan`). It is **shrinkable
+  page-pool memory**, not an unreclaimable leak.
+- Linux `MemAvailable` **does not count `GPUReclaim`** as available. Until 2026-12-26 this made inferzero's
+  load-time budget pessimistic when stale `GPUReclaim` remained after an engine exited; since its update to
+  `bee7e88b` inferzero adds the pool itself (the formula below).
+- `GPUActive` is active GPU memory held by the driver (includes engine allocations and other GPU
+  clients). Together, `GPUActive + GPUReclaim` is the driver's total visible GPU footprint.
+
+Other observed state:
+
+- `MemTotal` ~62.24 GiB.
+- Swap: none when this was checked on 2026-12-24 and on 2026-12-28 (`SwapTotal` 0, no `/dev/zram0`). The 2026-12-23
+  notes describe 62 GiB of zram swap (`/dev/zram0`) with `vm.swappiness=150`.
+- GPU clients can be listed via `fuser /dev/dri/renderD128` (normal desktop clients such as
+  plasmashell, Xwayland, ghostty appear even when no inference engine is running).
+- PSI memory pressure is available at `/proc/pressure/memory`.
+
+## Why Q8_0 full context hung
+
+xpu-serve serving a GGUF path:
+
+1. keeps an imported pack in `~/.cache/xpu-serve/` and mmaps it while loading;
+2. allocates a separate GPU-visible device weight copy via `sycl::malloc_device`;
+3. reserves KV cache for the full `--ctx` at load.
+
+At Q8_0 + 262,144: weights (~29 GB pack + device copy) plus ~8.6 GiB i8 KV cache exceeded this
+62 GiB UMA machine's safe capacity. Observed result: kswapd allocation failures, swap thrash, hang.
+Q8_0 launcher defaults to `CTX=65536` (~2.2 GiB KV).
+
+At Q4_0 + 262,144: ~16 GB weights plus 8.6 GiB KV fit comfortably (smoke test showed 33.1 GiB GPU
+memory left and 33 GiB host available after load).
+
+## mmap behavior in the two engines
+
+- **inferzero** (`~/local/src/inferzero/src/platform.h`):
+  - GGUF is mapped read-only with `mmap(PROT_READ, MAP_PRIVATE)`.
+  - On Linux `trim_working_set()` is Windows-only/no-op, so mapped pages can remain in process
+    RSS for the server lifetime.
+  - These are clean file-backed pages (reclaimable cache), not anonymous growth.
+  - `release_mapped()` uses `madvise(MADV_DONTNEED)` during specific passes.
+- **xpu-serve**:
+  - `src/util/mmap_file.cpp` mmaps the imported pack.
+  - `src/backend/sycl/sycl_backend.cpp` allocates GPU-visible buffers with `sycl::malloc_device`.
+  - No supported flag was found to avoid the pack mapping + device copy duplication.
+
+## inferzero Linux iGPU budget formula
+
+Source: `~/local/src/inferzero/src/igpu_share.h` and
+`~/local/src/inferzero/zero/engine_slots.h`.
+
+Let `RAM_total` and `RAM_available` be captured once at model load. `RAM_available` is `MemAvailable` alone in the
+build of 2026-12-22 (`146a54a`) and `MemAvailable + GPUReclaim` since the update of 2026-12-26 (`bee7e88b`):
+`zero/engine_slots.h`'s `note_ram_available()` reads `plat::ram_available_gpu()` (`src/platform.h`). Both starts that
+day had a drained pool (0.0–0.2 GiB), so their start lines could not tell the two apart; the code does.
+
+- `reserve = max(4 GiB, RAM_total / 8)`
+- `total_cap = max(RAM_total - reserve, 0)`
+- `avail_cap`:
+  - if `RAM_available == 0` (unknown): `0` = no available-based cap
+  - else: `floor_to_0.5GiB(max(RAM_available - reserve, 0))`, but at least `0.5 GiB`
+- On Linux integrated GPU:
+  - `share = min(driver_reported_share, total_cap, avail_cap)`
+  - Equivalently, the available-RAM cap usually binds:
+    **`share ≈ floor_0.5GiB(RAM_available_at_load - max(4 GiB, RAM_total/8))`**
+  - Driver-reported share is ignored if it exceeds the RAM cap, so the engine does not consume
+    nearly all system RAM just because the `xe` driver reports ~58 GiB available.
+- `ARC_GPU_MEM_GB=N` can only **lower** the budget (`min(v, N GiB)`); it never raises it above the
+  RAM-available cap.
+- `RAM_available` is read once per model load, so unloading/reloading a model captures a fresh value.
+- `igpu::cache_room()` additionally limits expert cache allocation against RAM available at
+  allocation time and engine buffers.
+
+### Worked example on this machine
+
+With 62.24 GiB total (`RAM/8 = 7.78 GiB` is above the 4 GiB minimum):
+
+- `reserve ≈ 7.78 GiB`
+- `total_cap ≈ 54.46 GiB`
+- If `MemAvailable = 50.0 GiB`:
+  - `avail_cap = floor_0.5(50.0 - 7.78) = 42.0 GiB`
+- With earlier stale `GPUReclaim` levels, `MemAvailable` was often ~32–34.5 GiB:
+  - budget dropped to ~22–26.5 GiB, which caused Q4_0 full-context weights to spill to host.
+- Measured 2026-12-26 after a drain (`scripts/inferzero/logs/before-146a54a.plain.log`): the start line says "the
+  integrated GPU's share 58.07 GiB counted as 46.00 GiB: the 54.09 GiB of RAM available at load less 7.78 GiB kept
+  for the system". With that share the server keeps the decoded weights resident for the prompt pass ("W8 resident",
+  23.25 GiB beside the model's 14.95 GiB), so at `--ctx 8192` it holds 43.6–44.9 GiB of `GPUActive` and leaves the
+  host 10.5–11.9 GiB; nothing spilled. The resident copy is a speed choice, not a need: `--budget 0` gives it back.
+- Measured 2026-12-28 on build 2026.12.28.01 (`scripts/q6/logs/`): the resident copy needs the file to be about 15
+  GiB and no second drafter. With the `UD-Q6_K` file (20.47 GiB) the start line says "--ctx auto: 0 tokens with
+  resident weights (46.02 GiB of GPU memory without the context, 46.19 GiB with it, device 46.50 GiB)", so at
+  `--ctx 65536` "the weights are decoded just in time" (`w8_resident` 0): 26.3–27.9 GiB held, 27–30 GiB left to the
+  host, plain decode 4.0–4.5 tok/s against 6.9 with the copy, the first token of a short prompt 0.9–1.6 s against
+  0.3–0.5. The same with the Q4_0 once the DFlash 2 drafter is loaded (44.82 GiB without the context): 23.3 GiB held.
+  The prompt pass holds either way (647–710 tok/s on 14,544 tokens).
+
+Why host spill mattered: with a ~24 GiB budget, inferzero placed ~1.35 GiB (MTP run) to ~2.21 GiB
+(plain run) of weights in host memory, lowering speed and increasing process RSS.
+
+## GPUReclaim behavior and reset options
+
+Observed stale `GPUReclaim`:
+
+- After xpu-serve/inferzero tests, `GPUReclaim` grew to roughly **25–30 GiB** while `GPUActive`
+  fell back near desktop idle levels. This artificially depressed `MemAvailable` and, until inferzero's
+  update of 2026-12-26, its budget (a server that kept the decoded weights resident leaves about
+  43 GiB behind it).
+- `GPUReclaim` is not leaked; the kernel can shrink it.
+
+Reset options, from lightest/least disruptive to heaviest:
+
+1. **Reboot** — definitive reset.
+2. **Root-triggered shrinkers:**
+   ```bash
+   echo 2 | sudo tee /proc/sys/vm/drop_caches
+   # or 3 to also drop page cache
+   ```
+   Not run in this session because sudo is not passwordless. This invokes kernel shrinkers; may
+   also drop caches (3 drops more). Expect temporary performance cost from cold caches.
+3. **Unprivileged temporary memory pressure (tested many times since):** `~/local/bin/gpu-reclaim-pressure`
+   - Steps of 256 MiB of touched anonymous memory, re-reading `MemAvailable`, `GPUReclaim` and
+     PSI after each step; it stops at `GPUReclaim` < 512 MiB, `MemAvailable` < 4 GiB, or PSI
+     memory-full avg10 > 20%, then frees everything. It is not a loop that can run to OOM.
+   - 2026-12-23 first run: `GPUReclaim` **28.66 GiB → 8.75 GiB**; `MemAvailable` rose to ~50 GiB;
+     swap stayed ~253 MiB.
+   - 2026-12-23 second run (after a XeMaya session, swap off): **30.44 GiB → 0.00 GiB**;
+     `MemAvailable` **26.65 → 57.14 GiB**; PSI memory-full stayed ≤ 1.22%; 33 GiB touched in all.
+   - This is a heavy workaround; only use when nothing important is running. It matters for
+     XeMaya too, not only inferzero: XeMaya sizes an iGPU's resident expert tier from
+     `MemAvailable − 6 GiB`, and its default prompt chunk (hence its VRAM footprint, see
+     `engines.md`) from what is free at launch.
+   - The shrinker is not equally willing every time: on three later passes the helper stopped on
+     its PSI guard (full avg10 ~21%) with 9–13 GiB of the pool left and `MemAvailable` at
+     44–48 GiB. One more pass a few minutes later drained it to under 0.5 GiB each time. If a
+     pass stops early, check `gpu-mem-status` and run it again rather than raising its limits.
+   - 2026-12-24: twelve passes after Gemma 4 xpu-serve sessions (pools of 15–30 GiB, the largest
+     after a server at the full 262,144 context) each drained to under 0.5 GiB; the timed one
+     took 9 s. The first pass also works while nothing else is running.
+   - 2026-12-24, 22:50: the floor was 8 GiB until this evening, and that was one step too high. With 27 GiB
+     of the pool left by the port's `golden_server_test` and 2 GiB of page cache, three passes changed nothing:
+     `GPUReclaim` 14.45 GiB at every step while `MemAvailable` fell from 40.6 to 8.8 GiB, and the launcher
+     went on with "27 GiB of the pool would not drain". The same tool at a 2 GiB floor touched on, and at
+     `MemAvailable` 7.66 GiB the pool went 14.44 → 9.63 → 1.53 → 0.15 GiB within a second, with PSI memory-full
+     at most 0.45%. The kernel's watermarks are small on this machine (the Normal zone's high one is 47 MiB),
+     `earlyoom` is off and `systemd-oomd` acts on sustained pressure, so nothing else acts at that level. Why
+     earlier passes drained without going so low was not established. The floor is 4 GiB now, and with it a
+     fresh pool (21.71 GiB after one `b70-decode`, 2.8 GiB of page cache) drained to 0.00 GiB in 17 s; that
+     time the pool began to come back at `MemAvailable` 10 GiB.
+4. **`posix_fadvise(POSIX_FADV_DONTNEED)` on the GGUF** drops file cache after process exit, but
+   does **not** clear `GPUReclaim`.
+
+Idle observation of 2026-12-23, after the cleanup then (history: inferzero and its GGUF are removed):
+
+- `MemAvailable ≈ 57.7 GiB`, `GPUReclaim ≈ 0.5 GiB`, swap ~0.
+- That gave an inferzero budget near **49.5–50 GiB**, enough for Q4_0 262,144 context without the
+  previous ~1.35–2.21 GiB host spill.
+
+## What the pool does to a new load, measured (2026-12-24)
+
+A probe that allocates Level Zero device memory, fills it from the GPU and frees it, with `/proc/meminfo` read at
+each step (`/tmp/opencode/ze_poolprobe.cc`, 8 GiB each time; GiB):
+
+| step | MemAvailable | GPUReclaim | GPUActive |
+|---|---:|---:|---:|
+| run 1, before (the pool held 24.9 GiB of an engine run's leftovers) | 29.86 | 24.93 | 2.21 |
+| run 1, allocated | 23.74 | 23.00 | 10.25 |
+| run 1, freed | 23.73 | 31.05 | 2.22 |
+| run 2, the same 8 GiB again, allocated | 23.71 | 23.07 | 10.19 |
+| run 2, freed | 23.73 | 31.07 | 2.20 |
+
+1. **Freed GPU memory does not return to the free list; it goes into the pool.** On each free `GPUReclaim` grew by
+   the whole 8 GiB and `MemFree` did not move.
+2. **A new allocation takes from the pool only what matches it.** With 24.9 GiB of another run's leftovers in the
+   pool, the first 8 GiB got 1.9 GiB from it and took 6.1 GiB from free memory. The same allocation again, a minute
+   later, was served wholly from the pool. So a run of the *same* engine with the *same* plan largely reuses its own
+   last run's memory; a different engine or a different plan does not.
+3. **`MemAvailable` does not count the pool.** After one 34–36 GB run of the ported engine 11–25 GiB were in the
+   pool with `MemAvailable` at 33–44 GiB; after xpu-serve's Q4_0 bench 36.8 GiB were in it.
+
+Two more measurements of 2026-12-25 (`scripts/b390-port/poolprobe.cc` and `fill.cc`):
+
+- **The kernel's own reclaim request does not reach the pool.** This session's cgroup lets its owner write
+  `memory.reclaim` (`echo 20G > /sys/fs/cgroup/<the scope>/memory.reclaim`): it dropped 1.1 GiB of page cache and gave
+  up after 0.7 s ("resource temporarily unavailable"); the pool stayed at 10.85 GiB.
+- **A probe's 20 GiB of device memory, with 2.6 GiB free, ended in the kernel's OOM killer** (15:50:16: `kswapd0
+  invoked oom-killer`; the Normal zone 65 MiB free of a 64 MiB minimum; it killed the 43 GiB filler, and systemd then
+  stopped the whole terminal scope, the session with it). Read again against the kernel's source that evening, it is
+  not what it first looked like: the probe had obtained 17.09 GiB, which is the whole pool (10.85) and the free memory
+  (2.6) and the page cache (3.6). The kernel had handed the pool over; the probe asked for more than existed. **A GPU
+  allocation does get the pool**, and that is the ground of the port's eighth commit.
+- **What the pool is, from the kernel's source** (`ttm_pool.c`, `xe_shrinker.c`, `vmscan.c`, read 2026-12-25): TTM
+  keeps the pages of freed write-combined buffers by order (`drm-ttm_pool`, up to half the RAM: 31.1 GiB here). A new
+  GPU buffer takes from it first, page order by page order. Only the kernel's reclaim gives the rest back, through the
+  pool's shrinker, 352 blocks of one order at a time. That reclaim runs when free memory is low or too fragmented for
+  a request, and never while free memory is plentiful (`wakeup_kswapd` leaves `kswapd` asleep for a node that has free
+  2 MiB blocks); memory-cgroup reclaim (`memory.reclaim`) skips that shrinker. So anonymous pressure returns the pool
+  only once free memory runs low (the drain tool: 17 GiB in 20 s from 40 GiB available, the stall at most 0.3%, the
+  pool beginning to come back with 12.5 GiB free), and not at all beside a server that leaves the free memory
+  contiguous: 19.4 GiB of pool stood still through thirteen seconds of pressure, down to 1.9 GiB free.
+- An experiment that holds most of the memory belongs in a unit of its own (`systemd-run --user --scope -p
+  OOMPolicy=kill`), never in the session's shell: an OOM kill there takes the session.
+
+What follows, for every engine that plans on `MemAvailable` (of those installed, B-Line; the port is the exception,
+the second bullet):
+
+- A load-time budget computed from `MemAvailable` is right not to count the pool: memory in it is not there for a
+  different allocation, and getting it back means memory pressure. The price is that a start after a big run sees
+  much less than the machine has: 12–20 GB for an engine that plans on it, which then refuses to load a 17 GB model.
+- Not so for intel-arc-inference-server since the port's eighth commit (2026-12-25): on a B390 it plans on
+  `MemAvailable + GPUReclaim`, because its own GPU allocations take those pages first. For it a drain before a start
+  is no longer needed. The launcher's drain is out (2026-12-25, after a start over a 21.6 GiB pool without it);
+  `gpu-reclaim-pressure` stays for the engines that plan on `MemAvailable`.
+- **Drain the pool before every start of a large model on such an engine**, not only before a benchmark:
+  `~/local/bin/gpu-reclaim-pressure` took 13–25 s that day (it pressed with 32–48 GiB). No launcher drains now: the
+  port's do not need to, and B-Line's say in their headers that the drain is yours to run first.
+- Wait for the drain to finish before starting the engine, and start the engine only once the drain's last line is
+  printed.
+- Read the pool again after a pass: it does not always empty in one (the tool stops on its own guards), and a
+  start in between plans against less than the machine has.
+- How much a run leaves behind varies: 11 GiB after one server run, 21–25 GiB after another of the same size.
+- On battery the same steps take longer: a server start that took 45–60 s on mains took 113 s.
+
+## intel-arc-inference-server's memory rule on a B390 (the port)
+
+The port gives this engine one rule for everything it holds (`engines.md`, "Memory rules on a B390"):
+
+- It plans against `min(the GPU's 58.07 GiB, MemAvailable + GPUReclaim)` since the commit that counts it (`6cb07e76` on
+  `d914adc`; `028bc9bc` after the re-cut, `8034cf79` after the review of 2026-12-26, `d5dc858e` after the third rebase,
+  onto `87409661`; `MemAvailable` alone before it), read once, at the hardware gate, before it has allocated anything.
+  The pool is counted because a GPU buffer
+  is served from it first. Nothing is kept back. The startup line shows the figure: `card 0: Intel Arc B390 (0xB080),
+  … 57.6 GB, of the host's memory`.
+- `--max-vram-gb N` (the launcher's `MAX_VRAM_GB`), or `B70_MAX_VRAM_GB`, caps the total: weights, KV cache, prompt-pass
+  buffers and the server's prefix cache, which is sized last within it. `--max-vram-gb 0`, the default, is no limit.
+- Since the review of 2026-12-26 the cap holds with the cache on, on Muse models too: their prompt-pass scratch is
+  made before the cache is sized, and their weight copies' room is the planner's less the cache. Measured under a
+  30 GiB cap with a 4 GiB cache, after one prompt: 33.3 GiB held before, 29.2 after (`port-b390-notes.md`, "The
+  review of 2026-12-26").
+- Measured with the server idle: **7.8 GiB** left to the host at the launcher's defaults (64k context, no limit; the
+  engine's own reserve is 1.25 GB and the prefix cache keeps 8 GiB), 24.3 GiB with `MAX_VRAM_GB=30`, 19.4 GiB with
+  `MAX_VRAM_GB=40` at a 16k context.
+- **Without a cap the rule can take the machine's whole memory.** 2026-12-25, 01:33: `b70-serve` on the
+  Qwen4-35B-A3B export with its defaults (`--parallel 1`) took the longest context that fits (524,288: 10.8 GB of KV
+  and 7.6 GB of prompt-pass scratch beside 19 GB of weights), then a prefix cache that filled the rest of the budget.
+  The kernel's figures at the kill: `gpu_active` 56.48 GiB of 62.2 GiB, and all programs together 3.5 GiB. The OOM
+  killer chose the server, and systemd then stopped the whole terminal scope it ran in, the test runner with it.
+  With `B70_MAX_VRAM_GB=44` the same start plans 38.5 GB of the 47.2 GB it may hold and switches the prefix cache off:
+  19 GiB left to the host, ready in 48 s, gone 3 s after one SIGTERM.
+- **`--max-len auto` grows the context to fill whatever budget it is given**, cap or no cap, so a larger cap never
+  makes room for the prefix cache. The same server, started once at each cap:
+
+  | cap | card line | context | plan | left to the host when ready |
+  |---|---|---|---:|---:|
+  | none | not recorded (the run's log was lost in the reboot) | 1,048,576, to judge by the plan's size | 51.8 GB and a prefix cache | the kill, at 56.48 GiB |
+  | 50 GiB | 53.3 GB (the memory available was the smaller figure) | 1,048,576 | 51.8 GB | 5.4 GiB |
+  | 49 GiB | 52.6 GB, by the VRAM limit | 524,288 | 38.5 GB | 16.7 GiB |
+  | 44 GiB | 47.2 GB, by the VRAM limit | 524,288 | 38.5 GB | 19.1 GiB |
+
+  The prefix cache switches on only with more than 12 GiB spare, and the step from a 524,288 context to a 1,048,576
+  one takes 13 GB: no whole-GiB cap leaves it on. `qwen4_moe_served_determinism_one_test`, two of whose cells need a
+  prefix cache hit, cannot pass here as registered; under a 44 GiB cap every other cell of it held. A server with no
+  cap is safe here only while its weights, context and prefix cache together stay well under the budget, which a
+  second model family ended.
+- **No kernel limit on GPU memory is in force on this machine** (checked 2026-12-24): nothing on the boot command
+  line, no `ttm` or `xe` module option, and `ttm.pages_limit` at its default of half the RAM (31.1 GiB), which the
+  engine has gone past (44 GiB held). `MAX_VRAM_GB` is the only cap there is.
+- A drain, read every 2 s: the tool touches anonymous memory up to 41 GB, the pool falls from 29.3 to 0 GiB, and the
+  moment the tool exits `MemAvailable` is 53.9 GiB and stays at 54. A pass that stops early (its PSI guard) leaves part
+  of the pool, and the kernel reclaims the rest in the background some seconds later, so the engine that started in
+  between saw less than the machine had. Until that commit the launcher repeated the pass while more than 1 GiB was
+  left; since then it does not drain.
+- The driver's per-process figures in `/proc/<pid>/fdinfo` are not "what the process holds": right after `zeInit` a
+  process shows 45 GiB under `drm-total-gtt`, a fresh 256 MiB device allocation adds 256 GiB to it, and a freed
+  allocation does not come off. The port counts the engine's allocations itself instead (`l0::held_memory`).
+
+Measured 2026-12-27 on Qwen4-35B-A3B (`benchmarks.md`, "The port against B-Line on Qwen4-35B-A3B"), on battery,
+`MAX_VRAM_GB=36`, `PREFIX=4`, context 262,144, the pool drained before each start. The plan's own lines:
+
+| Server (`b70-serve`) | the plan's line | `GPUActive` while serving | `MemAvailable` then |
+|---|---|---:|---:|
+| `--spec off` | model 18.943 GB, kv 5.416 GB, decode state 0.081 GB, prefill scratch 6.514 GB, total 30.954 GB of 38.655 GB | 35.9-36.1 GiB | 18.7-19.0 GiB |
+| `--spec mtp` | model 19.466 GB, kv 5.958 GB, decode state 0.167 GB, prefill scratch 6.581 GB, total 32.172 GB of 38.655 GB | 37.1 GiB | 17.7 GiB |
+| `--spec dflash` | the plain plan and a drafter of 0.742 GB, total 31.761 GB of 38.655 GB | 36.7-36.8 GiB | 18.1 GiB |
+
+- "Of 38.655 GB" is the cap, 36 GiB. Without a cap the same plan read "of 57.441 GB" and took no more (`b70-decode`,
+  plain: 25.4 GB either way), and the cap cost nothing in speed (32.33 against 32.47 tok/s).
+- On the host besides: the prefix cache, 4 GiB pinned ("4.3 GB (pinned)"; the engine notes that it can be swapped
+  out, as the memlock limit is 8 MiB), and the n-gram table's scales (0.5 GB) and the embedding (1.0 GB), both pinned.
+- `b70-decode --ids --max-len 40960 --max-vram-gb 36`: model 18.887 GB, kv 0.846 GB, decode state 0.081 GB, prefill
+  scratch 5.608 GB, total 25.422 GB; resident bf16 mixer slabs 2.559 GB and hyper-connection slabs 1.342 GB.
+- After a stop 30-36 GiB sit in `GPUReclaim`.
+- `--spec dflash` on B-Line's DBlaze-V4 (BF16, int8 at load; the copy for the port): drafter 0.868-0.870 GB, total
+  31.887-31.888 GB of 38.655 GB; `GPUActive` 37.0-37.1 GiB, the host left 17.8-18.0 GiB.
+- On Qwen3.8-27B (2026-12-27/28, on mains; the same cap, prefix cache and port, context 40,960): the plan's line
+  plain "model 16.823 GB, kv 2.684 GB, decode state 0.231 GB, prefill scratch 0.926 GB, total 20.664 GB of
+  38.655 GB; + reserve 1.250 GB = 21.914 GB", the drafter 1.656 GB with DFlash 2 and 2.396 GB with DSpine; at work
+  "prefill scratch 16.054 GB, total 35.792 GB" (37.1 GB with a drafter). `GPUActive` 39.9 GiB plain and
+  41.1-41.4 with a drafter, the host left 14.5-15.7 GiB: about 4 GiB over the plan's line, the pinned prefix cache
+  ("prefix cache 4.3 GB (pinned)"). `b70-decode` without the cap plans the same 21.914 GB.
+
+## B-Line's memory rule on a B390
+
+B-Line plans on what the host has available at the moment it looks, never above what the device has less what it
+already holds, less a margin; it says so once, early in its log:
+
+```
+l0: integrated GPU Intel(R) Arc(TM) B390 GPU: shared system memory; budgets from MemAvailable 44.25 GiB (Level Zero total 58.07 GiB, this process holds 4.53 GiB) less a 4.00 GiB margin (XEN_IGPU_MARGIN_GIB): 40.25 GiB free now
+```
+
+- The rule is `src/rt/l0.cpp`'s `igpu_vram_state`: free = `MemAvailable`, at most the device's total less the bytes
+  the device already has in use, less the margin. The margin is `XEN_IGPU_MARGIN_GIB`, 4 GiB by default; raise it to
+  keep more for the desktop.
+- **The driver's pool is not counted** (`GPUReclaim` appears nowhere in the engine), so a pool left by an earlier
+  engine shrinks the plan: the drain comes first, as for every engine here.
+- The card is "not in the card table": its memory and core count are read from the device.
+
+Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b390-bline/logs/`, `compare/`):
+
+| Server | `GPUActive` while serving | `MemAvailable` then | from the server's own lines |
+|---|---:|---:|---|
+| Qwen4-35B-A3B, plain, context 40,960 | 31.4 GiB | 23.2-23.4 GiB | host RSS 0.8 GiB; KV pool 0.33 GiB; "hot experts 10240 of 10240 (whole on the card)" |
+| the same, MTP depth 2 | 32.3-32.8 GiB | 21.9-22.3 GiB | host RSS 1.0 GiB; KV pool 0.37 GiB; the drafter 69 MiB of a 292 MiB step |
+| Muse-Glimmer-1.5-30B, plain | 17.2-17.7 GiB | 37.2-37.9 GiB | host RSS 0.6 GiB |
+| the same, DBlaze-P8 drafter | 19.3 GiB | 35.6 GiB | host RSS 0.7 GiB |
+| Qwen3.8-27B, plain, context 40,960 | 28.4 GiB | 26.9 GiB | host RSS 0.6 GiB; KV pool 1.27 GiB; "this process holds 13.82 GiB" in its budget line |
+| the same, MTP depth 3 | 29.5-29.6 GiB | 25.8 GiB | KV pool 1.35 GiB |
+| the same, z-lab's DFlash 2 drafter | 31.9-32.0 GiB | 23.2-23.3 GiB | host RSS 0.7 GiB |
+| the same, Tencent's DSpine b16 drafter | 31.8 GiB | 23.5-23.6 GiB | host RSS 0.7 GiB |
+
+- On battery, the evening of 2026-12-27: `GPUActive` 31.3 GiB plain and 32.1-32.8 with MTP, the host left 23.6 GiB,
+  the same as on mains.
+- With B-Line's DBlaze-V4 drafter, on mains (the quick suite): `GPUActive` 32.5 GiB, the host left 22.2-22.6 GiB;
+  MTP depth 2 in the same session: 32.5 and 22.5.
+- **Qwen3.8-27B (2026-12-27/28):** the four rows above. The whole 18 GiB pack is on the GPU: the server says
+  "this process holds 13.8-16.9 GiB" in its budget line and "VRAM free 21.8-22.9 GiB" after its warm-up, of the
+  32-33 it had. Its prefix cache is "7.9 GiB of pinned host memory", as little of it taken at load as Qwen4's. The
+  pool after one of its stops was not read on its own; every start that followed drained it first.
+- **Muse-Glimmer-1.5-30B (2026-12-28, on mains; the port at `MAX_VRAM_GB=36`, `PREFIX=4`, context 40,960):** the
+  port's server plain 21.0 GiB on short prompts (the host left 33.6-34.1 GiB) and 36.9 GiB after the two long prompts
+  (18.2 GiB left): the prompt pass's buffers, taken up to the cap; with its drafter 22.5-22.9 GiB on short prompts and
+  37.0 GiB during the correctness suite (17.9 left). B-Line as on 2026-12-27: 17.2-17.8 GiB plain and 19.3 with
+  DBlaze-P8, whether or not a long prompt has been read (37.4-38.0 and 35.2-35.7 GiB left). By default (`run-b70-muse`
+  with the trained context and no cap) the port holds 45.7 GiB and leaves the host 9 GiB.
+- **Inkling-2-Mini (2026-12-28, on battery; the port at `MAX_VRAM_GB=36`, `PREFIX=4`, context 40,960; B-Line at
+  131,072):** the port's server plain 26.4-26.9 GiB (the host left 27.6-28.2 GiB), with DFlash 2 27.1-27.5 GiB
+  (27.1-27.5 left); B-Line plain 20.8 GiB (33.8-33.9 left), with a drafter 21.3 GiB (33.2-33.3 left), plain at 40,960
+  19.4 GiB (35.2 left). By default, at the trained context: B-Line (`run-bline-inkling`, int8 KV: 16.3 GiB of it) holds
+  35.5 GiB and leaves the host 19 GiB, ready in 127 s; the port's default (`run-b70-inkling`: the int8 KV cache and a
+  cap of 40 GiB) is not measured.
+- **2026-12-28 12:07: the machine ran out of memory, by an uncapped start of the port.** A test script started
+  `run-b70-inkling` as first written: the trained context, the int8 KV cache, the prefix cache on `auto`, no cap, the
+  pool drained, `MemAvailable` 52.8 GiB of 62.2. The engine's own lines: "card 0: Intel Arc B390 ... 56.4 GB, of the
+  host's memory" and "prefix cache: 31 GiB pinned system RAM (auto: 62 GiB RAM, 53 GiB available)": it pins its prefix
+  cache first and counts on taking the pool and the rest after; with 18 GB of weights and 17 GiB of KV still to come
+  that is more than the machine has. The kernel's OOM killer (kswapd0 invoked it, 12:07:14-12:07:18) took, in order,
+  three Firefox content processes, Firefox, plasmashell, two `opencode` processes, and only then `b70-serve` (and the
+  rest of its unit, `memory.oom.group` being set): an engine's memory is device memory, which the killer's ranking
+  does not see, and `OOMPolicy=kill` acts only after a first victim has been taken. Firefox's and Plasma's sessions
+  were lost; nothing of the comparison was (its chain had ended at 12:00).
+  - Since then every launcher and every script that starts an engine (`run-b70-*`, `run-bline*`, `compare_port.sh`,
+    `bench_quick.sh`, `ties_bline.sh`) raises its own `oom_score_adj` to 1000 before the engine starts: unprivileged,
+    kept across `exec`, so the kernel takes the engine first. `systemd-run --scope` has no such property; it is done in
+    the process.
+  - `run-b70-inkling` starts with `MAX_VRAM_GB=40` by default. The other port launchers keep no cap by default (D6) and
+    `run-b70-muse` leaves the host 9 GiB that way: the raised score is what stands between them and a repeat, and the
+    engine's `auto` sizing of the prefix cache is not to be trusted uncapped on a machine with a desktop on it.
+- **Qwen4's 42 GB pack is not all on the GPU.** The experts (16.7 GB, int4) and the trunk (6.7 GB) are, with the
+  step's buffers and the recorded graphs; the 21.1 GB engram table stays on disk (`XEN_PLE_RESIDENT=0`, the
+  launcher's default) and is read per step through the page cache. `XEN_PLE_RESIDENT=1` would copy it into host RAM,
+  and its load is then refused below the table plus 8 GiB available.
+- **The prefix cache** is described as "up to 129 snapshots of 63.4 MiB in 7.98 GiB of pinned host memory", yet the
+  host lost only what `GPUActive` gained (30.1 against 29.8 GiB in the first start): it is not taken at load.
+- **After a stop** the server's memory sits in `GPUReclaim`: 30-33 GiB after a Qwen4 start, 17-21 GiB after Muse.
+  Drain before the next large load.
+- The engine's page on `MemAvailable`: "drops as pages are touched, not when Level Zero allocates them, so an
+  allocation not yet written (a fresh KV pool) is not in a later reading; the margin covers that."
+
+## Monitoring tool: `~/local/bin/gpu-mem-status`
+
+Read-only script; safe to run any time.
+
+It reports:
+
+- RAM: used/free/available/cached/anonymous, swap usage/backend, PSI memory pressure.
+- GPU: `GPUActive`, `GPUReclaim`, combined GPU total, DRI clients by RSS.
+- Inferzero estimate (history, kept by the tool: inferzero is removed and neither engine left plans by it):
+  - system reserve (`max(4 GiB, RAM/8)`)
+  - total cap (`RAM - reserve`)
+  - **budget now** using current `MemAvailable`
+  - **budget after reclaim** assuming `GPUReclaim` were fully freed
+- Warnings when `GPUReclaim > 1 GiB` or swap is elevated.
+- Top processes by RSS.
+
+Idle output of 2026-12-28 at 20:33, after a reboot and with no engine running:
+
+```text
+System memory (62.24 GiB total)
+  available        58.75 GiB
+  swap used         0.00 / 0.00 GiB
+GPU memory — UMA, shared with system RAM
+  GPUActive         0.70 GiB
+  GPUReclaim        0.39 GiB
+  GPU total         1.09 GiB
+Inferzero Linux-iGPU budget estimate
+  system reserve     7.78 GiB
+  total cap         54.46 GiB
+  budget now        50.50 GiB
+  budget after reclaim    51.00 GiB
+```
+
+## Pre-run checklist
+
+```bash
+~/local/bin/gpu-mem-status
+~/local/bin/engine-running   # the engines running, with their pids; nothing if none
+```
+
+1. Ensure no other engine is running: one engine at a time on this shared-memory iGPU. Every launcher refuses while
+   one runs (`engine-running` is the check, since 2026-12-28; `pool_gpu.sh` uses it too): stop the one that runs, by
+   its own rule (item 5), and wait for it to be gone.
+2. Check `MemAvailable`, `GPUReclaim` and swap; keep memory for the desktop and the driver.
+3. Before every start of B-Line, drain the pool with `~/local/bin/gpu-reclaim-pressure`, not only when the budget
+   looks low, and wait for its last line: B-Line plans on `MemAvailable`, which leaves the pool out. If a pass
+   stops early, run it again. The port needs no drain: its engine counts the pool.
+4. Give the port's server a cap (`MAX_VRAM_GB`) wherever the model is large or the context long. `run-b70-inkling`
+   has one by default; the other three have none, and uncapped starts, with the context or the prefix cache left to
+   `auto`, have twice run this machine out of memory (`memory.md`, the two OOMs).
+5. Stop an engine by its own rule (`engines.md`, "Stopping it"): one SIGTERM when idle, never a kill while its GPU
+   work is in flight.
+6. After stopping tests, rerun `gpu-mem-status` to observe residual `GPUActive`/`GPUReclaim`.

@@ -1,0 +1,57 @@
+end:   MemAvailable 53.33 GiB, GPUReclaim 0.03 GiB (freed 21760 MiB)
+=== 2026-12-27 16:13:34, muse-dblaze: on mains, battery 100%; before the start GPUActive 1.63 GiB, pool 0.03 GiB, MemAvailable 53.34 GiB
+ready after 57 s; then GPUActive 19.29 GiB, pool 0.00 GiB, MemAvailable 35.33 GiB
+xenithium-bench exit 0 after 1426 s; GPUActive 20.16 GiB, pool 0.03 GiB, MemAvailable 34.67 GiB
+--- the tables ---
+xenithium-bench: http://127.0.0.1:8092/v1, model xenithium, context 40960, KV pool 40960; suite quick (4 scenarios) -> /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-161431-muse-dblaze
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics yes
+  runs on: 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. decode: pass 1 of 1 done
+== Single-stream decode by category (sampled)   [decode: 600 s, 56 requests]
+  category       decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)
+  chat           30.9          423 / 438               5.21        169 / 175
+  code           36.5          418 / 489               6.38        169 / 170
+  reasoning      43.7          419 / 433               7.41        169 / 170
+  math           57.6          418 / 427               10          169 / 170
+  prose          28.6          406 / 487               4.84        169 / 172
+  json           52.6          431 / 488               8.82        169 / 169
+  edit           43.1          468 / 513               7.29        169 / 170
+  summary        69.3          488 / 528               11.8        169 / 170
+  benchmark mix  43.1          -                       -           -
+  agentic mix    41.6          -                       -           -
+  note: the benchmark mix is the weighted mean of the categories' median rates
+  note: the agentic mix is the rate its mix of tokens comes out at (a weighted harmonic mean)
+  note: server: 6.19 tokens per speculative step over 3425 steps
+  note: server: its prefix cache served 0 of 13939 prompt tokens
+  .. concurrency: 1 streams done
+  .. concurrency: 4 streams done
+  .. concurrency: 8 streams done
+== Concurrent streams (closed loop, sampled)   [concurrency: 683 s, 64 requests]
+  streams  decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)  total tok/s
+  1        33.3          424 / 493               5.63        169 / 170                     31.9
+  4        44.0          28,995 / 111,717        7.52        169 / 170                     31.9
+  8        52.3          40,194 / 68,065         8.82        169 / 196                     40.0
+  note: server: 5.99 tokens per speculative step over 3905 steps
+  note: server: its prefix cache served 0 of 15497 prompt tokens
+  .. calibrated code text: 3.30 characters per token
+  .. prefill: code at 2,000 tokens done
+  .. prefill: code at 8,000 tokens done
+  .. prefill: code at 32,000 tokens done
+== Prompt processing by depth (prefix cache defeated)   [prefill: 65 s, 3 requests]
+  kind  depth   prompt tokens  TTFT ms  prefill tok/s
+  code  2,000   2,127          2,474    860
+  code  8,000   8,383          9,589    874
+  code  32,000  32,345         42,380   763
+  note: server: 2.81 tokens per speculative step over 16 steps
+  note: server: its prefix cache served 0 of 50488 prompt tokens
+  .. deep-decode: 32,000 tokens done
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 77 s, 2 requests]
+  depth   prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000  32,341         42,051        23.1          4.21        182            401          32,256
+  note: server: 4.20 tokens per speculative step over 190 steps
+  note: server: its prefix cache served 32256 of 64682 prompt tokens
+xenithium-bench: done in 1425 s, 0 failed request(s); run /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-161431-muse-dblaze
+stopped with exit 0 at 2026-12-27 16:38:17: server: stopped
+kernel GPU fault lines since the start: 0

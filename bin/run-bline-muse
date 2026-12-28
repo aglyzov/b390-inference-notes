@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Launch B-Line's server (xenithium-server, built for the Arc B390) on Muse-Glimmer-1.5-30B, the W4-g32 pack with
+# Meta's INT4 QAT g256 overlay on oneDNN, the way B-Line's B390 page runs it (docs/ptl-b390.md): one card, one slot,
+# int8 KV, a 40,960-token context; by default with the DBlaze-P8 drafter in the tree the page found fastest
+# (--drafter-int4 1 quantises it at load). The QAT folder is found beside the model folder.
+# Environment overrides: MODEL (the W4-g32 folder), QAT (default: QAT-g256/qat beside it), CONTEXT (default 40960),
+# PORT (default 8092), DRAFTER (default 1; 0 = none), DRAFTER_MODEL (default: DBlaze-P8 beside the model folder).
+# Run one engine at a time: this refuses while b70-serve, b70-decode or xenithium-server is running (engine-running).
+# Start it in a unit of its own, after the pool is drained (gpu-reclaim-pressure); ready is GET /health = 200.
+# Stop: one SIGTERM when idle.
+#   systemd-run --user --scope -p OOMPolicy=kill -- ~/local/bin/run-bline-muse
+set -euo pipefail
+
+pack=$HOME/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line
+MODEL="${MODEL:-$pack/W4-g32}"
+QAT="${QAT:-$pack/QAT-g256/qat}"
+CONTEXT="${CONTEXT:-40960}"
+PORT="${PORT:-8092}"
+DRAFTER="${DRAFTER:-1}"
+DRAFTER_MODEL="${DRAFTER_MODEL:-$pack/DBlaze-P8}"
+
+# One engine at a time on this GPU: refuse while b70-serve, b70-decode or xenithium-server runs. set -e stops here if
+# ~/local/bin/engine-running itself cannot run, before anything is started.
+running=$("$HOME/local/bin/engine-running")
+if [[ -n "$running" ]]; then
+  echo "run-bline-muse: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+
+# the engine was linked against oneDNN 3.15's SYCL build; the distro's 3.11 carries the same library name
+export LD_LIBRARY_PATH="$HOME/local/dnnl/onednn-v3.15-sycl-linux-x64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# the QAT g256 overlay, its matmuls on oneDNN (the page's settings; the numerics switch XEN_MUSE_QAT_CORR_FUSE stays off)
+export XEN_MUSE_QAT_FULL=1 XEN_MUSE_QAT_HEAD=1 XEN_MUSE_QAT_ONEDNN=1 XEN_MUSE_QAT_DIR="$QAT"
+
+drafter=()
+if [ "$DRAFTER" != 0 ]; then
+  drafter=(--drafter 1 --drafter-model "$DRAFTER_MODEL" --drafter-int4 1 --drafter-wide 15 --drafter-tree 7 --drafter-tree-wide 31)
+fi
+
+# If the machine runs out of memory, the kernel must kill this engine first and not the desktop: its victim score is
+# raised below (on 2026-12-28 12:07 an uncapped start ran the machine out and the kernel took Firefox, plasmashell and
+# OpenCode before the engine: ~/local/inference/memory.md).
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (2026-12-28 12:07: memory.md)
+exec "$HOME/local/src/b-line/build/xenithium-server" \
+  --model "$MODEL" \
+  --tp 1 --card 0 --slots 1 \
+  --context "$CONTEXT" --kv int8 --draft-vocab 0 \
+  --host 127.0.0.1 --port "$PORT" \
+  "${drafter[@]}" \
+  "$@"

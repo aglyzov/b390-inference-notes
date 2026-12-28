@@ -1,0 +1,41 @@
+=== 2026-12-28 02:58:56, B-Line: on mains, battery 100%; before the start GPUActive 1.68 GiB, pool 14.92 GiB, MemAvailable 38.98 GiB
+end:   MemAvailable 53.80 GiB, GPUReclaim 0.00 GiB (freed 43264 MiB)
+ready after 39 s; then GPUActive 17.26 GiB, pool 0.00 GiB, MemAvailable 37.89 GiB
+  bline plain prose     first token 0.235 s | prompt 43 | 7.7 tok/s | 8 ids kept
+  bline plain prose     first token 0.180 s | prompt 43 | 7.6 tok/s | 128 ids kept
+  bline plain code      first token 0.164 s | prompt 54 | 7.6 tok/s | 128 ids kept
+  bline plain cjk       first token 0.163 s | prompt 44 | 7.7 tok/s | 128 ids kept
+  bline plain long      first token 3.534 s | prompt 3240 | 7.6 tok/s | 16 ids kept
+  bline plain long32k   first token 36.016 s | prompt 29946 | 7.3 tok/s | 16 ids kept
+after the plain requests GPUActive 17.75 GiB, pool 0.00 GiB, MemAvailable 37.40 GiB
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 439, in <module>
+    decode(d, sys.argv[3])
+    ~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 201, in decode
+    prompt_text[prompt] = echo(url, model, ids)
+                          ~~~~^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 174, in echo
+    a = post(url + '/v1/completions', {'model': model, 'prompt': ids, 'max_tokens': 1, 'temperature': 0, 'echo': True,
+                                        'logprobs': 1})
+  File "/home/smart/local/inference/scripts/b390-bline/compare_ids.py", line 88, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+stopped with exit 0
+END 2026-12-28 03:01:38, on mains, battery 100%

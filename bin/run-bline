@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Launch B-Line's server (xenithium-server, built for the Arc B390) on the B-Line int4 pack of Qwen4-35B-A3B with the
+# flags of B-Line's B390 page (docs/ptl-b390.md): one card, one slot, a 40,960-token context and KV pool, int8-v4 KV,
+# the pack's own MTP drafter at depth 2 (6-10 % faster there than the default 3). The engram table (21 GiB) stays on
+# disk and is read per step through the page cache (XEN_PLE_RESIDENT=0).
+# Environment overrides: MODEL, CONTEXT (default 40960), KV (default int8-v4), PORT (default 8092), MTP_DEPTH (default
+# 2; 0 = no drafter), DRAFTER (a DFlash 2 drafter's folder, which drafts in place of the MTP head: B-Line's B390 page,
+# "DFlash2"). DRAFTER is not set: B-Line's DBlaze-V4 where its folder is on disk, the faster drafter here since
+# 2026-12-27 (~/local/inference/benchmarks.md), else the MTP head. DRAFTER= (empty): the MTP head.
+# Extra arguments go to the server.
+# Run one engine at a time: this refuses while b70-serve, b70-decode or xenithium-server is running (engine-running).
+# Start it in a unit of its own, after the pool is drained (gpu-reclaim-pressure); ready is GET /health = 200.
+# Stop: one SIGTERM when idle.
+#   systemd-run --user --scope -p OOMPolicy=kill -- ~/local/bin/run-bline
+set -euo pipefail
+
+MODEL="${MODEL:-$HOME/local/models/b-line/Qwen4-35B-A3B-B-Line-int4}"
+CONTEXT="${CONTEXT:-40960}"
+KV="${KV:-int8-v4}"
+PORT="${PORT:-8092}"
+MTP_DEPTH="${MTP_DEPTH:-2}"
+if [ -z "${DRAFTER+x}" ]; then
+  DRAFTER=$HOME/local/models/b-line/Qwen4-35B-A3B-B-Line-DBlaze-V4
+  { [ -f "$DRAFTER/config.json" ] && [ "$MTP_DEPTH" != 0 ]; } || DRAFTER=""   # MTP_DEPTH=0: no drafter at all
+fi
+
+# One engine at a time on this GPU: refuse while b70-serve, b70-decode or xenithium-server runs. set -e stops here if
+# ~/local/bin/engine-running itself cannot run, before anything is started.
+running=$("$HOME/local/bin/engine-running")
+if [[ -n "$running" ]]; then
+  echo "run-bline: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+
+# the engine was linked against oneDNN 3.15's SYCL build; the distro's 3.11 carries the same library name
+export LD_LIBRARY_PATH="$HOME/local/dnnl/onednn-v3.15-sycl-linux-x64/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XEN_PLE_RESIDENT="${XEN_PLE_RESIDENT:-0}"
+
+drafter=()
+if [ -n "$DRAFTER" ]; then
+  drafter=(--drafter 1 --drafter-model "$DRAFTER" --drafter-feat-tap 1)
+elif [ "$MTP_DEPTH" != 0 ]; then
+  drafter=(--mtp "$MODEL/runtime/mtp-int4-vhead" --drafter 1 --mtp-depth "$MTP_DEPTH")
+fi
+
+# If the machine runs out of memory, the kernel must kill this engine first and not the desktop: its victim score is
+# raised below (on 2026-12-28 12:07 an uncapped start ran the machine out and the kernel took Firefox, plasmashell and
+# OpenCode before the engine: ~/local/inference/memory.md).
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (2026-12-28 12:07: memory.md)
+exec "$HOME/local/src/b-line/build/xenithium-server" \
+  --model "$MODEL" \
+  --tp 1 --card 0 --slots 1 \
+  --context "$CONTEXT" --kv-pool-tokens "$CONTEXT" --kv "$KV" \
+  --host 127.0.0.1 --port "$PORT" \
+  "${drafter[@]}" \
+  "$@"

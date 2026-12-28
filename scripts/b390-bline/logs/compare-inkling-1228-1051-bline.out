@@ -1,0 +1,22 @@
+=== 2026-12-28 11:04:36, B-Line: on battery, battery 81%; before the start GPUActive 1.69 GiB, pool 20.72 GiB, MemAvailable 32.63 GiB
+end:   MemAvailable 53.29 GiB, GPUReclaim 0.00 GiB (freed 36608 MiB)
+ready after 47 s; then GPUActive 20.83 GiB, pool 0.00 GiB, MemAvailable 33.80 GiB
+  bline plain prose     first token 0.232 s | prompt 50 | 17.9 tok/s | 8 ids kept
+  bline plain prose     first token 0.216 s | prompt 50 | 19.8 tok/s | 128 ids kept
+  bline plain code      first token 0.242 s | prompt 76 | 18.2 tok/s | 128 ids kept
+  bline plain cjk       first token 0.228 s | prompt 46 | 18.0 tok/s | 128 ids kept
+  bline plain long      first token 5.926 s | prompt 3940 | 16.7 tok/s | 16 ids kept
+  bline plain long32k   first token 60.067 s | prompt 33862 | 16.6 tok/s | 16 ids kept
+after the plain requests GPUActive 20.81 GiB, pool 0.03 GiB, MemAvailable 33.81 GiB
+decoded 17 sequences, judged 3 pairs
+stopped with exit 0
+end:   MemAvailable 52.84 GiB, GPUReclaim 0.00 GiB (freed 31744 MiB)
+=== 2026-12-28 11:12:34, B-Line, MTP depth 5: on battery, battery 76%; before the start GPUActive 1.69 GiB, pool 0.00 GiB, MemAvailable 52.84 GiB
+ready after 79 s; then GPUActive 21.30 GiB, pool 0.00 GiB, MemAvailable 33.32 GiB
+  bline mtp   prose     first token 0.220 s | prompt 50 | 13.7 tok/s | 8 ids kept
+  bline mtp   prose     first token 0.223 s | prompt 50 | 39.4 tok/s | 128 ids kept
+  bline mtp   code      first token 0.243 s | prompt 76 | 30.5 tok/s | 128 ids kept
+  bline mtp   cjk       first token 0.227 s | prompt 46 | 11.6 tok/s | 128 ids kept
+after the MTP requests GPUActive 21.30 GiB, pool 0.01 GiB, MemAvailable 33.33 GiB
+stopped with exit 0
+END 2026-12-28 11:14:26, on battery, battery 75%

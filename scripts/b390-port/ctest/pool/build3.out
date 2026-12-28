@@ -1,0 +1,21 @@
+=== 2026-12-25 18:34:45: b390-port at 0daac92d, 0 files changed in the tree ===
+[1021/1033] Building CXX object tests/CMakeFiles/vision_kernel_shapes_test.dir/vision/kernel_shapes_test.cc.o
+[1022/1033] Linking CXX executable tests/d1_decide_test
+[1023/1033] Linking CXX executable tests/vision_kernel_shapes_test
+[1024/1033] Building CXX object tests/CMakeFiles/vision_sidecar_test.dir/vision/sidecar_test.cc.o
+[1025/1033] Linking CXX executable tests/vision_sidecar_test
+[1026/1033] Building CXX object tests/CMakeFiles/qwen4exp_adapter_compile.dir/cli/qwen4exp_adapter_compile.cc.o
+[1027/1033] Building CXX object tests/CMakeFiles/inkling_server_test.dir/server/inkling_server_test.cc.o
+[1028/1033] Linking CXX executable tests/inkling_server_test
+[1029/1033] Building CXX object tests/CMakeFiles/d1_audio_server_test.dir/server/d1_audio_server_test.cc.o
+[1030/1033] Linking CXX executable tests/d1_audio_server_test
+[1031/1033] Building CXX object tests/CMakeFiles/muse_server_test.dir/server/muse_server_test.cc.o
+[1032/1033] Linking CXX executable tests/muse_server_test
+main build: ninja exit 0 after 379 s
+main build, host tests: ctest exit 0; 323 passed, 0 skipped, 0 failed (100% tests passed out of 323)
+[363/366] Linking CXX executable src/cli/b70-serve
+[364/366] Building CXX object tests/CMakeFiles/muse_server_test.dir/server/muse_server_test.cc.o
+[365/366] Linking CXX executable tests/muse_server_test
+kernels-off build: exit 0 after 167 s
+kernels-off build, host tests: ctest exit 0; 323 passed, 0 skipped, 0 failed (100% tests passed out of 323)
+END 2026-12-25 18:44:44, battery 73%

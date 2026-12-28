@@ -1,0 +1,52 @@
+=== 2026-12-27 23:20:49, the port by b70-decode on /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ: on mains, battery 100%; before it GPUActive 1.82 GiB, pool 0.63 GiB, MemAvailable 53.18 GiB
+port off.prose: exit 0 in 71 s; generate: 128 ids, 6.47 t/s, 154.60 ms/token (100.0% of it inside the fence); GPUActive 1.82 GiB, pool 4.03 GiB, MemAvailable 49.62 GiB
+{"wall_s": 71.2, "gen_tokens": 128, "tok_s": 6.47, "ms_per_token": 154.6}
+end:   MemAvailable 53.43 GiB, GPUReclaim 0.50 GiB (freed 40960 MiB)
+port off.code: exit 0 in 77 s; generate: 128 ids, 6.75 t/s, 148.12 ms/token (100.0% of it inside the fence); GPUActive 1.82 GiB, pool 2.08 GiB, MemAvailable 51.63 GiB
+{"wall_s": 77.0, "gen_tokens": 128, "tok_s": 6.75, "ms_per_token": 148.12}
+end:   MemAvailable 53.53 GiB, GPUReclaim 0.00 GiB (freed 39424 MiB)
+port off.cjk: exit 0 in 81 s; generate: 128 ids, 7.21 t/s, 138.66 ms/token (100.0% of it inside the fence); GPUActive 1.82 GiB, pool 9.86 GiB, MemAvailable 43.99 GiB
+{"wall_s": 81.4, "gen_tokens": 128, "tok_s": 7.21, "ms_per_token": 138.66}
+end:   MemAvailable 53.96 GiB, GPUReclaim 0.00 GiB (freed 37120 MiB)
+port mtp.prose: exit 0 in 91 s; generate: 128 ids, 11.39 t/s, 87.81 ms/token (--spec mtp auto, greedy); GPUActive 1.82 GiB, pool 17.21 GiB, MemAvailable 36.89 GiB
+{"wall_s": 91.0, "gen_tokens": 128, "tok_s": 11.39, "ms_per_token": 87.81}
+end:   MemAvailable 53.25 GiB, GPUReclaim 0.31 GiB (freed 38656 MiB)
+port mtp.code: exit 0 in 77 s; generate: 128 ids, 19.24 t/s, 51.97 ms/token (--spec mtp auto, greedy); GPUActive 1.82 GiB, pool 4.71 GiB, MemAvailable 49.25 GiB
+{"wall_s": 77.3, "gen_tokens": 128, "tok_s": 19.24, "ms_per_token": 51.97}
+end:   MemAvailable 53.82 GiB, GPUReclaim 0.09 GiB (freed 40960 MiB)
+port mtp.cjk: exit 0 in 67 s; generate: 128 ids, 9.93 t/s, 100.68 ms/token (--spec mtp auto, greedy); GPUActive 1.84 GiB, pool 17.61 GiB, MemAvailable 36.17 GiB
+{"wall_s": 66.6, "gen_tokens": 128, "tok_s": 9.93, "ms_per_token": 100.68}
+end:   MemAvailable 53.84 GiB, GPUReclaim 0.00 GiB (freed 38912 MiB)
+port dflash.prose: exit 0 in 87 s; generate: 128 ids, 17.54 t/s, 57.00 ms/token (--spec dflash, K 7, greedy); GPUActive 1.79 GiB, pool 4.22 GiB, MemAvailable 49.50 GiB
+{"wall_s": 86.5, "gen_tokens": 128, "tok_s": 17.54, "ms_per_token": 57.0}
+end:   MemAvailable 53.94 GiB, GPUReclaim 0.00 GiB (freed 38144 MiB)
+port dflash.code: exit 0 in 61 s; generate: 128 ids, 41.18 t/s, 24.28 ms/token (--spec dflash, K 7, greedy); GPUActive 1.81 GiB, pool 27.69 GiB, MemAvailable 25.88 GiB
+{"wall_s": 60.9, "gen_tokens": 128, "tok_s": 41.18, "ms_per_token": 24.28}
+end:   MemAvailable 53.35 GiB, GPUReclaim 0.02 GiB (freed 39936 MiB)
+port dflash.cjk: exit 0 in 56 s; generate: 128 ids, 8.57 t/s, 116.71 ms/token (--spec dflash, K 7, greedy); GPUActive 1.84 GiB, pool 4.28 GiB, MemAvailable 49.60 GiB
+{"wall_s": 55.7, "gen_tokens": 128, "tok_s": 8.57, "ms_per_token": 116.71}
+port uncapped.prose: exit 0; plan at max_len 40960: model 16.823 GB, kv 2.684 GB, decode state 0.231 GB, prefill scratch 0.926 GB, int8 0.000 GB, total 20.664 GB of 57.764 GB; + reserve 1.250 GB = 21.914 GB (RoPE 0.010 GB in mode generate: 128 ids, 7.24 t/s, 138.04 ms/token (100.0% of it inside the fence) ; GPUActive 1.82 GiB, pool 12.95 GiB, MemAvailable 41.18 GiB
+end:   MemAvailable 53.78 GiB, GPUReclaim 0.00 GiB (freed 39680 MiB)
+port off.long: exit 0 in 34 s; generate: 16 ids, 7.18 t/s, 139.19 ms/token (100.0% of it inside the fence); GPUActive 1.84 GiB, pool 29.59 GiB, MemAvailable 24.18 GiB
+{"wall_s": 34.0, "gen_tokens": 16, "tok_s": 7.18, "ms_per_token": 139.19}
+end:   MemAvailable 53.43 GiB, GPUReclaim 0.27 GiB (freed 39424 MiB)
+port off.long32k: exit 0 in 137 s; generate: 16 ids, 6.38 t/s, 156.74 ms/token (100.0% of it inside the fence); GPUActive 1.84 GiB, pool 6.96 GiB, MemAvailable 47.07 GiB
+{"wall_s": 136.5, "gen_tokens": 16, "tok_s": 6.38, "ms_per_token": 156.74}
+end:   MemAvailable 53.52 GiB, GPUReclaim 0.09 GiB (freed 41216 MiB)
+port bench.bf16: exit 0 in 184 s; generate: 128 ids, 7.27 t/s, 137.60 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 7.07 t/s, 141.42 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 6.25 t/s, 159.92 ms/token (100.0% of it inside the fence); GPUActive 1.82 GiB, pool 3.72 GiB, MemAvailable 50.45 GiB
+{"wall_s": 183.9, "prompt_pass": [[2000, 430.45], [8000, 678.51], [32000, 604.38]], "gen_tokens": 128, "tok_s": 6.25, "ms_per_token": 159.92}
+end:   MemAvailable 54.02 GiB, GPUReclaim 0.00 GiB (freed 41472 MiB)
+port bench.int8: exit 0 in 175 s; generate: 128 ids, 7.19 t/s, 139.02 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 7.18 t/s, 139.32 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 6.60 t/s, 151.43 ms/token (100.0% of it inside the fence); GPUActive 1.82 GiB, pool 3.98 GiB, MemAvailable 50.06 GiB
+{"wall_s": 174.8, "prompt_pass": [[2000, 1012.4], [8000, 1065.42], [32000, 980.91]], "gen_tokens": 128, "tok_s": 6.6, "ms_per_token": 151.43}
+--- the bench rows ---
+| b70-decode unknown int8-head l0 pp | 2000 | 4096 | 4646.3 | 430.45 |
+| b70-decode unknown int8-head l0 pp | 8000 | 4096 | 11790.5 | 678.51 |
+| b70-decode unknown int8-head l0 pp | 32000 | 4096 | 52946.4 | 604.38 |
+| b70-decode unknown int8-head int8-kv l0-int8 pp | 2000 | 16384 | 1975.5 | 1012.40 |
+| b70-decode unknown int8-head int8-kv l0-int8 pp | 8000 | 16384 | 7508.8 | 1065.42 |
+| b70-decode unknown int8-head int8-kv l0-int8 pp | 32000 | 16384 | 32622.8 | 980.91 |
+END 2026-12-27 23:44:32, on mains, battery 100%

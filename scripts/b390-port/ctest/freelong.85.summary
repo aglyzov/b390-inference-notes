@@ -1,0 +1,14 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 482: qwen4exp_tp_mail_test
+1/1 Test #482: qwen4exp_tp_mail_test ............***Skipped   0.05 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+qwen4exp    =   0.05 sec*proc (1 test)
+tp          =   0.05 sec*proc (1 test)
+
+Total Test time (real) =   0.08 sec
+
+The following tests did not run:
+	482 - qwen4exp_tp_mail_test (Skipped)

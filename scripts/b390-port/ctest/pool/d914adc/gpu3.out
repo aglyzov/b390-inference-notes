@@ -1,0 +1,8 @@
+[77/78] Building CXX object tests/CMakeFiles/golden_server_test.dir/server/golden_server_test.cc.o
+[78/78] Linking CXX executable tests/golden_server_test
+targeted build: ninja exit 0 at 17:23:41
+=== 2026-12-25 17:23:41, on mains, battery 51%: b390-port at 7b770340, tree changes 10 ===
+before: MemAvailable 32.95 GiB, MemFree 31.59, GPUActive 1.53, pool 23.23, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 5529, thp-fallback 13740, kswapd-scanned 56813089, blocks8-9-10 
+golden_server_test: exit 8 after 191 s; 1/1 Test #241: golden_server_test ...............***Failed  190.76 sec
+  after it: MemAvailable 28.33 GiB, MemFree 27.71, GPUActive 1.51, pool 27.91, stall avg10=1.42, servers 0, decoders 0, kswapd-runs 5653, thp-fallback 14522, kswapd-scanned 59624548, blocks8-9-10 
+END 2026-12-25 17:26:52, battery 56%

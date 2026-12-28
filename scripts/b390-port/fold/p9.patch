@@ -1,0 +1,154 @@
+diff --git a/src/l0/context.cc b/src/l0/context.cc
+index 558b6678..0a5806ce 100644
+--- a/src/l0/context.cc
++++ b/src/l0/context.cc
+@@ -15,7 +15,6 @@
+ #include <memory>
+ #include <stdexcept>
+ #include <string>
+-#include <string_view>
+ #include <vector>
+ #include "l0/cmdlist.h"
+ #include "l0/error.h"
+@@ -150,19 +149,11 @@ size_t device_memory(ze_device_handle_t dev) {
+   return total;
+ }
+ 
+-// The host's available memory, /proc/meminfo's MemAvailable; 0 when it cannot be read.
+-size_t host_available_bytes() {
+-  std::ifstream f("/proc/meminfo");
+-  for (std::string line; std::getline(f, line);)
+-    if (line.starts_with("MemAvailable:")) return size_t(std::strtoull(line.c_str() + 13, nullptr, 10)) * 1024;
+-  return 0;
+-}
+-
+-// The host's available memory as it was when this process first asked, which is the hardware gate, before the
+-// engine has allocated anything. Read that once: what the engine then takes is no longer available to the host, so a
+-// second reading would shrink the figure a plan was already built on.
++// The host's available memory (/proc/meminfo's MemAvailable) as it was when this process first asked, which is the
++// hardware gate, before the engine has allocated anything. Read that once: what the engine then takes is no longer
++// available to the host, so a second reading would shrink the figure a plan was already built on.
+ size_t host_available_at_start() {
+-  static const size_t at_start = host_available_bytes();
++  static const size_t at_start = meminfo_kib("MemAvailable") << 10;
+   return at_start;
+ }
+ 
+diff --git a/src/l0/memory.cc b/src/l0/memory.cc
+index d3c22043..0e099583 100644
+--- a/src/l0/memory.cc
++++ b/src/l0/memory.cc
+@@ -5,6 +5,10 @@
+ #include <atomic>
+ #include <cstdint>
+ #include <cstdio>
++#include <cstdlib>
++#include <fstream>
++#include <string>
++#include <string_view>
+ #include "l0/error.h"
+ 
+ namespace l0 {
+@@ -14,19 +18,17 @@ std::atomic<size_t> g_locked{0}, g_unlocked{0};
+ // what a memory limit (Context::set_memory_limit) leaves is the limit less this.
+ std::atomic<size_t> g_held{0};
+ std::atomic<bool> g_lock{false};
++}  // namespace
+ 
+-// MemFree: memory no one uses, page cache excluded (0 when /proc/meminfo cannot be read).
+-size_t free_bytes() {
+-  std::FILE* f = std::fopen("/proc/meminfo", "r");
+-  if (f == nullptr) return 0;
+-  unsigned long long kb = 0;
+-  char line[128];
+-  while (std::fgets(line, sizeof line, f) != nullptr)
+-    if (std::sscanf(line, "MemFree: %llu kB", &kb) == 1) break;
+-  std::fclose(f);
+-  return size_t(kb) << 10;
++size_t meminfo_kib(std::string_view key) {
++  std::ifstream f("/proc/meminfo");
++  const std::string prefix = std::string(key) + ':';
++  for (std::string line; std::getline(f, line);)
++    if (line.starts_with(prefix)) return size_t(std::strtoull(line.c_str() + prefix.size(), nullptr, 10));
++  return 0;
+ }
+ 
++namespace {
+ // HostLocked: `bytes` (rounded up to pages) of anonymous memory at `align`, mlock()ed, or null when mlock() is refused.
+ void* locked_pages(size_t bytes, size_t align, size_t& mapped) {
+   const size_t page = size_t(sysconf(_SC_PAGESIZE));
+@@ -42,7 +44,7 @@ void* locked_pages(size_t bytes, size_t align, size_t& mapped) {
+   // 2 MiB pages only when free memory (not page cache) holds the whole range: then they are there for the taking and
+   // lock faster than small pages. Short of it every 2 MiB fault compacts memory first, many times slower than small
+   // pages, while the prefix restore that reads the range runs the same on either.
+-  if (free_bytes() >= mapped) madvise(p, mapped, MADV_HUGEPAGE);
++  if ((meminfo_kib("MemFree") << 10) >= mapped) madvise(p, mapped, MADV_HUGEPAGE);
+   if (mlock(p, mapped) != 0) {
+     munmap(p, mapped);
+     return nullptr;
+diff --git a/src/l0/memory.h b/src/l0/memory.h
+index 32967d50..febdf1f5 100644
+--- a/src/l0/memory.h
++++ b/src/l0/memory.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include <cstddef>
++#include <string_view>
+ #include <utility>
+ #include "l0/context.h"
+ 
+@@ -55,6 +56,9 @@ class Mem {
+   size_t sys_bytes_ = 0;
+ };
+ 
++// A /proc/meminfo line's figure in KiB ("MemAvailable:  131900000 kB"); 0 when the file cannot be read or has no
++// such line.
++size_t meminfo_kib(std::string_view key);
+ // From this call on, HostLocked allocations are locked against swap when RLIMIT_MEMLOCK (the
+ // soft limit raised to the hard one first) covers `planned` more bytes than are locked already,
+ // and plain Host memory when it does not; returns which. Before the first call they are plain.
+diff --git a/tests/l0/plannable_memory_test.cc b/tests/l0/plannable_memory_test.cc
+index d19480ad..441897a8 100644
+--- a/tests/l0/plannable_memory_test.cc
++++ b/tests/l0/plannable_memory_test.cc
+@@ -26,11 +26,13 @@
+ #include "l0/memory.h"
+ 
+ namespace {
+-// The host's available memory (/proc/meminfo's MemAvailable) in bytes, as src/l0/context.cc reads it.
+-size_t host_available_bytes() {
++// A /proc/meminfo line's figure for `key` in bytes, read on its own: the expected figures below do not come through
++// the engine's reader of the file (l0::meminfo_kib).
++size_t meminfo_bytes(const char* key) {
+   std::ifstream f("/proc/meminfo");
++  const std::string prefix = std::string(key) + ':';
+   for (std::string line; std::getline(f, line);)
+-    if (line.starts_with("MemAvailable:")) return size_t(std::strtoull(line.c_str() + 13, nullptr, 10)) * 1024;
++    if (line.starts_with(prefix)) return size_t(std::strtoull(line.c_str() + prefix.size(), nullptr, 10)) * 1024;
+   return 0;
+ }
+ 
+@@ -57,11 +59,13 @@ constexpr size_t kGib = size_t(1) << 30;
+ }  // namespace
+ 
+ int main() {
++  // The engine's reader gives its figure in KiB: checked against this test's on a line that does not move.
++  CHECK_EQ(l0::meminfo_kib("MemTotal") << 10, meminfo_bytes("MemTotal"));
+   // Taken before the engine is asked anything, so that on a B390 "what the host has available" is a figure of this
+   // test's making: 8 GiB below what the machine has to spare.
+   const size_t taken = size_t(8) << 30;
+   std::vector<uint8_t> held = take_host_memory(taken);
+-  const size_t available = host_available_bytes();
++  const size_t available = meminfo_bytes("MemAvailable");
+ 
+   const std::vector<l0::GpuInfo> gpus = l0::Context::gpu_infos();   // the gate, asked first, as in the CLIs
+   CHECK(!gpus.empty());
+@@ -84,7 +88,7 @@ int main() {
+ 
+   // The 8 GiB given back: the host has more available, and both figures are as they were.
+   std::vector<uint8_t>().swap(held);
+-  const size_t available_after = host_available_bytes();
++  const size_t available_after = meminfo_bytes("MemAvailable");
+   std::printf("8 GiB given back: the host has %.3f -> %.3f GB available; the engine plans against %.3f GB\n",
+               available / 1e9, available_after / 1e9, ctx.memory_bytes() / 1e9);
+   if (b390) CHECK(available_after > available + (size_t(6) << 30));

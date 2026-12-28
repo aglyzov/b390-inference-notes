@@ -1,0 +1,16 @@
+=== 2026-12-27 19:51:17, the port's server, --spec dflash (dblaze): on battery, battery 61%; before the start GPUActive 1.49 GiB, pool 0.09 GiB, MemAvailable 54.18 GiB
+ready after 44 s; then GPUActive 37.34 GiB, pool 0.00 GiB, MemAvailable 17.93 GiB
+served as: Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ
+12:  device 0: model 18.943 GB, kv 5.416 GB, decode state 0.145 GB, prefill scratch 6.514 GB, int8 0.000 GB, drafter 0.868 GB, total 31.887 GB of 38.655 GB; + reserve 1.250 GB = 33.137 GB (weights 18.876 GB beside the DFlash drafter, RoPE 0
+15:weights 18.9 GB, KV cache 5.4, decode state 0.1, drafter 0.9, prefill scratch 6.5,
+29:DFlash drafter: DFlash2DraftModel, 5 layers, taps 19/23/27/31/35, block 8, int8 (quantised at load 0.8 s), mask row from the target's embedding, 523038720 B, 1.9 s
+31:memory: model 18.943 GB, kv 5.416 GB, decode state 0.145 GB, prefill scratch 6.514 GB, int8 0.000 GB, drafter 0.868 GB, total 31.887 GB of 38.655 GB
+  serve dblaze prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: '      The ferry was the MV Kestrel, a modest roll-on roll-of'
+  serve dblaze code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'def clamp(values, lo, hi):\n    out = []\n    for v in values:'
+  serve dblaze cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '\t\n📍 地点： 东港Pier 5\n📷 设备： Canon EOS R6 Mark II\n📅 日期： 2024年10月13'
+after the requests GPUActive 36.88 GiB, pool 0.02 GiB, MemAvailable 18.34 GiB
+stopped: b70-serve gone within 3 s of the signal; GPUActive 1.50 GiB, pool 30.03 GiB, MemAvailable 24.35 GiB
+  port server dblaze    prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.12 s = 361 t/s read; 128 ids generated in 3.22 s = 39.4 t/s
+  port server dblaze    code      request: prompt 62 ids (0 cached, 62 read), first token after 0.13 s = 460 t/s read; 128 ids generated in 1.07 s = 118.7 t/s
+  port server dblaze    cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.11 s = 353 t/s read; 128 ids generated in 2.05 s = 61.9 t/s
+END 2026-12-27 19:52:22, on battery, battery 61%

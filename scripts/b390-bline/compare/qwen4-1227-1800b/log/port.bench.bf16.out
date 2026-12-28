@@ -1,0 +1,6 @@
+| b70-decode unknown qwen4exp L40 int8-head flash | 2000 | 128 | 30.02 | 33.31 |
+| b70-decode unknown qwen4exp L40 int8-head flash l0 pp | 2000 | 2048 | 873.5 | 2289.63 |
+| b70-decode unknown qwen4exp L40 int8-head flash | 8000 | 128 | 31.33 | 31.91 |
+| b70-decode unknown qwen4exp L40 int8-head flash l0 pp | 8000 | 4096 | 3239.8 | 2469.30 |
+| b70-decode unknown qwen4exp L40 int8-head flash | 32000 | 128 | 31.79 | 31.45 |
+| b70-decode unknown qwen4exp L40 int8-head flash l0 pp | 32000 | 4096 | 12821.1 | 2495.88 |

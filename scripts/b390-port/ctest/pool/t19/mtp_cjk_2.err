@@ -1,0 +1,39 @@
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 60.6 GB, of the host's memory, GuC interface 1.46.0
+note: Intel Arc B390 support is experimental
+loader: /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/snapshots/84575a18f209992ef96d819b31f924b489e3d55d/
+  model     qwen3.8 (Qwen3_5ForConditionalGeneration): 64 layers = 48 GDN + 16 FA, MLP intermediate 17408
+  quant     int4 g64 sym desc_act=false (declared), 96 dynamic exclusion rules
+  tensors   2065 language-model + 1 top-level; skipped 333 visual, 0 mtp;
+            dropped 400 qzeros + 400 g_idx (invariants asserted), 0 unconsumed
+  scales    1648 subnormal f16 (exact on device and in f16_to_f32; not an error)
+  linears   305 fused weights, 64 layers
+  int4          12163481600 B   12.163 GB
+  scales          760217600 B    0.760 GB
+  bf16_linear      47185920 B    0.047 GB   (a‖b real rows; 0.063 GB with padding)
+  lm_head        1272391680 B    1.272 GB   (int8 per row + fp32 scales, quantised at load from bf16 in 260 ms)
+  small            10569728 B    0.011 GB   (per-layer blocks + final norm)
+  pad              15728640 B    0.016 GB
+  read/token    14269575168 B   14.270 GB
+  embed          2542796800 B    2.543 GB   (resident, gathered - not per-token)
+  rope              4194304 B    0.004 GB   (resident, ~256 B per token - not per-token)
+  mtp             849451008 B    0.849 GB   (MTP head: 15 tensors, 0.849 GB in the checkpoint)
+  total         17666017280 B   17.666 GB
+  W check     14.270 GB vs 14.270 GB expected = 15.519 doc-03 + 0.016 pad + 0.005279 widen -1.270 lm_head
+              widen = 1337344 B RMSNorm fp32 (1+w) + 3941376 B GDN fp32  ->  -0.000%
+  load        23.9 s
+  stages      checks 0.6 s, the embedding 0.7 s, the layers 18.2 s, the head 2.7 s, the MTP head 1.7 s, the last uploads 0.0 s; the uploads' thread copied for 0.6 s, the repack waited 0.0 s for its buffers
+  disk        the layers' 13.178 GB read at 4.51 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.1 s for it
+greedy candidate head: int2 g64 copy of the int8 head, top 64 rescored exactly, 357580800 B, 0.8 s
+max_len: 16384 (--max-len)
+plan at max_len 16384: model 18.024 GB, kv 1.074 GB, decode state 0.952 GB, prefill scratch 0.887 GB, int8 0.000 GB, total 20.937 GB of 60.644 GB; + reserve 1.250 GB = 22.187 GB (RoPE 0.004 GB in model, MTP 0.393 GB in decode state, lazy 0.187 GB in prefill scratch)
+prefill chunk cap: 4096 (the plan at this max_len has room for it)
+VRAM, card 0 of 1                                        60.6 GB
+███████████████████▓▒░░········································|
+weights 18.0 GB, KV cache 1.1, MTP head 1.0, prefill scratch 1.6, free 37.7, reserve 1.2
+engine: 758 kernels, 19 modules, max_len 16384, 1.26 GB of persistent state, decode attention v2, kv cache bf16
+prefill backend: l0
+prefill: resident bf16 mixer slabs 14.428 GB (the memory the plan leaves free)
+memory: model 18.024 GB, kv 1.074 GB, decode state 0.931 GB, prefill scratch 16.015 GB, int8 0.000 GB, total 36.044 GB of 60.644 GB
+prefill: 38 ids, pos 38
+generate: 128 ids, 9.33 t/s, 107.17 ms/token (--spec mtp auto, greedy)
+mtp: 73 iterations (K=0 0, K=1 13, K=2 37, K=3 23), acceptance 0.3526 (55/156), 1.753 ids per iteration, pos 166

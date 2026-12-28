@@ -1,0 +1,8 @@
+=== 2026-12-25 21:32:29: b390-port at 0daac92d, 0 files changed in the tree ===
+ninja: Entering directory `build'
+main build: ninja exit 0 after 0 s
+main build, host tests: ctest exit 0; 323 passed, 0 skipped, 0 failed (100% tests passed out of 323)
+ninja: no work to do.
+kernels-off build: exit 0 after 1 s
+kernels-off build, host tests: ctest exit 0; 323 passed, 0 skipped, 0 failed (100% tests passed out of 323)
+END 2026-12-25 21:33:11, battery 100%

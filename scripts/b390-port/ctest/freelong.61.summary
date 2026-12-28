@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 431: qwen4exp_prefill_gdn_test
+1/1 Test #431: qwen4exp_prefill_gdn_test ........   Passed    0.91 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+prefill     =   0.91 sec*proc (1 test)
+qwen4exp    =   0.91 sec*proc (1 test)
+
+Total Test time (real) =   0.94 sec

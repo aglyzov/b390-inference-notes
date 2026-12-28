@@ -1,0 +1,22 @@
+prefill_lazy_setup_kv8_test                    rc=0     45s  batt 65%  pool 17GiB  Test #146: prefill_lazy_setup_kv8_test ...... Passed 44.57 sec
+prefill_lazy_setup_test                        rc=0     40s  batt 64%  pool 17GiB  Test #145: prefill_lazy_setup_test .......... Passed 39.75 sec
+cli_int8_notice                                rc=0     93s  batt 64%  pool 14GiB  Test #200: cli_int8_notice .................. Passed 93.08 sec
+cli_no_int8_notice                             rc=0     64s  batt 63%  pool 23GiB  Test #201: cli_no_int8_notice ............... Passed 63.52 sec
+golden_server_test                             rc=8     94s  batt 63%  pool 22GiB  Test #233: golden_server_test ...............***Failed 93.78 sec
+engine_smoke_kv8_test                          rc=0     49s  batt 62%  pool 27GiB  Test #277: engine_smoke_kv8_test ............ Passed 48.70 sec
+dflash_profile_test                            rc=0      0s  batt 62%  pool 0GiB  Test #579: dflash_profile_test ..............***Skipped 0.01 sec
+profile_capture_test                           rc=0     48s  batt 62%  pool 18GiB  Test #142: profile_capture_test ............. Passed 48.14 sec
+replay_determinism_i8head_test                 rc=0     47s  batt 61%  pool 17GiB  Test #140: replay_determinism_i8head_test ... Passed 46.11 sec
+replay_determinism_kv8_test                    rc=0     50s  batt 61%  pool 18GiB  Test #276: replay_determinism_kv8_test ...... Passed 50.64 sec
+snapshot_cap4096_test                          rc=0    445s  batt 54%  pool 20GiB  Test #155: snapshot_cap4096_test ............ Passed 444.75 sec
+snapshot_kv8_test                              rc=0    355s  batt 49%  pool 19GiB  Test #286: snapshot_kv8_test ................ Passed 354.78 sec
+prefix_gpu_int8_test                           rc=0    289s  batt 45%  pool 19GiB  Test #236: prefix_gpu_int8_test ............. Passed 288.80 sec
+prefix_gpu_int8_kv8_test                       rc=0    295s  batt 40%  pool 19GiB  Test #291: prefix_gpu_int8_kv8_test ......... Passed 295.00 sec
+dflash_load_checkpoint_test                    rc=0      0s  batt 40%  pool 0GiB  Test #567: dflash_load_checkpoint_test ......***Skipped 0.01 sec
+dflash_load_packed_test                        rc=0     51s  batt 40%  pool 17GiB  Test #568: dflash_load_packed_test .......... Passed 50.90 sec
+memory_plan_box_kv8_test                       rc=0     65s  batt 39%  pool 27GiB  Test #287: memory_plan_box_kv8_test ......... Passed 64.11 sec
+memory_plan_box_mtp_kv8_test                   rc=0     58s  batt 39%  pool 28GiB  Test #289: memory_plan_box_mtp_kv8_test ..... Passed 58.11 sec
+memory_plan_box_mtp_test                       rc=0     58s  batt 38%  pool 21GiB  Test #265: memory_plan_box_mtp_test ......... Passed 58.24 sec
+memory_plan_box_test                           rc=0     82s  batt 38%  pool 19GiB  Test #264: memory_plan_box_test ............. Passed 81.49 sec
+mtp_verify_deep_test                           rc=0   1117s  batt 23%  pool 20GiB  Test #246: mtp_verify_deep_test ............. Passed 1116.98 sec
+END after 21 tests (19:28:50, battery 23%)

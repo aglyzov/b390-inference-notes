@@ -1,0 +1,11 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 148: prefill_split_l0_test
+1/1 Test #148: prefill_split_l0_test ............   Passed  545.63 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+checkpoint    = 545.63 sec*proc (1 test)
+prefill       = 545.63 sec*proc (1 test)
+
+Total Test time (real) = 545.69 sec

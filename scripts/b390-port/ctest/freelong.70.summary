@@ -1,0 +1,7 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 87: gemm_sm_test
+1/1 Test #87: gemm_sm_test .....................   Passed  264.43 sec
+
+100% tests passed out of 1
+
+Total Test time (real) = 264.46 sec

@@ -1,0 +1,58 @@
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+=== 2026-12-27 18:11:00, B-Line: on battery, battery 94%; before the start GPUActive  GiB, pool  GiB, MemAvailable  GiB
+end:   MemAvailable 53.13 GiB, GPUReclaim 0.50 GiB (freed 32512 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+ready after 78 s; then GPUActive  GiB, pool  GiB, MemAvailable  GiB
+  1798384349.089123349 prose  first token 0.103 s | prompt 42 | 27.3 tok/s | 8 ids kept
+  1798384352.622330636 prose  first token 0.108 s | prompt 42 | 27.6 tok/s | 128 ids kept
+  1798384360.493995117 code   first token 0.138 s | prompt 61 | 27.9 tok/s | 66 ids kept
+  1798384366.160659339 cjk    first token 0.125 s | prompt 38 | 25.8 tok/s | 128 ids kept
+  1798384374.399494839 q4exp_4k first token 2.011 s | prompt 4096 | 26.8 tok/s | 16 ids kept
+  1798384379.208175894 q4exp_32k first token 14.482 s | prompt 32768 | 27.3 tok/s | 16 ids kept
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+after the plain requests GPUActive  GiB, pool  GiB, MemAvailable  GiB
+stopped with exit 0
+end:   MemAvailable 53.80 GiB, GPUReclaim 0.00 GiB (freed 33280 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+=== 2026-12-27 18:13:30, B-Line, MTP depth 2: on battery, battery 93%; before the start GPUActive  GiB, pool  GiB, MemAvailable  GiB
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+ready after 65 s; then GPUActive  GiB, pool  GiB, MemAvailable  GiB
+  1798384474.714349440 prose  first token 0.098 s | prompt 42 | 28.9 tok/s | 8 ids kept
+  1798384478.264105726 prose  first token 0.116 s | prompt 42 | 36.9 tok/s | 128 ids kept
+  1798384484.990272245 code   first token 0.136 s | prompt 61 | 51.0 tok/s | 66 ids kept
+  1798384489.601389079 cjk    first token 0.109 s | prompt 38 | 39.6 tok/s | 128 ids kept
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+after the MTP requests GPUActive  GiB, pool  GiB, MemAvailable  GiB
+decoded 20 sequences, judged 14 pairs
+stopped with exit 0
+END 2026-12-27 18:16:18, on battery, battery 91%

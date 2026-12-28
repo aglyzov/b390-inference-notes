@@ -1,0 +1,47 @@
+spec: auto -> dflash (the DFlash 2 drafter urakozz/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound from the HF cache, made from z-lab/Qwen3.8-27B-DFlash2 on 2026-11-13)
+sampling defaults: temperature 1.00, top-p 0.95, top-k 20 (generation_config.json; a request's own fields win, "temperature": 0 is greedy)
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 23.6 GB, of the host's memory, by the VRAM limit, GuC interface 1.46.0
+note: Intel Arc B390 support is experimental
+loader: /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/
+  model     qwen3.8 (Qwen3_5ForConditionalGeneration): 64 layers = 48 GDN + 16 FA, MLP intermediate 17408
+  quant     int4 g64 sym desc_act=false (declared), 96 dynamic exclusion rules
+  tensors   2050 language-model + 1 top-level; skipped 333 visual, 15 mtp;
+            dropped 400 qzeros + 400 g_idx (invariants asserted), 0 unconsumed
+  scales    1648 subnormal f16 (exact on device and in f16_to_f32; not an error)
+  linears   305 fused weights, 64 layers
+  int4          12163481600 B   12.163 GB
+  scales          760217600 B    0.760 GB
+  bf16_linear      47185920 B    0.047 GB   (a‖b real rows; 0.063 GB with padding)
+  lm_head        1272391680 B    1.272 GB   (int8 per row + fp32 scales, quantised at load from bf16 in 264 ms)
+  small            10569728 B    0.011 GB   (per-layer blocks + final norm)
+  pad              15728640 B    0.016 GB
+  read/token    14269575168 B   14.270 GB
+  embed          2542796800 B    2.543 GB   (resident, gathered - not per-token)
+  rope              4194304 B    0.004 GB   (resident, ~256 B per token - not per-token)
+  mtp                     0 B    0.000 GB   (not loaded; --spec mtp loads it)
+  total         16816566272 B   16.817 GB
+  W check     14.270 GB vs 14.270 GB expected = 15.519 doc-03 + 0.016 pad + 0.005279 widen -1.270 lm_head
+              widen = 1337344 B RMSNorm fp32 (1+w) + 3941376 B GDN fp32  ->  -0.000%
+  load        5.1 s
+  stages      checks 0.6 s, the embedding 0.7 s, the layers 3.1 s, the head 0.8 s, the MTP head 0.0 s, the last uploads 0.0 s; the uploads' thread copied for 0.7 s, the repack waited 0.0 s for its buffers
+  disk        the layers' 13.178 GB read at 4.57 GB/s (4 O_DIRECT readers, one layer ahead); the repack waited 0.8 s for it
+max_len: 16384 (--max-len)
+plan at max_len 16384: model 16.817 GB, kv 1.074 GB, decode state 0.558 GB, prefill scratch 0.992 GB, int8 0.000 GB, drafter 1.643 GB, total 21.084 GB of 23.622 GB; + reserve 1.250 GB = 22.334 GB (RoPE 0.004 GB in model, lazy 0.187 GB in prefill scratch, drafter's verify slots or snapshot staging 0.224 GB in decode state, drafter's prefill taps 0.105 GB in prefill scratch)
+prefill chunk cap: 4096 (the plan at this max_len has room for it)
+VRAM, card 0 of 1                                        23.6 GB
+██████████████████████████████████████████████▓▓▓▒▒░░░░▚▚▚▚▚·|||
+weights 16.8 GB, KV cache 1.1, decode state 0.6, DFlash drafter 1.6, prefill scratch 1.8,
+free 0.5, reserve 1.2
+slots: 1 (16384) - one request at a time
+memory: model 16.817 GB, kv 1.074 GB, decode state 0.558 GB, prefill scratch 2.048 GB, int8 0.000 GB, drafter 1.643 GB, total 22.140 GB of 23.622 GB
+prefix cache: off (auto: 62 GiB RAM, 1 GiB available; under 4 GiB to spare, off, 1.4 GiB left of the 22 GiB VRAM limit)
+spec: round costs from the model's table (a verify of 2 / 3 / 4 rows 1.04 / 1.07 / 1.11 plain steps, the draft pass 0.15 a draft), not timed: a request's ids do not depend on the machine's timing
+loop default: presence penalty 1.50 with thinking off, 0.00 with it on (built in: the model card's) for sampled requests that name no presence_penalty; ids inside a tool call exempt
+b70-serve: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ on http://127.0.0.1:8099, max_len 16384, eos [248046, 248044], prefill backend l0, mtp 0, lm_head int8, kv cache bf16
+spec dflash: int4 drafter, K <= 7, cost verify M=1..8 1.000 1.041 1.074 1.106 1.151 1.181 1.205 1.221, draft k=1..7 0.151 0.151 0.151 0.151 0.151 0.151 0.151 (plain steps)
+spec dflash: prompt lookup inside DFlash - ENTER a match of >= 12 ids (8 once the request has copied) beyond the drafter's window 2048, STAY while a verify keeps >= 3 (and a match of >= 3 remains), K 7 lookup drafts
+b70-serve: ready on http://127.0.0.1:8099 - model Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ; parallel 1 card; speculative decoding dflash, K <= 7 adaptive per request, lookup inside dflash; context 16384 ids; prefix cache off
+request: prompt 5 ids (0 cached, 5 read), first token after 0.22 s = 23 t/s read; 16 ids generated in 1.06 s = 14.2 t/s; context 21 of 16384 (0 %)
+request: to the first id 216.7 ms - parse and queue 0.1, template 0.0, tokenize 0.1, the previous request's store 0.0, prefix lookup 0.0, restore 0.0, prefill 212.4 (snapshot store 0.0 within it), prefix other 4.1, first id 0.0
+DFlash drafter: DFlash2DraftModel, 5 layers, taps 5/19/33/47/61, block 8, int4 (AutoRound, repacked at load 1.1 s), mask row from the target's embedding, 1210024960 B, 1.7 s
+DFlash candidate head: int2 g64, top80 with exact int8 rerank, 357580800 B, 0.8 s

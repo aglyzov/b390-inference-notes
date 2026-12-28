@@ -1,0 +1,37 @@
+configure: exit 0 in 6 s
+=== 2026-12-25 14:38:46, on battery, battery 94%: b390-fold, 7 commits, one build each ===
+commit 1 2d4e7cd5 Hardware gate: the Arc B390 passes and runs the ptl-h build : build exit 0 in 349 s; host tests: 314 passed, 3 skipped, 0 failed, ctest exit 1; GPU context_test: ctest exit 0
+commit 2 ca346610 scratch_reserve_test: a kernel with scratch by construction,: build exit 0 in 5 s; host tests: 314 passed, 3 skipped, 0 failed, ctest exit 1; GPU scratch_reserve_test: ctest exit 0
+commit 3 954ab7ed Hardware gate: a B390 plans against what the host has availa: build exit 1 in 109 s
+=== 2026-12-25 14:52:09, on battery, battery 85%, MemAvailable 42 GiB: b390-fold, 7 commits, one build each ===
+commit 1 a026e643 Hardware gate: the Arc B390 passes and runs the ptl-h build only: build exit 0 in 179 s
+    host tests: 314 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU context_test: ctest exit 0, 1/1 context_test ..................... Passed 0.14 sec
+    GPU scratch_reserve_test: ctest exit 8,    <- wanted: it fails until the next commit
+commit 2 580c0ffe scratch_reserve_test: a kernel with scratch by construction, read wher: build exit 0 in 7 s
+    host tests: 314 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU scratch_reserve_test: ctest exit 0, 1/1 scratch_reserve_test ............. Passed 0.12 sec
+commit 3 ad84b93d Hardware gate: a B390 plans against what the host has available: build exit 0 in 181 s
+    host tests: 314 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU plannable_memory_test: ctest exit 0, 1/1 plannable_memory_test ............ Passed 0.49 sec
+    GPU golden_server_test: ctest exit 0, 
+commit 4 edbeea97 A limit on what the engine may hold: --max-vram-gb, B70_MAX_VRAM_GB: build exit 0 in 182 s
+    host tests: 315 passed, 3 skipped, 0 failed, ctest exit 0
+commit 5 4774de31 b70-serve: on a B390 the prefix cache fits the VRAM limit: build exit 0 in 178 s
+    host tests: 315 passed, 3 skipped, 0 failed, ctest exit 0
+commit 6 46da7e06 Docs: the Arc B390: build exit 0 in 72 s
+    host tests: 315 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU prefill_scratch_test: ctest exit 8,    <- wanted: it fails until the next commit
+commit 7 b975e97f pf_colmax_rot: no scratch on ptl-h: build exit 0 in 4 s
+    host tests: 315 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU prefill_scratch_test: ctest exit 0, 1/1 prefill_scratch_test ............. Passed 0.10 sec
+END 2026-12-25 15:08:18, battery 71%
+=== 2026-12-25 15:15:16, on battery, battery 69%, MemAvailable 46 GiB: b390-fold, 7 commits, one build each ===
+commit 3 a7da3303 Hardware gate: a B390 plans against what the host has available: build exit 0 in 192 s
+    host tests: 314 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU plannable_memory_test: ctest exit 0, 1/1 plannable_memory_test ............ Passed 0.71 sec
+    GPU golden_server_test: ctest exit 0, 
+commit 7 7b770340 pf_colmax_rot: no scratch on ptl-h: build exit 0 in 199 s
+    host tests: 315 passed, 3 skipped, 0 failed, ctest exit 0
+    GPU prefill_scratch_test: ctest exit 0, 1/1 prefill_scratch_test ............. Passed 0.13 sec
+END 2026-12-25 15:22:41, battery 62%

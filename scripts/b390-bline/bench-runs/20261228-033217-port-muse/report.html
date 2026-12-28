@@ -1,0 +1,474 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>xenithium bench · Muse-Glimmer-1.5-30B-INT4 · 20261228-033217</title><style>:root{--bg:#0b0d12;--panel:#10131b;--rule:#232838;--ink:#e7eaf3;--mute:#8a92a6;--acc:#7c9bff;--s0:#7c9bff;--s1:#7edc9a;--s2:#e8c46a;--ok:#7edc9a;--bad:#ff7b72;--hl:rgba(124,155,255,.09);--tipbg:#171b26;--shadow:0 10px 30px rgba(0,0,0,.45);--royal:#4169e1;--mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}:root[data-theme=light]{--bg:#f7f8fb;--panel:#ffffff;--rule:#dfe2ea;--ink:#141824;--mute:#5d6578;--acc:#3457c9;--s0:#3f63d8;--s1:#1f9d57;--s2:#b98512;--ok:#1f9d57;--bad:#c93a32;--hl:rgba(52,87,201,.07);--tipbg:#ffffff;--shadow:0 10px 30px rgba(20,24,36,.16);color-scheme:light}@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f7f8fb;--panel:#ffffff;--rule:#dfe2ea;--ink:#141824;--mute:#5d6578;--acc:#3457c9;--s0:#3f63d8;--s1:#1f9d57;--s2:#b98512;--ok:#1f9d57;--bad:#c93a32;--hl:rgba(52,87,201,.07);--tipbg:#ffffff;--shadow:0 10px 30px rgba(20,24,36,.16);color-scheme:light}}@media print{:root{--bg:#f7f8fb;--panel:#ffffff;--rule:#dfe2ea;--ink:#141824;--mute:#5d6578;--acc:#3457c9;--s0:#3f63d8;--s1:#1f9d57;--s2:#b98512;--ok:#1f9d57;--bad:#c93a32;--hl:rgba(52,87,201,.07);--tipbg:#ffffff;--shadow:0 10px 30px rgba(20,24,36,.16);color-scheme:light}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0 auto;max-width:1200px;padding:32px 28px 56px;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* the masthead */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:28px}
+.brand{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.brand i{font-style:normal;color:var(--royal);margin-right:.5em}.brand b{color:var(--acc);font-weight:600}
+.tools{display:flex;gap:8px}
+.btn{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:3px 12px;font:12px var(--mono);color:var(--mute);cursor:pointer}
+.btn:hover{color:var(--ink);border-color:var(--mute)}
+h1{font:650 34px/1.15 var(--sans);letter-spacing:-.02em;margin:22px 0 12px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0;padding:0;list-style:none;font:12px var(--mono);color:var(--mute)}
+.chips li{border:1px solid var(--rule);border-radius:999px;padding:2px 10px;background:var(--panel);overflow-wrap:anywhere}
+.chips b{color:var(--ink);font-weight:500}.chips .bad b{color:var(--bad)}
+/* the run's facts: a label per row (engine, model, KV cache, ...), its facts as chips; the launch folded below */
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:8px 22px;margin:20px 0 0;align-items:start}
+.facts dt{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding-top:4px}
+.facts dd{margin:0}.facts .chips{color:var(--ink)}
+details.launch{margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);padding:10px 16px}
+details.launch summary{font:600 13.5px var(--sans);color:var(--ink)}
+details.launch pre{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);font:12px/1.45 var(--mono);color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+details.launch p{color:var(--mute);margin:10px 0 2px}
+details.rerun{border-color:var(--acc)}
+details.rerun p.intro{margin:10px 0 4px;font:13px/1.5 var(--sans);color:var(--ink)}details.rerun p.intro b{font-weight:600}
+details.rerun ol{margin:6px 0 4px;padding-left:22px}details.rerun ol>li{margin-top:16px}
+details.rerun li p{margin:0;font:13px/1.45 var(--sans);color:var(--ink)}details.rerun li p b{color:var(--bad);font-weight:600}
+details.rerun li p b.step{color:var(--ink);font-weight:650}
+details.rerun li p.hint{margin-top:6px;color:var(--mute)}
+details.rerun ul.files{margin:6px 0 0;padding-left:18px;font:13px/1.5 var(--sans);color:var(--ink)}
+details.rerun a{color:var(--acc)}
+details.rerun code{font:12px var(--mono);color:var(--acc)}
+.cmdbox{position:relative}.cmdbox .copy{position:absolute;top:16px;right:8px}
+details.rerun pre.cmd{color:var(--ink);padding-right:70px}
+@media (max-width:640px){.facts{grid-template-columns:1fr;gap:4px}.facts dd{margin-bottom:8px}}
+
+/* the section navigation: sticks to the top, marks the section in view */
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;margin:22px -8px 0;padding:7px 8px;background:var(--bg);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);font:12px var(--mono)}
+nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;flex:1;min-width:0}
+nav a{color:var(--mute);text-decoration:none;padding:4px 9px;border-radius:6px;white-space:nowrap}
+nav a:hover{color:var(--ink);background:var(--hl)}
+nav a.on{color:var(--acc);background:var(--hl)}
+nav a.err::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bad);margin-left:6px;vertical-align:1px}
+nav .home{color:var(--royal);padding:4px 6px}
+
+/* the headline figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:26px 0 0}
+.fig{display:block;text-decoration:none;padding:14px 16px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);transition:border-color .15s,transform .15s}
+a.fig:hover{border-color:var(--acc);transform:translateY(-1px)}
+.k{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.n{font:600 32px/1.2 var(--mono);font-variant-numeric:tabular-nums;margin-top:6px}.n small{font:13px var(--mono);color:var(--mute);margin-left:6px}
+.d{font-size:12.5px;color:var(--mute);margin-top:4px}
+
+/* the checks */
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none;font:12px var(--mono)}
+.checks li{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule);border-radius:999px;padding:3px 11px 3px 9px;background:var(--panel)}
+.checks li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.checks li.bad{border-color:var(--bad)}.checks li.bad::before{background:var(--bad)}
+.checks a{text-decoration:none}.checks a:hover{text-decoration:underline}
+.checks span{color:var(--mute)}
+
+/* sections */
+section{margin-top:48px;scroll-margin-top:60px}
+h2{display:flex;align-items:center;gap:8px;font:600 20px/1.3 var(--sans);letter-spacing:-.01em;margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+h2 .ttl{flex:1}
+h2 code{font:12px var(--mono);color:var(--mute);font-weight:400}
+.fold{flex:none;border:0;background:none;color:var(--mute);cursor:pointer;width:24px;height:24px;border-radius:6px;padding:0;font-size:13px;transition:transform .15s}
+.fold:hover{background:var(--hl);color:var(--ink)}
+section.folded .fold{transform:rotate(-90deg)}
+@media screen{section.folded>:not(h2){display:none}section.folded h2{border-bottom-style:dashed}}
+.about{color:var(--mute);margin:8px 0 0;max-width:80ch;text-wrap:pretty}
+.meta{font:12px var(--mono);color:var(--mute);margin:6px 0 0}.meta b{color:var(--bad);font-weight:600}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+figure{margin:0;min-width:0;padding:14px 16px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+figure.wide{margin-top:18px}
+figcaption{font:12px var(--mono);color:var(--ink);margin-bottom:10px}figcaption span{color:var(--mute)}
+.legend{font:12px var(--mono);color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;margin:0 6px 0 14px;background:var(--s0);vertical-align:-1px}.legend i:first-child{margin-left:0}
+.legend i.area0{opacity:.85}.legend i.area1{opacity:.45}.legend i.area2{opacity:.25}.legend i.clk{height:2px;background:var(--s2);vertical-align:3px}
+.hint{font:12px var(--mono);color:var(--mute);margin:8px 0 0}
+
+/* tables */
+.tbl{margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);overflow:hidden}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px 6px 14px;border-bottom:1px solid var(--rule);font:12px var(--mono);color:var(--ink);min-height:36px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:12.5px var(--mono);font-variant-numeric:tabular-nums}
+th,td{padding:7px 14px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th{font-weight:400;color:var(--mute);vertical-align:bottom;user-select:none}
+th.sortable{cursor:pointer}th.sortable:hover{color:var(--ink)}
+th[aria-sort=ascending]::after{content:" \25B4"}th[aria-sort=descending]::after{content:" \25BE"}
+th.l,td.l{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--hl)}
+.notes{margin:14px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mute)}.notes li{margin-top:4px;overflow-wrap:anywhere}
+.notes li.err{color:var(--bad)}
+
+/* wrong answers: first in their section, in the failure colour */
+.miss{margin-top:18px;border:1px solid var(--bad);border-left-width:4px;border-radius:12px;background:var(--panel);overflow:hidden}
+.mbar{padding:9px 14px;border-bottom:1px solid var(--rule);font:13px var(--mono);color:var(--bad)}.mbar b{font-weight:600}
+.miss ol{margin:0;padding:0;list-style:none}
+.miss li{padding:11px 14px;border-bottom:1px solid var(--rule)}.miss li:last-child{border-bottom:0}
+.mq{display:flex;align-items:baseline;gap:10px;font:12.5px var(--mono)}.mq code{color:var(--ink);font-weight:600}.mq span{color:var(--mute)}
+.miss p{margin:5px 0 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.miss pre{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--bg);font:12px/1.45 var(--mono);color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.miss dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:8px 0 0;font:12.5px var(--mono)}
+.miss dt{color:var(--mute)}.miss dd{margin:0;overflow-wrap:anywhere}
+.miss dd.want{color:var(--ok)}.miss dd.got{color:var(--bad)}.miss dd.none{color:var(--bad);font-style:italic}
+a.fig.bad{border-color:var(--bad)}.fig .w{font:12.5px var(--mono);color:var(--bad);margin-top:6px}
+.fig .d a{color:var(--acc);text-decoration:none}.fig .d a:hover{text-decoration:underline}
+
+/* the decode figure's weighting: a switch on the figure and in its section, and what each weighting is */
+.mixsw{display:inline-flex;gap:0;margin-top:10px;border:1px solid var(--rule);border-radius:999px;overflow:hidden;font:12px var(--mono)}
+.mixsw button{border:0;background:none;color:var(--mute);padding:3px 12px;cursor:pointer;font:inherit}
+.mixsw button+button{border-left:1px solid var(--rule)}
+.mixsw button[aria-pressed=true]{background:var(--acc);color:var(--panel)}
+.mixsw button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.mixinfo{margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);overflow:hidden}
+.mixinfo .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--rule);font:13px var(--mono);color:var(--ink)}
+.mixinfo .mbar .mixsw{margin-top:0}
+.mixinfo tr.on td{background:var(--hl)}.mixinfo tr.on td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.mixinfo ul{margin:0;padding:10px 14px 12px 30px;font-size:13px;color:var(--mute)}.mixinfo li{margin-top:4px}.mixinfo li b{color:var(--ink);font-weight:600}
+
+/* setup */
+dl.setup{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:16px 0 0;font:12.5px var(--mono)}
+dl.setup dt{color:var(--mute)}dl.setup dd{margin:0;overflow-wrap:anywhere}
+details{margin-top:16px;font:12.5px var(--mono)}summary{cursor:pointer;color:var(--mute)}details dl.setup{margin-top:10px}
+footer{margin-top:64px;padding-top:16px;border-top:1px solid var(--rule);font:12px var(--mono);color:var(--mute);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+
+/* the tooltip the script draws */
+#tip{position:fixed;z-index:20;left:0;top:0;pointer-events:none;max-width:360px;padding:9px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--tipbg);
+  box-shadow:var(--shadow);font:12px/1.45 var(--mono);color:var(--ink);opacity:0;transform:translateY(4px);transition:opacity .1s,transform .1s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-weight:600;margin-bottom:4px;overflow-wrap:anywhere}
+#tip dl{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:0}
+#tip dt{color:var(--mute);display:flex;align-items:center;gap:6px}
+#tip dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sw{display:inline-block;flex:none;width:9px;height:9px;border-radius:2px;background:var(--s0)}
+.sw.s1{background:var(--s1)}.sw.s2{background:var(--s2)}.sw.a0{opacity:.85}.sw.a1{opacity:.45}.sw.a2{opacity:.25}
+
+/* the charts' classes (svg_charts.hpp) */
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:11px var(--mono);fill:var(--mute);pointer-events:none}svg .v{fill:var(--ink)}svg .spant{fill:#fff;font-weight:600}
+svg rect{rx:1.5px}
+.g{stroke:var(--rule)}.ax{stroke:var(--mute);opacity:.55}
+.s0{fill:var(--s0)}.s1{fill:var(--s1)}.s2{fill:var(--s2)}
+.l0,.l1,.l2{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.l0{stroke:var(--s0)}.l1{stroke:var(--s1)}.l2{stroke:var(--s2)}
+.hair{stroke:var(--mute);stroke-width:1.5}.band{fill:var(--s0);opacity:.6}.med{stroke:var(--ink);stroke-width:2}
+.yes{fill:var(--ok)}.no{fill:none;stroke:var(--bad);stroke-width:1.6}
+.span0{fill:var(--royal)}.span1{fill:var(--royal);opacity:.6}
+.area0{fill:var(--s0);opacity:.85}.area1{fill:var(--s0);opacity:.45}.area2{fill:var(--s0);opacity:.25}
+.cap{stroke:var(--mute);stroke-dasharray:4 4}.wait{fill:var(--rule)}
+.hit{fill:transparent;rx:0}
+.hov{outline:none;transition:opacity .12s}
+.hov:focus-visible .hit{fill:var(--hl);stroke:var(--acc)}
+.ch:has(.hov:hover) .hov:not(:hover){opacity:.4}
+.bar:hover .hit,.rng:hover .hit,.dot:hover .hit{fill:var(--hl)}
+.pt{stroke:var(--panel);stroke-width:1.5}
+.guide{stroke:var(--mute);stroke-dasharray:3 3;opacity:0}
+.col:hover .guide,.col:focus-visible .guide{opacity:.9}
+.col:hover .pt,.col:focus-visible .pt{r:5px}
+.span{cursor:pointer}.span:hover .span0,.span:hover .span1{filter:brightness(1.2)}
+.lg{cursor:pointer;outline:none}.lg.off{opacity:.35}.lg:hover text{fill:var(--ink)}.lg:focus-visible .hit{stroke:var(--acc)}
+.hid{display:none}
+.trace{cursor:crosshair}.tguide{stroke:var(--ink);stroke-width:1;opacity:0}.trace.on .tguide{opacity:.6}
+
+@media(max-width:820px){.charts{grid-template-columns:minmax(0,1fr)}h1{font-size:26px}body{padding:22px 14px 40px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{nav,.tools,.fold,.copy,#tip{display:none}section,figure,.tbl{break-inside:avoid}body{max-width:none;padding:0}figure,.tbl,.fig,.chips li,.checks li{background:none}}
+</style></head><body><header id="top"><div class="top"><div class="brand"><i>◆</i>xenithium <b>bench</b></div><div class="tools"></div></div><h1>Muse-Glimmer-1.5-30B-INT4</h1><ul class="chips"><li>2026-12-28 03:32</li><li>suite <b>custom</b></li><li><b>5 min 17 s</b></li><li><b>56</b> requests</li><li>replies <b>natural</b></li><li>http://127.0.0.1:8093/v1</li></ul><dl class="facts"><dt>engine</dt><dd><ul class="chips"><li>b70</li><li>API: ignore_eos · top_k · thinking switch · usage in stream</li></ul></dd><dt>model</dt><dd><ul class="chips"><li>Muse-Glimmer-1.5-30B-INT4</li><li>40,960-token context</li></ul></dd><dt>machine</dt><dd><ul class="chips"><li>bench ran on thinkpad</li></ul></dd><dt>sampling</dt><dd><ul class="chips"><li>temperature 0.7 · top_p 0.95 · top_k 20</li><li>thinking default</li><li>seed 1</li></ul></dd><dt>during run</dt><dd><ul class="chips"><li>corpus engine v4 · 13373ca1b8581df7</li></ul></dd></dl><details class="launch rerun"><summary>Run this yourself: step by step, from a fresh machine</summary><p class="intro">Repeat this run on your own machine, from nothing. Run the commands in order, each in a terminal; every box has a copy button. You need Linux with the <code>xe</code> GPU driver (tested on Ubuntu 26.04), <code>git</code>, and Intel Arc Pro B-series cards (this run did not record which).</p><ol><li><p><b class="step">Get the code.</b> The benchmark tool's code.</p><pre class="cmd">git clone https://github.com/Niluthon/xenithium
+cd xenithium</pre><p class="hint">This run did not record its revision: you get the newest code, which may give other numbers.</p></li><li><p><b class="step">Install what it needs.</b> Once per machine. It asks for your password: it installs packages with apt.</p><pre class="cmd">scripts/install-deps.sh
+source scripts/oneapi-env.sh
+sycl-ls</pre><p class="hint"><code>install-deps.sh</code> installs Intel's oneAPI compiler, oneDNN and the GPU driver. <code>sycl-ls</code> should then list each of your cards as a <code>level_zero:gpu</code>; if none shows up, the driver is not working yet. A new terminal needs <code>source scripts/oneapi-env.sh</code> again before the commands below.</p></li><li><p><b class="step">Build it.</b> The benchmark tool.</p><pre class="cmd">scripts/build-host.sh xenithium-bench</pre><p class="hint">The programs land in <code>build/</code>.</p></li><li><p><b class="step">Get the model.</b> This run served <code>Muse-Glimmer-1.5-30B-INT4</code>.</p><p class="hint">The run did not record which checkpoint that is. <code>README.md</code> (Supported models) lists the checkpoints the engine runs and where to download them.</p></li><li><p><b class="step">Start the server.</b> <b>This run did not record how its server was started</b>, so your numbers may differ.</p><p class="hint">Start b70 as you normally do, serving an OpenAI-compatible API. Next time, start xenithium-server with <code>--report-launch</code> and the benchmark records the exact command.</p></li><li><p><b class="step">Run the benchmark.</b> With the same settings as this run.</p><pre class="cmd">build/xenithium-bench run \
+  --url http://127.0.0.1:8093 \
+  --scenario quality,needle,repeat,structured,tool-calls \
+  --name port-muse</pre><p class="hint">Run it in a second terminal, in the <code>xenithium</code> folder, while the server is running: this run took 5 min 17 s. It talks to <code>http://127.0.0.1:8000/v1</code> unless <code>--url</code> says otherwise: change it if your server listens elsewhere. Its <code>--out</code> folder was on the machine that ran it, so it is left out: your results go to <code>~/.xenithium/bench/runs</code>.</p></li><li><p><b class="step">Look at your result.</b> When the benchmark finishes it prints <code>run DIR</code>: open <code>DIR/report.html</code> in a browser, a page like this one.</p><pre class="cmd">build/xenithium-bench compare THIS_RUN YOUR_RUN</pre><p class="hint">To see your numbers against this run, metric by metric: save this run's <code>results.json</code> (ask whoever shared this page) and give its folder as <code>THIS_RUN</code>, your run's as <code>YOUR_RUN</code>.</p></li></ol></details></header><nav aria-label="sections"><a class="home" href="#top" title="to the top">◆</a><div class="links"><a href="#run">run</a><a href="#quality" class="err" title="1 wrong answer of 34 asked">quality</a><a href="#needle">needle</a><a href="#repeat">repeat</a><a href="#structured">structured</a><a href="#tool-calls">tool-calls</a><a href="#setup">recorded</a></div></nav><main><div class="figs"><a class="fig bad" href="#quality-misses"><div class="k">Quality</div><div class="n">97.1<small>%</small></div><div class="d">of the checkable questions answered correctly</div><div class="w">✗ 1 wrong answer</div></a></div><ul class="checks"><li>0 of 56 requests failed</li><li class="bad"><a href="#quality-misses"><span>quality</span> correct 33/34</a></li><li><a href="#needle"><span>needle</span> found 1/1</a></li><li><a href="#repeat"><span>repeat</span> identical 6/6</a></li><li><a href="#structured"><span>structured</span> valid JSON 3/3</a></li><li class="bad"><a href="#tool-calls"><span>tool-calls</span> right call 4/6</a></li><li class="bad"><a href="#tool-calls"><span>tool-calls</span> answer right 4/6</a></li><li><a href="#tool-calls"><span>tool-calls</span> valid arguments 3/3</a></li></ul><p class="hint" hidden>Point at a chart for its numbers · click a legend entry to show or hide its series · click a column head to sort a table</p><section id="run"><h2><span class="ttl">The run</span> <code>5 min 17 s</code></h2><figure class="wide"><svg class="ch wide" viewBox="0 0 1120 98" role="img" aria-label="the run over time"><g class="hov span" tabindex="0" data-tip="{&quot;t&quot;:&quot;quality&quot;,&quot;r&quot;:[[&quot;started at&quot;,&quot;0 s&quot;,-1],[&quot;took&quot;,&quot;1 min 28 s&quot;,-1],[&quot;requests&quot;,&quot;34&quot;,-1],[&quot;tokens generated&quot;,&quot;1,001&quot;,-1]]}" data-href="#quality"><title>quality: started at 0 s; took 1 min 28 s; requests 34; tokens generated 1,001</title><rect class="hit" x="50" y="46" width="294.2" height="30"/><rect class="span0" x="50" y="46" width="294.2" height="30"/><text class="spant" x="56" y="65">quality</text></g><g class="hov span" tabindex="0" data-tip="{&quot;t&quot;:&quot;needle&quot;,&quot;r&quot;:[[&quot;started at&quot;,&quot;1 min 28 s&quot;,-1],[&quot;took&quot;,&quot;1 min 29 s&quot;,-1],[&quot;requests&quot;,&quot;1&quot;,-1],[&quot;tokens generated&quot;,&quot;5&quot;,-1]]}" data-href="#needle"><title>needle: started at 1 min 28 s; took 1 min 29 s; requests 1; tokens generated 5</title><rect class="hit" x="345.7" y="46" width="295.5" height="30"/><rect class="span1" x="345.7" y="46" width="295.5" height="30"/><text class="spant" x="351.7" y="65">needle</text></g><g class="hov span" tabindex="0" data-tip="{&quot;t&quot;:&quot;repeat&quot;,&quot;r&quot;:[[&quot;started at&quot;,&quot;2 min 57 s&quot;,-1],[&quot;took&quot;,&quot;1 min 39 s&quot;,-1],[&quot;requests&quot;,&quot;9&quot;,-1],[&quot;tokens generated&quot;,&quot;1,800&quot;,-1]]}" data-href="#repeat"><title>repeat: started at 2 min 57 s; took 1 min 39 s; requests 9; tokens generated 1,800</title><rect class="hit" x="642.7" y="46" width="330.4" height="30"/><rect class="span0" x="642.7" y="46" width="330.4" height="30"/><text class="spant" x="648.7" y="65">repeat</text></g><g class="hov span" tabindex="0" data-tip="{&quot;t&quot;:&quot;structured&quot;,&quot;r&quot;:[[&quot;started at&quot;,&quot;4 min 36 s&quot;,-1],[&quot;took&quot;,&quot;22 s&quot;,-1],[&quot;requests&quot;,&quot;3&quot;,-1],[&quot;tokens generated&quot;,&quot;493&quot;,-1]]}" data-href="#structured"><title>structured: started at 4 min 36 s; took 22 s; requests 3; tokens generated 493</title><rect class="hit" x="974.6" y="46" width="71.7" height="30"/><rect class="span1" x="974.6" y="46" width="71.7" height="30"/></g><text class="t" x="974.6" y="39">structured</text><line class="ax" x1="1010.5" y1="42" x2="1010.5" y2="46"/><g class="hov span" tabindex="0" data-tip="{&quot;t&quot;:&quot;tool-calls&quot;,&quot;r&quot;:[[&quot;started at&quot;,&quot;4 min 58 s&quot;,-1],[&quot;took&quot;,&quot;20 s&quot;,-1],[&quot;requests&quot;,&quot;9&quot;,-1],[&quot;tokens generated&quot;,&quot;475&quot;,-1]]}" data-href="#tool-calls"><title>tool-calls: started at 4 min 58 s; took 20 s; requests 9; tokens generated 475</title><rect class="hit" x="1047.9" y="46" width="64.6" height="30"/><rect class="span0" x="1047.9" y="46" width="64.6" height="30"/></g><text class="t" x="1047.9" y="39">tool-calls</text><line class="ax" x1="1080.2" y1="42" x2="1080.2" y2="46"/><line class="ax" x1="50" y1="76" x2="50" y2="81"/><text class="t" x="50" y="93">0 min</text><line class="ax" x1="251.1" y1="76" x2="251.1" y2="81"/><text class="t" x="251.1" y="93" text-anchor="middle">1 min</text><line class="ax" x1="452.3" y1="76" x2="452.3" y2="81"/><text class="t" x="452.3" y="93" text-anchor="middle">2 min</text><line class="ax" x1="653.4" y1="76" x2="653.4" y2="81"/><text class="t" x="653.4" y="93" text-anchor="middle">3 min</text><line class="ax" x1="854.6" y1="76" x2="854.6" y2="81"/><text class="t" x="854.6" y="93" text-anchor="middle">4 min</text><line class="ax" x1="1055.7" y1="76" x2="1055.7" y2="81"/><text class="t" x="1055.7" y="93" text-anchor="middle">5 min</text></svg></figure><p class="hint" hidden>Point at a scenario for its numbers and click it to go there; point at the power trace for the readings at that moment.</p></section><section class="sc" id="quality"><h2><span class="ttl">Answer quality (greedy, one checkable answer per question)</span> <code>quality</code></h2><p class="about">Thirty questions with one right answer in five categories, and four on facts planted across an 8K-token document: the share answered correctly.</p><p class="meta">1 min 28 s · 34 requests</p><div class="miss" id="quality-misses"><div class="mbar"><b>✗ 1 wrong answer of 34 asked</b></div><ol><li><div class="mq"><code>code-while</code><span>code</span></div><pre>What does this Python program print?
+
+n, steps = 27, 0
+while n != 1:
+    n = n // 2 if n % 2 == 0 else 3 * n + 1
+    steps += 1
+    if steps == 10:
+        break
+print(n)</pre><dl><dt>expected</dt><dd class="want">214</dd><dt>answer given</dt><dd class="got">71</dd></dl></li></ol></div><div class="charts"><figure><figcaption>Questions answered correctly</figcaption><svg class="ch" viewBox="0 0 560 148" role="img" aria-label="dots"><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;arithmetic&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;6 of 6&quot;,-1],[&quot;in order&quot;,&quot;✓✓✓✓✓✓&quot;,-1]]}"><title>arithmetic: yes 6 of 6; in order ✓✓✓✓✓✓</title><rect class="hit" x="0" y="2" width="560" height="24"/><text class="t" x="65" y="18" text-anchor="end">arithmetic</text><circle class="yes" cx="81" cy="14" r="5"/><circle class="yes" cx="97" cy="14" r="5"/><circle class="yes" cx="113" cy="14" r="5"/><circle class="yes" cx="129" cy="14" r="5"/><circle class="yes" cx="145" cy="14" r="5"/><circle class="yes" cx="161" cy="14" r="5"/><text class="v" x="179" y="18">6/6</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;reasoning&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;6 of 6&quot;,-1],[&quot;in order&quot;,&quot;✓✓✓✓✓✓&quot;,-1]]}"><title>reasoning: yes 6 of 6; in order ✓✓✓✓✓✓</title><rect class="hit" x="0" y="26" width="560" height="24"/><text class="t" x="65" y="42" text-anchor="end">reasoning</text><circle class="yes" cx="81" cy="38" r="5"/><circle class="yes" cx="97" cy="38" r="5"/><circle class="yes" cx="113" cy="38" r="5"/><circle class="yes" cx="129" cy="38" r="5"/><circle class="yes" cx="145" cy="38" r="5"/><circle class="yes" cx="161" cy="38" r="5"/><text class="v" x="179" y="42">6/6</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;code&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;5 of 6&quot;,-1],[&quot;in order&quot;,&quot;✓✓✓✓✓✗&quot;,-1],[&quot;wrong&quot;,&quot;code-while&quot;,-1]]}"><title>code: yes 5 of 6; in order ✓✓✓✓✓✗; wrong code-while</title><rect class="hit" x="0" y="50" width="560" height="24"/><text class="t" x="65" y="66" text-anchor="end">code</text><circle class="yes" cx="81" cy="62" r="5"/><circle class="yes" cx="97" cy="62" r="5"/><circle class="yes" cx="113" cy="62" r="5"/><circle class="yes" cx="129" cy="62" r="5"/><circle class="yes" cx="145" cy="62" r="5"/><circle class="no" cx="161" cy="62" r="5"/><text class="v" x="179" y="66">5/6</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;extraction&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;6 of 6&quot;,-1],[&quot;in order&quot;,&quot;✓✓✓✓✓✓&quot;,-1]]}"><title>extraction: yes 6 of 6; in order ✓✓✓✓✓✓</title><rect class="hit" x="0" y="74" width="560" height="24"/><text class="t" x="65" y="90" text-anchor="end">extraction</text><circle class="yes" cx="81" cy="86" r="5"/><circle class="yes" cx="97" cy="86" r="5"/><circle class="yes" cx="113" cy="86" r="5"/><circle class="yes" cx="129" cy="86" r="5"/><circle class="yes" cx="145" cy="86" r="5"/><circle class="yes" cx="161" cy="86" r="5"/><text class="v" x="179" y="90">6/6</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;format&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;6 of 6&quot;,-1],[&quot;in order&quot;,&quot;✓✓✓✓✓✓&quot;,-1]]}"><title>format: yes 6 of 6; in order ✓✓✓✓✓✓</title><rect class="hit" x="0" y="98" width="560" height="24"/><text class="t" x="65" y="114" text-anchor="end">format</text><circle class="yes" cx="81" cy="110" r="5"/><circle class="yes" cx="97" cy="110" r="5"/><circle class="yes" cx="113" cy="110" r="5"/><circle class="yes" cx="129" cy="110" r="5"/><circle class="yes" cx="145" cy="110" r="5"/><circle class="yes" cx="161" cy="110" r="5"/><text class="v" x="179" y="114">6/6</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;context&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;4 of 4&quot;,-1],[&quot;in order&quot;,&quot;✓✓✓✓&quot;,-1]]}"><title>context: yes 4 of 4; in order ✓✓✓✓</title><rect class="hit" x="0" y="122" width="560" height="24"/><text class="t" x="65" y="138" text-anchor="end">context</text><circle class="yes" cx="81" cy="134" r="5"/><circle class="yes" cx="97" cy="134" r="5"/><circle class="yes" cx="113" cy="134" r="5"/><circle class="yes" cx="129" cy="134" r="5"/><text class="v" x="179" y="138">4/4</text></g></svg></figure></div><div class="tbl"><div class="tbar"><span>the median of each row's samples</span></div><div class="tscroll"><table><thead><tr><th class="l">category</th><th>correct</th><th>score %</th></tr></thead><tbody><tr><td class="l">arithmetic</td><td>6/6</td><td>-</td></tr><tr><td class="l">reasoning</td><td>6/6</td><td>-</td></tr><tr><td class="l">code</td><td>5/6</td><td>-</td></tr><tr><td class="l">extraction</td><td>6/6</td><td>-</td></tr><tr><td class="l">format</td><td>6/6</td><td>-</td></tr><tr><td class="l">context</td><td>4/4</td><td>-</td></tr><tr><td class="l">all</td><td>-</td><td>97.1</td></tr></tbody></table></div></div></section><section class="sc" id="needle"><h2><span class="ttl">A fact stated once in a long document (found = 1)</span> <code>needle</code></h2><p class="about">A passphrase sentence at 35 % of a 32K to 250K-token document, asked for at the end: found or not. The check for lossy long-context settings.</p><p class="meta">1 min 29 s · 1 requests</p><div class="charts"><figure><figcaption>Passphrase found by document depth</figcaption><svg class="ch" viewBox="0 0 560 28" role="img" aria-label="dots"><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;32,000&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>32,000: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="2" width="560" height="24"/><text class="t" x="39.8" y="18" text-anchor="end">32,000</text><circle class="yes" cx="55.8" cy="14" r="5"/><text class="v" x="73.8" y="18">1/1</text></g></svg></figure></div><div class="tbl"><div class="tbar"><span>the median of each row's samples</span></div><div class="tscroll"><table><thead><tr><th class="l">depth</th><th>found</th><th>prompt tokens</th><th>TTFT ms</th><th>prefill tok/s</th></tr></thead><tbody><tr><td class="l">32,000</td><td>1/1</td><td>32,360</td><td>71,982</td><td>448</td></tr></tbody></table></div></div><ul class="notes"><li>skipped (past the endpoint's context of 40,960 tokens): 128,000, 250,000</li></ul></section><section class="sc" id="repeat"><h2><span class="ttl">The same request again (identical = 1)</span> <code>repeat</code></h2><p class="about">One request sent three times, greedy and sampled with a seed, and a 16K-token document computed once and then continued from the prefix cache: are the replies identical?</p><p class="meta">1 min 39 s · 9 requests</p><div class="charts"><figure><figcaption>Repeats identical to the first reply</figcaption><svg class="ch" viewBox="0 0 560 76" role="img" aria-label="dots"><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;greedy&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;2 of 2&quot;,-1],[&quot;in order&quot;,&quot;✓✓&quot;,-1]]}"><title>greedy: yes 2 of 2; in order ✓✓</title><rect class="hit" x="0" y="2" width="560" height="24"/><text class="t" x="178.4" y="18" text-anchor="end">greedy</text><circle class="yes" cx="194.4" cy="14" r="5"/><circle class="yes" cx="210.4" cy="14" r="5"/><text class="v" x="228.4" y="18">2/2</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;sampled, one seed&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;2 of 2&quot;,-1],[&quot;in order&quot;,&quot;✓✓&quot;,-1]]}"><title>sampled, one seed: yes 2 of 2; in order ✓✓</title><rect class="hit" x="0" y="26" width="560" height="24"/><text class="t" x="178.4" y="42" text-anchor="end">sampled, one seed</text><circle class="yes" cx="194.4" cy="38" r="5"/><circle class="yes" cx="210.4" cy="38" r="5"/><text class="v" x="228.4" y="42">2/2</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;greedy, 16,000 tokens (then from the cache)&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;2 of 2&quot;,-1],[&quot;in order&quot;,&quot;✓✓&quot;,-1]]}"><title>greedy, 16,000 tokens (then from the cache): yes 2 of 2; in order ✓✓</title><rect class="hit" x="0" y="50" width="560" height="24"/><text class="t" x="178.4" y="66" text-anchor="end">greedy, 16,000 tokens (then…</text><circle class="yes" cx="194.4" cy="62" r="5"/><circle class="yes" cx="210.4" cy="62" r="5"/><text class="v" x="228.4" y="66">2/2</text></g></svg></figure></div><div class="tbl"><div class="tbar"><span>the median of each row's samples</span></div><div class="tscroll"><table><thead><tr><th class="l">case</th><th>identical</th></tr></thead><tbody><tr><td class="l">greedy</td><td>2/2</td></tr><tr><td class="l">sampled, one seed</td><td>2/2</td></tr><tr><td class="l">greedy, 16,000 tokens (then from the cache)</td><td>2/2</td></tr></tbody></table></div></div></section><section class="sc" id="structured"><h2><span class="ttl">JSON-schema constrained output</span> <code>structured</code></h2><p class="about">A reply constrained to a JSON schema: decode tok/s, TTFT, and whether the reply parses as the schema's object.</p><p class="meta">22 s · 3 requests</p><div class="charts"><figure><figcaption>Replies that parse as the schema's object</figcaption><svg class="ch" viewBox="0 0 560 28" role="img" aria-label="dots"><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;catalogue&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;3 of 3&quot;,-1],[&quot;in order&quot;,&quot;✓✓✓&quot;,-1]]}"><title>catalogue: yes 3 of 3; in order ✓✓✓</title><rect class="hit" x="0" y="2" width="560" height="24"/><text class="t" x="58.7" y="18" text-anchor="end">catalogue</text><circle class="yes" cx="74.7" cy="14" r="5"/><circle class="yes" cx="90.7" cy="14" r="5"/><circle class="yes" cx="106.7" cy="14" r="5"/><text class="v" x="124.7" y="18">3/3</text></g></svg></figure></div><div class="tbl"><div class="tbar"><span>the median of each row's samples</span></div><div class="tscroll"><table><thead><tr><th class="l">schema</th><th>decode tok/s</th><th>TTFT ms</th><th>tok/update</th><th>valid JSON</th></tr></thead><tbody><tr><td class="l">catalogue</td><td>23.8</td><td>3.99</td><td>1</td><td>3/3</td></tr></tbody></table></div></div></section><section class="sc" id="tool-calls"><h2><span class="ttl">An agent's tool calls (function calling, greedy)</span> <code>tool-calls</code></h2><p class="about">Tasks that need one of five tools (or none), the tools sent as an agent sends them: whether the right function was called with arguments that hold the task's values, the time until the call is complete, and whether the answer after the tool's result uses it.</p><p class="meta">20 s · 9 requests</p><div class="charts"><figure><figcaption>The right function called (none where none was needed)</figcaption><svg class="ch" viewBox="0 0 560 148" role="img" aria-label="dots"><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;read-file&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;0 of 1&quot;,-1],[&quot;in order&quot;,&quot;✗&quot;,-1]]}"><title>read-file: yes 0 of 1; in order ✗</title><rect class="hit" x="0" y="2" width="560" height="24"/><text class="t" x="71.3" y="18" text-anchor="end">read-file</text><circle class="no" cx="87.3" cy="14" r="5"/><text class="v" x="105.3" y="18">0/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;search-code&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>search-code: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="26" width="560" height="24"/><text class="t" x="71.3" y="42" text-anchor="end">search-code</text><circle class="yes" cx="87.3" cy="38" r="5"/><text class="v" x="105.3" y="42">1/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;run-tests&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>run-tests: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="50" width="560" height="24"/><text class="t" x="71.3" y="66" text-anchor="end">run-tests</text><circle class="yes" cx="87.3" cy="62" r="5"/><text class="v" x="105.3" y="66">1/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;weather&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;0 of 1&quot;,-1],[&quot;in order&quot;,&quot;✗&quot;,-1]]}"><title>weather: yes 0 of 1; in order ✗</title><rect class="hit" x="0" y="74" width="560" height="24"/><text class="t" x="71.3" y="90" text-anchor="end">weather</text><circle class="no" cx="87.3" cy="86" r="5"/><text class="v" x="105.3" y="90">0/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;ticket&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>ticket: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="98" width="560" height="24"/><text class="t" x="71.3" y="114" text-anchor="end">ticket</text><circle class="yes" cx="87.3" cy="110" r="5"/><text class="v" x="105.3" y="114">1/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;no-tool&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>no-tool: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="122" width="560" height="24"/><text class="t" x="71.3" y="138" text-anchor="end">no-tool</text><circle class="yes" cx="87.3" cy="134" r="5"/><text class="v" x="105.3" y="138">1/1</text></g></svg></figure><figure><figcaption>The answer right after the tool's result</figcaption><svg class="ch" viewBox="0 0 560 148" role="img" aria-label="dots"><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;read-file&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;0 of 1&quot;,-1],[&quot;in order&quot;,&quot;✗&quot;,-1]]}"><title>read-file: yes 0 of 1; in order ✗</title><rect class="hit" x="0" y="2" width="560" height="24"/><text class="t" x="71.3" y="18" text-anchor="end">read-file</text><circle class="no" cx="87.3" cy="14" r="5"/><text class="v" x="105.3" y="18">0/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;search-code&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>search-code: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="26" width="560" height="24"/><text class="t" x="71.3" y="42" text-anchor="end">search-code</text><circle class="yes" cx="87.3" cy="38" r="5"/><text class="v" x="105.3" y="42">1/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;run-tests&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>run-tests: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="50" width="560" height="24"/><text class="t" x="71.3" y="66" text-anchor="end">run-tests</text><circle class="yes" cx="87.3" cy="62" r="5"/><text class="v" x="105.3" y="66">1/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;weather&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;0 of 1&quot;,-1],[&quot;in order&quot;,&quot;✗&quot;,-1]]}"><title>weather: yes 0 of 1; in order ✗</title><rect class="hit" x="0" y="74" width="560" height="24"/><text class="t" x="71.3" y="90" text-anchor="end">weather</text><circle class="no" cx="87.3" cy="86" r="5"/><text class="v" x="105.3" y="90">0/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;ticket&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>ticket: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="98" width="560" height="24"/><text class="t" x="71.3" y="114" text-anchor="end">ticket</text><circle class="yes" cx="87.3" cy="110" r="5"/><text class="v" x="105.3" y="114">1/1</text></g><g class="hov dot" tabindex="0" data-tip="{&quot;t&quot;:&quot;no-tool&quot;,&quot;r&quot;:[[&quot;yes&quot;,&quot;1 of 1&quot;,-1],[&quot;in order&quot;,&quot;✓&quot;,-1]]}"><title>no-tool: yes 1 of 1; in order ✓</title><rect class="hit" x="0" y="122" width="560" height="24"/><text class="t" x="71.3" y="138" text-anchor="end">no-tool</text><circle class="yes" cx="87.3" cy="134" r="5"/><text class="v" x="105.3" y="138">1/1</text></g></svg></figure><figure><figcaption>Time until the call is complete, and the answer's TTFT after the result <span>· ms</span></figcaption><svg class="ch" viewBox="0 0 560 238" role="img" aria-label="bars"><g class="lg" data-k="0" tabindex="0" role="button" aria-label="show or hide reply"><rect class="hit" x="77.3" y="0" width="50.5" height="16"/><rect class="s0" x="79.3" y="3" width="10" height="10"/><text class="t" x="94.3" y="12">reply</text></g><g class="lg" data-k="1" tabindex="0" role="button" aria-label="show or hide answer TTFT"><rect class="hit" x="139.8" y="0" width="88.3" height="16"/><rect class="s1" x="141.8" y="3" width="10" height="10"/><text class="t" x="156.8" y="12">answer TTFT</text></g><g class="hov bar" tabindex="0" data-tip="{&quot;t&quot;:&quot;task read-file&quot;,&quot;r&quot;:[[&quot;reply&quot;,&quot;2,695 ms&quot;,0]]}"><title>task read-file: reply 2,695 ms</title><rect class="hit" x="0" y="17.5" width="560" height="36"/><text class="t" x="71.3" y="39.5" text-anchor="end">read-file</text><rect class="s0 k0" x="79.3" y="22" width="288.3" height="12"/><text class="v k0" x="373.6" y="32">2,695</text></g><g class="hov bar" tabindex="0" data-tip="{&quot;t&quot;:&quot;task search-code&quot;,&quot;r&quot;:[[&quot;reply&quot;,&quot;2,837 ms&quot;,0],[&quot;answer TTFT&quot;,&quot;498 ms&quot;,1]]}"><title>task search-code: reply 2,837 ms; answer TTFT 498 ms</title><rect class="hit" x="0" y="53.5" width="560" height="36"/><text class="t" x="71.3" y="75.5" text-anchor="end">search-code</text><rect class="s0 k0" x="79.3" y="58" width="303.4" height="12"/><text class="v k0" x="388.7" y="68">2,837</text><rect class="s1 k1" x="79.3" y="73" width="53.3" height="12"/><text class="v k1" x="138.6" y="83">498</text></g><g class="hov bar" tabindex="0" data-tip="{&quot;t&quot;:&quot;task run-tests&quot;,&quot;r&quot;:[[&quot;reply&quot;,&quot;1,813 ms&quot;,0],[&quot;answer TTFT&quot;,&quot;493 ms&quot;,1]]}"><title>task run-tests: reply 1,813 ms; answer TTFT 493 ms</title><rect class="hit" x="0" y="89.5" width="560" height="36"/><text class="t" x="71.3" y="111.5" text-anchor="end">run-tests</text><rect class="s0 k0" x="79.3" y="94" width="194" height="12"/><text class="v k0" x="279.3" y="104">1,813</text><rect class="s1 k1" x="79.3" y="109" width="52.8" height="12"/><text class="v k1" x="138.1" y="119">493</text></g><g class="hov bar" tabindex="0" data-tip="{&quot;t&quot;:&quot;task weather&quot;,&quot;r&quot;:[[&quot;reply&quot;,&quot;3,840 ms&quot;,0]]}"><title>task weather: reply 3,840 ms</title><rect class="hit" x="0" y="125.5" width="560" height="36"/><text class="t" x="71.3" y="147.5" text-anchor="end">weather</text><rect class="s0 k0" x="79.3" y="130" width="410.7" height="12"/><text class="v k0" x="496" y="140">3,840</text></g><g class="hov bar" tabindex="0" data-tip="{&quot;t&quot;:&quot;task ticket&quot;,&quot;r&quot;:[[&quot;reply&quot;,&quot;2,206 ms&quot;,0],[&quot;answer TTFT&quot;,&quot;503 ms&quot;,1]]}"><title>task ticket: reply 2,206 ms; answer TTFT 503 ms</title><rect class="hit" x="0" y="161.5" width="560" height="36"/><text class="t" x="71.3" y="183.5" text-anchor="end">ticket</text><rect class="s0 k0" x="79.3" y="166" width="236" height="12"/><text class="v k0" x="321.3" y="176">2,206</text><rect class="s1 k1" x="79.3" y="181" width="53.8" height="12"/><text class="v k1" x="139.1" y="191">503</text></g><g class="hov bar" tabindex="0" data-tip="{&quot;t&quot;:&quot;task no-tool&quot;,&quot;r&quot;:[[&quot;reply&quot;,&quot;512 ms&quot;,0]]}"><title>task no-tool: reply 512 ms</title><rect class="hit" x="0" y="197.5" width="560" height="36"/><text class="t" x="71.3" y="219.5" text-anchor="end">no-tool</text><rect class="s0 k0" x="79.3" y="202" width="54.8" height="12"/><text class="v k0" x="140.1" y="212">512</text></g></svg></figure></div><div class="tbl"><div class="tbar"><span>the median of each row's samples</span></div><div class="tscroll"><table><thead><tr><th class="l">task</th><th>TTFT ms</th><th>reply ms</th><th>right call</th><th>answer right</th><th>valid arguments</th><th>answer TTFT ms</th><th>all right %</th></tr></thead><tbody><tr><td class="l">read-file</td><td>2,191</td><td>2,695</td><td>0/1</td><td>0/1</td><td>-</td><td>-</td><td>-</td></tr><tr><td class="l">search-code</td><td>709</td><td>2,837</td><td>1/1</td><td>1/1</td><td>1/1</td><td>498</td><td>-</td></tr><tr><td class="l">run-tests</td><td>659</td><td>1,813</td><td>1/1</td><td>1/1</td><td>1/1</td><td>493</td><td>-</td></tr><tr><td class="l">weather</td><td>495</td><td>3,840</td><td>0/1</td><td>0/1</td><td>-</td><td>-</td><td>-</td></tr><tr><td class="l">ticket</td><td>709</td><td>2,206</td><td>1/1</td><td>1/1</td><td>1/1</td><td>503</td><td>-</td></tr><tr><td class="l">no-tool</td><td>512</td><td>512</td><td>1/1</td><td>1/1</td><td>-</td><td>-</td><td>-</td></tr><tr><td class="l">all</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>66.7</td></tr></tbody></table></div></div><ul class="notes"><li>read-file: no call, the reply began: I need to open the file first to see what it does.</li><li>weather: no call, the reply began: I don't have access to real-time weather data, so I can't tell you the current temperature in Munich right now.  If you'...</li></ul></section><section id="setup"><h2><span class="ttl">Everything the run recorded</span></h2><dl class="setup"><dt>run</dt><dd>20261228-033217-port-muse</dd><dt>endpoint</dt><dd>http://127.0.0.1:8093/v1</dd><dt>served model</dt><dd>Muse-Glimmer-1.5-30B-INT4</dd><dt>bench ran on</dt><dd>thinkpad</dd><dt>suite</dt><dd>custom</dd><dt>method</dt><dd>version 1</dd><dt>replies</dt><dd>natural: the sampled scenarios' replies end where the model ends them</dd><dt>API extensions</dt><dd>ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics no</dd><dt>bench machine</dt><dd>CachyOS, kernel 7.4.0-3-cachyos, Intel(R) Core(TM) Ultra X9 388H (16 threads), 62 GiB RAM</dd></dl></section></main><footer><span>◆ xenithium-bench · results.json holds every sample behind these charts</span><span>one file, 61.2 KB · no fonts, no network: it opens offline</span></footer><script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  document.querySelectorAll('.hint[hidden]').forEach(hint => { hint.hidden = false; });  // they name what the script adds
+
+  // ---- buttons in the masthead (made here: without the script they would do nothing) ----
+  const tools = document.querySelector('.tools');
+  const button = (label, title) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.textContent = label; b.title = title;
+    if (tools) tools.appendChild(b);
+    return b;
+  };
+
+  // ---- light / dark: the reader's setting unless one is picked; the pick is kept for the next report ----
+  const themeKey = 'xenithium-bench-theme', themes = ['auto', 'light', 'dark'];
+  let theme = 'auto';
+  try { theme = localStorage.getItem(themeKey) || 'auto'; } catch (e) { /* a file page may have no storage */ }
+  const themeButton = button('', 'light, dark, or as the system is set');
+  const applyTheme = () => {
+    if (theme === 'auto') delete root.dataset.theme; else root.dataset.theme = theme;
+    themeButton.textContent = 'theme: ' + theme;
+  };
+  applyTheme();
+  themeButton.addEventListener('click', () => {
+    theme = themes[(themes.indexOf(theme) + 1) % themes.length];
+    try { localStorage.setItem(themeKey, theme); } catch (e) { /* not kept */ }
+    applyTheme();
+  });
+
+  // ---- the decode figure's weighting: every switch shows the pick, the figure and the panel's row follow it; the pick
+  // is kept for the next report ----
+  const mixKey = 'xenithium-bench-mix';
+  const pickMix = (name, keep) => {
+    let found = false;
+    document.querySelectorAll('.mixsw button').forEach(b => { if (b.dataset.mix === name) found = true; });
+    if (!found) return;
+    document.querySelectorAll('.mixsw button').forEach(b => {
+      const on = b.dataset.mix === name;
+      b.setAttribute('aria-pressed', String(on));
+      if (!on) return;
+      const card = b.closest('.mixfig');
+      if (card) { card.querySelector('.mv').textContent = b.dataset.v; card.querySelector('.md').textContent = b.dataset.d; }
+    });
+    document.querySelectorAll('.mixinfo tr[data-mix]').forEach(row => row.classList.toggle('on', row.dataset.mix === name));
+    if (keep) try { localStorage.setItem(mixKey, name); } catch (e) { /* not kept */ }
+  };
+  document.querySelectorAll('.mixsw').forEach(sw => {
+    sw.hidden = false;
+    sw.querySelectorAll('button').forEach(b => b.addEventListener('click', () => pickMix(b.dataset.mix, true)));
+  });
+  try { const kept = localStorage.getItem(mixKey); if (kept) pickMix(kept, false); } catch (e) { /* a file page may have no storage */ }
+
+  // ---- folding the scenarios' sections ----
+  const setFolded = (section, folded) => {
+    section.classList.toggle('folded', folded);
+    const fold = section.querySelector('.fold');
+    if (fold) { fold.setAttribute('aria-expanded', String(!folded)); fold.title = folded ? 'unfold' : 'fold'; }
+  };
+  const scenarios = [...document.querySelectorAll('section.sc')];
+  for (const section of scenarios) {
+    const fold = document.createElement('button');
+    fold.type = 'button'; fold.className = 'fold'; fold.textContent = '\u25BE';
+    fold.setAttribute('aria-expanded', 'true'); fold.title = 'fold';
+    fold.addEventListener('click', () => setFolded(section, !section.classList.contains('folded')));
+    section.querySelector('h2').prepend(fold);
+  }
+  if (scenarios.length) {
+    const foldAll = button('fold all', 'fold or unfold every scenario');
+    foldAll.addEventListener('click', () => {
+      const fold = scenarios.some(s => !s.classList.contains('folded'));
+      scenarios.forEach(s => setFolded(s, fold));
+      foldAll.textContent = fold ? 'unfold all' : 'fold all';
+    });
+  }
+  const reveal = id => {
+    const section = id && document.getElementById(id);
+    if (section && section.classList.contains('folded')) setFolded(section, false);
+  };
+  addEventListener('hashchange', () => reveal(decodeURIComponent(location.hash.slice(1))));
+  reveal(decodeURIComponent(location.hash.slice(1)));
+
+  // ---- the tooltip ----
+  const tip = document.createElement('div');
+  tip.id = 'tip';
+  tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  const escapeText = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  // a series' colour (0, 1, 2 ...), a card's share of the power trace (-2, -3 ...), or none (-1)
+  const swatch = s => (s >= 0 ? '<i class="sw s' + (s % 3) + '"></i>' : s <= -2 ? '<i class="sw a' + ((-2 - s) % 3) + '"></i>' : '');
+  const render = d => {
+    let html = '<b>' + escapeText(d.t) + '</b>';
+    if (d.r && d.r.length) {
+      html += '<dl>';
+      for (const [label, value, series] of d.r) html += '<dt>' + swatch(series) + escapeText(label) + '</dt><dd>' + escapeText(value) + '</dd>';
+      html += '</dl>';
+    }
+    return html;
+  };
+  const place = (x, y) => {
+    const gap = 14, box = tip.getBoundingClientRect();
+    let left = x + gap, top = y + gap;
+    if (left + box.width > innerWidth - 8) left = x - gap - box.width;
+    if (top + box.height > innerHeight - 8) top = y - gap - box.height;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  };
+  const show = (data, x, y) => { tip.innerHTML = render(data); tip.classList.add('on'); place(x, y); };
+  let pointed = null;  // the element whose tip is shown
+  const hide = () => {
+    tip.classList.remove('on');
+    if (pointed) pointed.classList.remove('on');
+    pointed = null;
+  };
+  const tipOf = el => { if (!el.tipData) el.tipData = JSON.parse(el.dataset.tip || el.dataset.trace); return el.tipData; };
+  // a tipped mark's title element would open the browser's own tooltip beside this one: keep its text as the label only
+  document.querySelectorAll('[data-tip] > title').forEach(t => { t.parentNode.setAttribute('aria-label', t.textContent); t.remove(); });
+
+  // the power trace: the readings at the pointer's moment
+  const clockText = s => { const m = Math.floor(s / 60), r = Math.round(s - m * 60); return m ? m + ' min ' + r + ' s' : r + ' s'; };
+  const wattsText = w => (w >= 100 ? Math.round(w).toLocaleString('en-US') : w.toFixed(1)) + ' W';
+  const traceAt = (group, event) => {
+    const d = tipOf(group), matrix = group.ownerSVGElement.getScreenCTM();
+    if (!matrix || !d.p.length) return null;
+    const x = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()).x;
+    const t = ((x - d.x0) / d.w) * d.t;
+    let lo = 0, hi = d.p.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (d.p[mid][0] < t) lo = mid + 1; else hi = mid; }
+    if (lo > 0 && Math.abs(d.p[lo - 1][0] - t) < Math.abs(d.p[lo][0] - t)) lo--;
+    const p = d.p[lo], at = d.x0 + (p[0] / d.t) * d.w, guide = group.querySelector('.tguide');
+    guide.setAttribute('x1', at); guide.setAttribute('x2', at);
+    const span = d.s.find(s => p[0] >= s[1] && p[0] <= s[2]);
+    const rows = [];
+    let total = 0;
+    d.c.forEach((name, card) => { const w = p[2 + card] || 0; total += w; rows.push([name, wattsText(w), -2 - card]); });
+    if (d.c.length > 1) rows.push(['all cards', wattsText(total), -1]);
+    if (p[1] > 0) rows.push(['GPU clock', Math.round(p[1]).toLocaleString('en-US') + ' MHz', -1]);
+    return {t: clockText(p[0]) + (span ? ' \u00b7 ' + span[0] : ''), r: rows};
+  };
+
+  const point = event => {
+    const target = event.target instanceof Element ? event.target : null;
+    const trace = target && target.closest('.trace');
+    if (trace) {
+      const data = traceAt(trace, event);
+      if (!data) return;
+      if (pointed !== trace) hide();
+      pointed = trace;
+      trace.classList.add('on');
+      show(data, event.clientX, event.clientY);
+      return;
+    }
+    const el = target && target.closest('[data-tip]');
+    if (!el) { if (pointed) hide(); return; }
+    if (el !== pointed) { hide(); pointed = el; show(tipOf(el), event.clientX, event.clientY); }
+    else place(event.clientX, event.clientY);
+  };
+  document.addEventListener('pointermove', point);
+  document.addEventListener('pointerdown', point);
+  root.addEventListener('pointerleave', hide);
+  addEventListener('scroll', () => { if (pointed && !pointed.contains(document.activeElement)) hide(); }, {passive: true});
+  document.addEventListener('focusin', event => {
+    const el = event.target instanceof Element ? event.target.closest('[data-tip]') : null;
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    hide();
+    pointed = el;
+    show(tipOf(el), box.left + box.width / 2, box.bottom);
+  });
+  document.addEventListener('focusout', hide);
+
+  // ---- a chart's legend shows or hides its series; a span of the timeline goes to its scenario ----
+  const toggle = entry => {
+    const off = entry.classList.toggle('off');
+    entry.setAttribute('aria-pressed', String(!off));
+    entry.ownerSVGElement.querySelectorAll('.k' + entry.dataset.k).forEach(mark => mark.classList.toggle('hid', off));
+  };
+  const activate = (el, run) => {
+    el.addEventListener('click', run);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } });
+  };
+  document.querySelectorAll('.lg').forEach(entry => { entry.setAttribute('aria-pressed', 'true'); activate(entry, () => toggle(entry)); });
+  document.querySelectorAll('[data-href]').forEach(el => activate(el, () => { reveal(el.dataset.href.slice(1)); location.hash = el.dataset.href; }));
+
+  // ---- the navigation marks the section in view ----
+  const strip = document.querySelector('nav .links');
+  const links = new Map([...document.querySelectorAll('nav .links a')].map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  if (strip && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const link = entry.isIntersecting && links.get(entry.target.id);
+        if (!link) continue;
+        links.forEach(a => a.classList.remove('on'));
+        link.classList.add('on');
+        const l = link.getBoundingClientRect(), s = strip.getBoundingClientRect();
+        strip.scrollBy({left: l.left - s.left - s.width / 2 + l.width / 2, behavior: 'smooth'});
+      }
+    }, {rootMargin: '-30% 0px -65% 0px'});
+    document.querySelectorAll('main section[id]').forEach(section => observer.observe(section));
+  }
+
+  // ---- tables: sort by a column (numbers by value: "41.5 / 900" by its median, "2/3" by its yes count), copy ----
+  const numberIn = text => { const m = text.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
+  document.querySelectorAll('.tbl').forEach(box => {
+    const table = box.querySelector('table'), body = table && table.tBodies[0];
+    if (!body || !table.tHead) return;
+    [...body.rows].forEach((row, i) => { row.dataset.order = i; });
+    const heads = [...table.tHead.rows[0].cells];
+    heads.forEach((th, column) => {
+      th.classList.add('sortable'); th.tabIndex = 0; th.title = 'sort by this column';
+      activate(th, () => {
+        const next = {none: 'ascending', ascending: 'descending', descending: 'none'}[th.getAttribute('aria-sort') || 'none'];
+        heads.forEach(h => h.removeAttribute('aria-sort'));
+        const rows = [...body.rows];
+        const text = row => (row.cells[column] ? row.cells[column].textContent : '');
+        if (next === 'none') rows.sort((a, b) => a.dataset.order - b.dataset.order);
+        else {
+          th.setAttribute('aria-sort', next);
+          // a cell without a figure ("-": not measured) stays below the others in either direction
+          const blank = row => ['', '-'].includes(text(row).trim());
+          rows.sort((a, b) => {
+            if (blank(a) !== blank(b)) return blank(a) ? 1 : -1;
+            const x = numberIn(text(a)), y = numberIn(text(b));
+            const order = Number.isNaN(x) || Number.isNaN(y) ? text(a).localeCompare(text(b)) : x - y;
+            return next === 'ascending' ? order : -order;
+          });
+        }
+        rows.forEach(row => body.appendChild(row));
+      });
+    });
+    const bar = box.querySelector('.tbar');
+    if (!bar) return;
+    const copy = document.createElement('button');
+    copy.type = 'button'; copy.className = 'btn copy'; copy.textContent = 'copy';
+    copy.title = 'copy the table as tab-separated text (pastes into a spreadsheet as columns)';
+    copy.addEventListener('click', () => {
+      const tsv = [...table.rows].map(row => [...row.cells].map(c => c.textContent.trim()).join('\t')).join('\n');
+      const done = ok => { copy.textContent = ok ? 'copied' : 'copy failed'; setTimeout(() => { copy.textContent = 'copy'; }, 1200); };
+      const fallback = () => {
+        const area = document.createElement('textarea');
+        area.value = tsv; area.style.position = 'fixed'; area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        area.remove();
+        done(ok);
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(tsv).then(() => done(true), fallback);
+      else fallback();
+    });
+    bar.appendChild(copy);
+  });
+})();
+(() => {
+  // ---- the "run this yourself" commands: a copy button on each ----
+  const put = (text, done) => {
+    const fallback = () => {
+      const area = document.createElement('textarea');
+      area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.remove();
+      done(ok);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback);
+    else fallback();
+  };
+  document.querySelectorAll('pre.cmd').forEach(pre => {
+    const box = document.createElement('div');
+    box.className = 'cmdbox';
+    pre.replaceWith(box);
+    box.appendChild(pre);
+    const copy = document.createElement('button');
+    copy.type = 'button'; copy.className = 'btn copy'; copy.textContent = 'copy';
+    copy.title = 'copy the command';
+    copy.addEventListener('click', () => put(pre.textContent, ok => {
+      copy.textContent = ok ? 'copied' : 'copy failed';
+      setTimeout(() => { copy.textContent = 'copy'; }, 1200);
+    }));
+    box.appendChild(copy);
+  });
+})();
+</script></body></html>

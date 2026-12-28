@@ -1,0 +1,268 @@
+=== chain INKLING start 2026-12-28 10:50:47, inkling-1228-1051, steps: port bline blinedblaze portserve bline2, passes: 2; on battery, battery 87%; MemAvailable 26.4 GiB ===
+inkling-1228-1051 port: exit 0, 10:50:47 to 11:04:36; on battery, battery 81%; MemAvailable 32.6 GiB
+--- the port's decode runs and bench rows ---
+port off.prose: exit 0 in 43 s; ; GPUActive 1.69 GiB, pool 21.64 GiB, MemAvailable 31.19 GiB
+port off.code: exit 0 in 52 s; ; GPUActive 1.69 GiB, pool 21.64 GiB, MemAvailable 31.16 GiB
+port off.cjk: exit 0 in 40 s; ; GPUActive 1.66 GiB, pool 21.65 GiB, MemAvailable 31.38 GiB
+port mtp.prose: exit 0 in 27 s; ; GPUActive 1.69 GiB, pool 21.64 GiB, MemAvailable 31.41 GiB
+port mtp.code: exit 0 in 36 s; ; GPUActive 1.66 GiB, pool 21.65 GiB, MemAvailable 31.27 GiB
+port mtp.cjk: exit 0 in 34 s; ; GPUActive 1.69 GiB, pool 21.64 GiB, MemAvailable 31.27 GiB
+port dflash.prose: exit 0 in 51 s; ; GPUActive 1.69 GiB, pool 21.29 GiB, MemAvailable 31.63 GiB
+port dflash.code: exit 0 in 30 s; ; GPUActive 1.69 GiB, pool 21.29 GiB, MemAvailable 31.81 GiB
+port dflash.cjk: exit 0 in 44 s; ; GPUActive 1.69 GiB, pool 21.29 GiB, MemAvailable 31.74 GiB
+port uncapped.prose: exit 0; ; GPUActive 1.69 GiB, pool 21.64 GiB, MemAvailable 31.20 GiB
+port off.long: exit 0 in 31 s; ; GPUActive 1.69 GiB, pool 21.64 GiB, MemAvailable 31.38 GiB
+port off.long32k: exit 0 in 79 s; ; GPUActive 1.66 GiB, pool 21.66 GiB, MemAvailable 31.53 GiB
+port bench.bf16: exit 0 in 99 s; ; GPUActive 1.69 GiB, pool 20.65 GiB, MemAvailable 32.64 GiB
+port bench.int8: exit 0 in 97 s; ; GPUActive 1.69 GiB, pool 20.72 GiB, MemAvailable 32.63 GiB
+inkling-1228-1051 bline: exit 0, 11:04:36 to 11:14:26; on battery, battery 75%; MemAvailable 33.7 GiB
+--- bline.plain.log: 46 lines; its lines on the budget, the plan, the drafter ---
+5:inkling2: loading /home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/B70-B60-NVFP4-MXFP8-Q8 on Intel(R) Arc(TM) B390 GPU (58.07 GiB, 96 EUs, kv=int8, l2_stream=0, dense=i8+wr_bf16)
+6:inkling2: allocating KV cache (int8, 1 slots x 131072 ctx, 2.111 GiB total: 0.079 GiB local + 2.031 GiB global)
+9:engine: 1 running, 0 waiting; 122 decode steps median 49.84 ms p90 54.95; prefill 100 tokens in 2 calls at 226 tok/s; host RSS 0.4 GiB, 33.8 / 62.2 GiB free
+10:engine: 1 running, 0 waiting; 121 decode steps median 50.89 ms p90 67.13; prefill 76 tokens in 1 calls at 316 tok/s; host RSS 0.4 GiB, 33.8 / 62.2 GiB free
+11:engine: 1 running, 0 waiting; 122 decode steps median 55.00 ms p90 58.99; prefill 46 tokens in 1 calls at 203 tok/s; host RSS 0.4 GiB, 33.9 / 62.2 GiB free
+12:engine: 1 running, 0 waiting; 24 decode steps median 54.33 ms p90 59.05; prefill 3940 tokens in 4 calls at 665 tok/s; host RSS 0.4 GiB, 33.8 / 62.2 GiB free
+13:engine: 1 running, 0 waiting; 14 decode steps median 58.35 ms p90 62.92; prefill 5120 tokens in 5 calls at 647 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+14:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 7168 tokens in 7 calls at 646 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+15:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 6144 tokens in 6 calls at 580 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+16:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 6144 tokens in 6 calls at 516 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+17:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 5120 tokens in 5 calls at 511 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+18:engine: 0 running, 0 waiting; 15 decode steps median 59.45 ms p90 62.11; prefill 4216 tokens in 6 calls at 475 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+19:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 5086 tokens in 7 calls at 431 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+20:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 5120 tokens in 5 calls at 430 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+inkling-1228-1051 blinedblaze: exit 0, 11:14:26 to 11:16:44; on battery, battery 74%; MemAvailable 33.6 GiB
+--- bline.dblaze.log: 12 lines; its lines on the budget, the plan, the drafter ---
+5:inkling2: loading /home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/B70-B60-NVFP4-MXFP8-Q8 on Intel(R) Arc(TM) B390 GPU (58.07 GiB, 96 EUs, kv=int8, l2_stream=0, dense=i8+wr_bf16)
+6:inkling2: native DFlare drafter loaded (/home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/DBlaze-FT-V4/mtp.safetensors, depth=5, weights=int4-w4g128, shared_lm_head=1)
+7:inkling2: allocating KV cache (int8, 1 slots x 131072 ctx, 2.111 GiB total: 0.079 GiB local + 2.031 GiB global)
+10:engine: 1 running, 0 waiting; 36 decode steps median 111.93 ms p90 122.27; prefill 176 tokens in 3 calls at 239 tok/s; host RSS 0.5 GiB, 33.1 / 62.2 GiB free
+11:engine: 1 running, 0 waiting; 60 decode steps median 112.08 ms p90 122.49; prefill 46 tokens in 1 calls at 209 tok/s; host RSS 0.5 GiB, 33.2 / 62.2 GiB free
+inkling-1228-1051 portserve: exit 0, 11:16:44 to 11:19:42; on battery, battery 73%; MemAvailable 31.9 GiB
+--- serve.off.log: 42 lines; its lines on the budget, the plan, the drafter ---
+5:prefix cache: 4 GiB pinned system RAM (explicit), allocated in 292 ms
+12:b70-serve: ready on http://127.0.0.1:8093 - model Inkling-2-Mini; parallel 1 card; speculative decoding off; context 40960 ids; prefix cache 4 GiB of system RAM
+--- serve.dflash.log: 36 lines; its lines on the budget, the plan, the drafter ---
+5:prefix cache: 4 GiB pinned system RAM (explicit), allocated in 388 ms
+8:card: model 17.915 GB, kv 2.013 GB, decode state 0.032 GB, prefill scratch 2.283 GB, int8 0.000 GB, drafter 0.470 GB, total 22.713 GB of 38.655 GB
+10:spec: DFlash 2 (packed int4 g64) from /home/smart/local/models/Inkling-2-Mini-DFlash2-W4A16-g64-AutoRound/, up to 7 drafts a step (the K a request's acceptance picks), 0.47 GB of card memory; prompt lookup inside it on
+12:b70-serve: Inkling-2-Mini on http://127.0.0.1:8093, Inkling 2 Mini (inkling2 chat format), 1 card, max_len 40960, eos [200006], prefill l0 (chunk 4096), spec DFlash 2 (packed int4 g64), kv cache bf16
+13:b70-serve: ready on http://127.0.0.1:8093 - model Inkling-2-Mini; parallel 1 card; speculative decoding dflash, K <= 7 adaptive per request, lookup inside dflash; context 40960 ids; prefix cache 4 GiB of system RAM
+inkling-1228-1051 bline2: exit 0, 11:19:42 to 11:32:39; on battery, battery 63%; MemAvailable 33.9 GiB
+--- bline.decode.log: 73 lines; its lines on the budget, the plan, the drafter ---
+5:inkling2: loading /home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/B70-B60-NVFP4-MXFP8-Q8 on Intel(R) Arc(TM) B390 GPU (58.07 GiB, 96 EUs, kv=int8, l2_stream=0, dense=i8+wr_bf16)
+6:inkling2: allocating KV cache (int8, 1 slots x 131072 ctx, 2.111 GiB total: 0.079 GiB local + 2.031 GiB global)
+9:engine: 0 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4112 tokens in 7 calls at 402 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+10:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 5120 tokens in 5 calls at 427 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+11:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 5120 tokens in 5 calls at 426 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+12:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4096 tokens in 4 calls at 405 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+13:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4096 tokens in 4 calls at 369 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+14:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4096 tokens in 4 calls at 378 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+15:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4096 tokens in 4 calls at 359 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+16:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4096 tokens in 4 calls at 354 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+17:engine: 0 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 3316 tokens in 5 calls at 317 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+18:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4388 tokens in 10 calls at 390 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+19:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4980 tokens in 5 calls at 439 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+20:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 5120 tokens in 5 calls at 428 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+inkling-1228-1051-p2 bline: exit 0, 11:32:39 to 11:40:42; on battery, battery 58%; MemAvailable 33.7 GiB
+--- bline.plain.log: 36 lines; its lines on the budget, the plan, the drafter ---
+5:inkling2: loading /home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/B70-B60-NVFP4-MXFP8-Q8 on Intel(R) Arc(TM) B390 GPU (58.07 GiB, 96 EUs, kv=int8, l2_stream=0, dense=i8+wr_bf16)
+6:inkling2: allocating KV cache (int8, 1 slots x 131072 ctx, 2.111 GiB total: 0.079 GiB local + 2.031 GiB global)
+9:engine: 1 running, 0 waiting; 111 decode steps median 53.03 ms p90 70.60; prefill 100 tokens in 2 calls at 239 tok/s; host RSS 0.4 GiB, 33.8 / 62.2 GiB free
+10:engine: 1 running, 0 waiting; 118 decode steps median 55.08 ms p90 65.26; prefill 76 tokens in 1 calls at 291 tok/s; host RSS 0.4 GiB, 33.8 / 62.2 GiB free
+11:engine: 1 running, 0 waiting; 122 decode steps median 54.25 ms p90 58.20; prefill 46 tokens in 1 calls at 206 tok/s; host RSS 0.4 GiB, 33.8 / 62.2 GiB free
+12:engine: 1 running, 0 waiting; 38 decode steps median 49.65 ms p90 53.72; prefill 3940 tokens in 4 calls at 645 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+13:engine: 1 running, 0 waiting; 14 decode steps median 54.28 ms p90 58.83; prefill 5120 tokens in 5 calls at 699 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+14:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 6144 tokens in 6 calls at 611 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+15:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 6144 tokens in 6 calls at 546 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+16:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 6144 tokens in 6 calls at 565 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+17:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 6144 tokens in 6 calls at 531 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+18:engine: 1 running, 0 waiting; 9 decode steps median 65.65 ms p90 74.34; prefill 4166 tokens in 5 calls at 441 tok/s; host RSS 0.5 GiB, 33.8 / 62.2 GiB free
+19:engine: 1 running, 0 waiting; 6 decode steps median 66.88 ms p90 70.96; prefill 3244 tokens in 6 calls at 420 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+20:engine: 1 running, 0 waiting; 0 decode steps median 0.00 ms p90 0.00; prefill 4964 tokens in 5 calls at 443 tok/s; host RSS 0.5 GiB, 33.7 / 62.2 GiB free
+inkling-1228-1051-p2 blinedblaze: exit 0, 11:40:42 to 11:42:40; on battery, battery 57%; MemAvailable 33.7 GiB
+--- bline.dblaze.log: 12 lines; its lines on the budget, the plan, the drafter ---
+5:inkling2: loading /home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/B70-B60-NVFP4-MXFP8-Q8 on Intel(R) Arc(TM) B390 GPU (58.07 GiB, 96 EUs, kv=int8, l2_stream=0, dense=i8+wr_bf16)
+6:inkling2: native DFlare drafter loaded (/home/smart/local/models/b-line/B-Line-Mini-Inkling-2-Mini/DBlaze-FT-V4/mtp.safetensors, depth=5, weights=int4-w4g128, shared_lm_head=1)
+7:inkling2: allocating KV cache (int8, 1 slots x 131072 ctx, 2.111 GiB total: 0.079 GiB local + 2.031 GiB global)
+10:engine: 1 running, 0 waiting; 37 decode steps median 111.78 ms p90 125.02; prefill 176 tokens in 3 calls at 252 tok/s; host RSS 0.5 GiB, 33.3 / 62.2 GiB free
+11:engine: 1 running, 0 waiting; 60 decode steps median 107.00 ms p90 136.96; prefill 46 tokens in 1 calls at 223 tok/s; host RSS 0.5 GiB, 33.3 / 62.2 GiB free
+inkling-1228-1051-p2 portserve: exit 0, 11:42:40 to 11:45:36; on battery, battery 56%; MemAvailable 31.9 GiB
+--- serve.off.log: 42 lines; its lines on the budget, the plan, the drafter ---
+5:prefix cache: 4 GiB pinned system RAM (explicit), allocated in 395 ms
+12:b70-serve: ready on http://127.0.0.1:8093 - model Inkling-2-Mini; parallel 1 card; speculative decoding off; context 40960 ids; prefix cache 4 GiB of system RAM
+--- serve.dflash.log: 36 lines; its lines on the budget, the plan, the drafter ---
+5:prefix cache: 4 GiB pinned system RAM (explicit), allocated in 362 ms
+8:card: model 17.915 GB, kv 2.013 GB, decode state 0.032 GB, prefill scratch 2.283 GB, int8 0.000 GB, drafter 0.470 GB, total 22.713 GB of 38.655 GB
+10:spec: DFlash 2 (packed int4 g64) from /home/smart/local/models/Inkling-2-Mini-DFlash2-W4A16-g64-AutoRound/, up to 7 drafts a step (the K a request's acceptance picks), 0.47 GB of card memory; prompt lookup inside it on
+12:b70-serve: Inkling-2-Mini on http://127.0.0.1:8093, Inkling 2 Mini (inkling2 chat format), 1 card, max_len 40960, eos [200006], prefill l0 (chunk 4096), spec DFlash 2 (packed int4 g64), kv cache bf16
+13:b70-serve: ready on http://127.0.0.1:8093 - model Inkling-2-Mini; parallel 1 card; speculative decoding dflash, K <= 7 adaptive per request, lookup inside dflash; context 40960 ids; prefix cache 4 GiB of system RAM
+inkling-1228-1051-p2 report: exit 0
+report: exit 0
+kernel GPU fault lines since the start: 0
+=== chain INKLING end 2026-12-28 11:45:37, on battery, battery 56% ===
+=== decode speed, tok/s: greedy ids after the same prompt (the port's server reads the same text) ===
+prompt    B-Line plain      B-Line DFlare 5   port b70-decode   port dec DSpark   port srv plain    port DFlash 2     B-Line DBlaze-FT-V4
+prose     19.8              39.4              30.0              35.0              22.1              43.3              35.2              
+code      18.2              30.5              31.4              36.1              25.9              48.4              28.9              
+cjk       18.0              11.6              23.2              22.9              25.4              22.5              12.4              
+--- tokens a step: the prompts in the order above ---
+prose      B-Line DFlare 5 4.13 | port DFlash 2 4.57 | B-Line DBlaze-FT-V4 4.00
+code       B-Line DFlare 5 3.20 | port DFlash 2 4.57 | B-Line DBlaze-FT-V4 3.28
+cjk        B-Line DFlare 5 1.33 | port DFlash 2 1.06 (93 without a draft) | B-Line DBlaze-FT-V4 1.33
+--- first token, s ---
+prose      B-Line plain 0.216 | B-Line DFlare 5 0.223 | port srv plain 0.340 | port DFlash 2 0.450 | B-Line DBlaze-FT-V4 0.243
+code       B-Line plain 0.242 | B-Line DFlare 5 0.243 | port srv plain 0.520 | port DFlash 2 0.610 | B-Line DBlaze-FT-V4 0.286
+cjk        B-Line plain 0.228 | B-Line DFlare 5 0.227 | port srv plain 0.300 | port DFlash 2 0.350 | B-Line DBlaze-FT-V4 0.221
+long       B-Line plain 5.926 | port srv plain 2.860
+long32k    B-Line plain 60.067 | port srv plain 27.430
+--- the prompt pass, tok/s ---
+port.bench.bf16    2000: 1486, 8000: 1482, 32000: 1300
+port.bench.int8    2000: 1242, 8000: 1607, 32000: 1411
+bline.plain        long       3940 tokens to the first token in 5.93 s = 665 tok/s
+port srv plain     long       3940 ids read, first token after 2.86 s = 1379 tok/s
+port b70-decode    long       3940 ids to the first id at 1423 tok/s
+bline.plain        long32k    33862 tokens to the first token in 60.07 s = 564 tok/s
+port srv plain     long32k    33862 ids read, first token after 27.43 s = 1235 tok/s
+port b70-decode    long32k    33862 ids to the first id at 1260 tok/s
+
+=== a drafter against the plain run of its engine (greedy: every id the same) ===
+  bline.mtp    prose     against plain: ALIKE ONLY THE FIRST 21 of 128 and 128
+  bline.mtp    code      against plain: ALIKE ONLY THE FIRST 31 of 128 and 128
+  bline.mtp    cjk       against plain: ALIKE ONLY THE FIRST 43 of 128 and 128
+  bline.dblaze prose     against plain: ALIKE ONLY THE FIRST 21 of 128 and 128
+  bline.dblaze code      against plain: identical, 128 ids
+  bline.dblaze cjk       against plain: ALIKE ONLY THE FIRST 46 of 128 and 128
+  serve.dflash prose     against plain: identical, 128 ids
+  serve.dflash code      against plain: identical, 128 ids
+  serve.dflash cjk       against plain: identical, 128 ids
+  port.mtp     prose     against plain: identical, 128 ids
+  port.mtp     code      against plain: identical, 128 ids
+  port.mtp     cjk       against plain: identical, 128 ids
+  port.dflash  prose     against plain: identical, 128 ids
+  port.dflash  code      against plain: identical, 128 ids
+  port.dflash  cjk       against plain: identical, 128 ids
+
+=== the same prompt, token for token: where two runs first differ ===
+prose      bline.plain  against port.off    : the first 21 of 128 and 128 ids alike
+    .... By eight the ferry would be full. By nine the whole town would be moving at the speed of
+    bline.plain: ' people who had somewhere to be.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market
+    port.off: ' gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By ei
+prose      bline.plain  against bline.mtp   : the first 21 of 128 and 128 ids alike
+    .... By eight the ferry would be full. By nine the whole town would be moving at the speed of
+    bline.plain: ' people who had somewhere to be.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market
+    bline.mtp: ' gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By e
+prose      serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+prose      bline.plain  against bline.dblaze: the first 21 of 128 and 128 ids alike
+    .... By eight the ferry would be full. By nine the whole town would be moving at the speed of
+    bline.plain: ' people who had somewhere to be.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market
+    bline.dblaze: ' gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. B
+code       bline.plain  against port.off    : the first 2 of 128 and 128 ids alike
+    ...hi:\n            out.append(hi)\n        else:\n            out.append(v)\n    return out\n\ndef
+    bline.plain: 'def lerp(a, b, t):\n    return a + (b - a) * t\n\ndefdef smoothstep(t):\n    return t * t * (3.0 - 2.0 * t)\n\ndefdef remap(v, in_lo, in_hi, out_lo, out_hi):\n    t = (v - in_lo) / (in_hi - in_lo)\n    t = clamp(
+    port.off: ' lerp(a, b, t):\n    return a + (b - a) * t\n\ndef lerp_color(c1, c2, t):\n    return (\n        lerp(c1[0], c2[0], t),\n        lerp(c1[1], c2[1], t),\n        lerp(c1[2], c2[2], t),\n    )\n\ndef lerp_vec3(v1, v2,
+code       bline.plain  against bline.mtp   : the first 31 of 128 and 128 ids alike
+    ...nd(v)\n    return out\n\ndefdef lerp(a, b, t):\n    return a + (b - a) * t\n\ndefdef smoothstep(
+    bline.plain: 't):\n    return t * t * (3.0 - 2.0 * t)\n\ndefdef remap(v, in_lo, in_hi, out_lo, out_hi):\n    t = (v - in_lo) / (in_hi - in_lo)\n    t = clamp([t], 0.0, 1.0)[0]\n    return out_lo'
+    bline.mtp: 'edge0, edge1, x):\n    t = clamp([x], edge0, edge1)[0]\n    t = (t - edge0) / (edge1 - edge0)\n    return t * t * (3.0 - 2.0 * t)\n\ndefdef remap(value, in_min, in_max, out_min, out_max):\n    t = (value -'
+code       serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+code       bline.plain  against bline.dblaze: the first 128 of 128 and 128 ids alike
+cjk        bline.plain  against port.off    : the first 21 of 128 and 128 ids alike
+    ...<|begin_of_text|>清晨的码头很安静，只能听见缆绳摩擦系缆桩的声音。海鸥在防波堤上换着位置，渡轮正在预热引擎。🌊⛴️\n\n我把行李放在座位上，打开手机看了一眼航班
+    bline.plain: '时间。不是飞机，是渡轮。这种小小的差异，让整个旅程都变得更像一次真实的出发。\n\n第一站是码头。我没有急着买票，而是先走到栏杆边，看海面上的波纹。那种蓝色不是照片里的蓝，而是带着盐味和风的蓝。\n\n我想起上次旅行时，总是把行程塞得满满当当，'
+    port.off: '和船期。时间不多，但足够把心收回来。我想起上次离开这座城市时，也是这样站在码头边，手里攥着一张还没撕开的纸。那张纸后来被风吹进了水里，我却一直记得上面的字。\n\n船员走过来，问我要不要帮忙收一下靠岸的绳子。我说不用，我只是来看'
+cjk        bline.plain  against bline.mtp   : the first 43 of 128 and 128 ids alike
+    ...很安静，只能听见缆绳摩擦系缆桩的声音。海鸥在防波堤上换着位置，渡轮正在预热引擎。🌊⛴️\n\n我把行李放在座位上，打开手机看了一眼航班时间。不是飞机，是渡轮。这种小小的差异，让整个旅程
+    bline.plain: '都变得更像一次真实的出发。\n\n第一站是码头。我没有急着买票，而是先走到栏杆边，看海面上的波纹。那种蓝色不是照片里的蓝，而是带着盐味和风的蓝。\n\n我想起上次旅行时，总是把行程塞得满满当当，'
+    bline.mtp: '的气质都变了。\n\n“你准备好了吗？”我问旁边的人。\n\n“准备好了。”他说，声音很轻。\n\n渡轮缓缓离开码头，岸边的灯光一点点退远。海面很平，像一块被轻轻拉开的银布。我没有急着看风景，而是'
+cjk        serve.off    against serve.dflash: the first 128 of 128 and 128 ids alike
+cjk        bline.plain  against bline.dblaze: the first 46 of 128 and 128 ids alike
+    ...，只能听见缆绳摩擦系缆桩的声音。海鸥在防波堤上换着位置，渡轮正在预热引擎。🌊⛴️\n\n我把行李放在座位上，打开手机看了一眼航班时间。不是飞机，是渡轮。这种小小的差异，让整个旅程都变得
+    bline.plain: '更像一次真实的出发。\n\n第一站是码头。我没有急着买票，而是先走到栏杆边，看海面上的波纹。那种蓝色不是照片里的蓝，而是带着盐味和风的蓝。\n\n我想起上次旅行时，总是把行程塞得满满当当，'
+    bline.dblaze: '不一样。\n\n“你准备好了吗？”我问旁边的人。\n\n“准备好了。”他说，声音很轻，像是在回答自己的问题。\n\n渡轮缓缓驶出码头，岸边的灯光一点点退远。海面很平，像一面巨大的镜子。我看着那些灯光'
+
+=== every sequence under B-Line's model (teacher forcing): its own first choice against the token taken ===
+  bline.dblaze     cjk       128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.75 nats a token; first choices: 68089 -0.35, 68014 -1.55, 220 -4.35
+  bline.dblaze     code      128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.17 nats a token; first choices: 68014 -0.46, 68019 -1.47, 198 -2.16
+  bline.dblaze     prose     128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.24 nats a token; first choices: 151119 -0.69, 68014 -1.82, 198 -2.92
+  bline.plain      cjk       128 tokens: B-Line would have taken 123 ( 96 %), 128 in its top five, 0.89 nats a token; first choices: 68089 -0.35, 68014 -1.55, 220 -4.35
+  bline.plain      code      128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.17 nats a token; first choices: 68014 -0.46, 68019 -1.47, 198 -2.16
+  bline.plain      long       16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 0.01 nats a token; first choices: 68019 -0.09, 198 -2.78, 68014 -4.27
+  bline.plain      long32k    16 tokens: B-Line would have taken  13 ( 81 %),  16 in its top five, 1.69 nats a token; first choices: 149884 -0.86, 198 -3.21, 68014 -3.59
+  bline.plain      prose     128 tokens: B-Line would have taken 127 ( 99 %), 128 in its top five, 0.25 nats a token; first choices: 151119 -0.69, 68014 -1.82, 198 -2.92
+  port.dflash      cjk       128 tokens: B-Line would have taken 123 ( 96 %), 128 in its top five, 0.85 nats a token; first choices: 68089 -0.35, 68014 -1.55, 220 -4.35
+  port.dflash      code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.16 nats a token; first choices: 68014 -0.46, 68019 -1.47, 198 -2.16
+  port.dflash      prose     128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.24 nats a token; first choices: 151119 -0.69, 68014 -1.82, 198 -2.92
+  port.mtp         cjk       128 tokens: B-Line would have taken 123 ( 96 %), 128 in its top five, 0.85 nats a token; first choices: 68089 -0.35, 68014 -1.55, 220 -4.35
+  port.mtp         code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.16 nats a token; first choices: 68014 -0.46, 68019 -1.47, 198 -2.16
+  port.mtp         prose     128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.24 nats a token; first choices: 151119 -0.69, 68014 -1.82, 198 -2.92
+  port.off         cjk       128 tokens: B-Line would have taken 123 ( 96 %), 128 in its top five, 0.85 nats a token; first choices: 68089 -0.35, 68014 -1.55, 220 -4.35
+  port.off         code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.16 nats a token; first choices: 68014 -0.46, 68019 -1.47, 198 -2.16
+  port.off         long       16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 0.01 nats a token; first choices: 68019 -0.09, 198 -2.74, 68014 -4.28
+  port.off         long32k    16 tokens: B-Line would have taken   9 ( 56 %),  16 in its top five, 1.76 nats a token; first choices: 149884 -0.76, 198 -3.36, 13 -3.62
+  port.off         prose     128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.24 nats a token; first choices: 151119 -0.69, 68014 -1.82, 198 -2.92
+  serve.dflash     cjk       128 tokens: B-Line would have taken 123 ( 96 %), 128 in its top five, 0.85 nats a token; first choices: 68089 -0.35, 68014 -1.55, 220 -4.35
+  serve.dflash     code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.16 nats a token; first choices: 68014 -0.46, 68019 -1.47, 198 -2.16
+  serve.dflash     prose     128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.24 nats a token; first choices: 151119 -0.69, 68014 -1.82, 198 -2.92
+  serve.off        cjk       128 tokens: B-Line would have taken 123 ( 96 %), 128 in its top five, 0.85 nats a token; first choices: 68089 -0.35, 68014 -1.55, 220 -4.35
+  serve.off        code      128 tokens: B-Line would have taken 126 ( 98 %), 128 in its top five, 0.16 nats a token; first choices: 68014 -0.46, 68019 -1.47, 198 -2.16
+  serve.off        long       16 tokens: B-Line would have taken  16 (100 %),  16 in its top five, 0.01 nats a token; first choices: 68019 -0.09, 198 -2.71, 68014 -4.26
+  serve.off        long32k    16 tokens: B-Line would have taken   9 ( 56 %),  16 in its top five, 1.75 nats a token; first choices: 149884 -0.79, 198 -3.25, 13 -3.61
+  serve.off        prose     128 tokens: B-Line would have taken 128 (100 %), 128 in its top five, 0.24 nats a token; first choices: 151119 -0.69, 68014 -1.82, 198 -2.92
+--- the passes: each server's speed on each prompt in each folder, and the median ---
+=== the passes: tok/s by the servers (B-Line from its metrics, the port from its request lines), the median last ===
+run           prompt    inkling-1228-1051  inkling-1228-1051-p2  median
+bline.plain   prose     19.8              17.6              18.7
+bline.plain   code      18.2              18.1              18.2
+bline.plain   cjk       18.0              18.6              18.3
+bline.plain   long      16.7              17.9              17.3
+bline.plain   long32k   16.6              15.0              15.8
+bline.mtp     prose     39.4              38.3              38.8
+bline.mtp     code      30.5              29.3              29.9
+bline.mtp     cjk       11.6              12.5              12.0
+bline.mtp     long      -                 -                 -
+bline.mtp     long32k   -                 -                 -
+bline.dblaze  prose     35.2              35.1              35.2
+bline.dblaze  code      28.9              27.4              28.1
+bline.dblaze  cjk       12.4              13.4              12.9
+bline.dblaze  long      -                 -                 -
+bline.dblaze  long32k   -                 -                 -
+serve.off     prose     22.1              24.1              23.1
+serve.off     code      25.9              23.8              24.9
+serve.off     cjk       25.4              24.5              24.9
+serve.off     long      21.8              22.7              22.2
+serve.off     long32k   18.0              17.3              17.6
+serve.dflash  prose     43.3              48.3              45.8
+serve.dflash  code      48.4              47.2              47.8
+serve.dflash  cjk       22.5              24.6              23.6
+serve.dflash  long      -                 -                 -
+serve.dflash  long32k   -                 -                 -
+
+=== the passes: the first token, s by the servers (B-Line from its metrics, the port from its request lines), the median last ===
+run           prompt    inkling-1228-1051  inkling-1228-1051-p2  median
+bline.plain   prose     0.216             0.214             0.215
+bline.plain   code      0.242             0.263             0.253
+bline.plain   cjk       0.228             0.224             0.226
+bline.plain   long      5.926             6.107             6.016
+bline.plain   long32k   60.067            60.545            60.306
+bline.mtp     prose     0.223             0.221             0.222
+bline.mtp     code      0.243             0.310             0.277
+bline.mtp     cjk       0.227             0.209             0.218
+bline.mtp     long      -                 -                 -
+bline.mtp     long32k   -                 -                 -
+bline.dblaze  prose     0.243             0.238             0.241
+bline.dblaze  code      0.286             0.239             0.263
+bline.dblaze  cjk       0.221             0.208             0.214
+bline.dblaze  long      -                 -                 -
+bline.dblaze  long32k   -                 -                 -
+serve.off     prose     0.340             0.320             0.330
+serve.off     code      0.520             0.550             0.535
+serve.off     cjk       0.300             0.320             0.310
+serve.off     long      2.860             2.870             2.865
+serve.off     long32k   27.430            27.150            27.290
+serve.dflash  prose     0.450             0.340             0.395
+serve.dflash  code      0.610             0.720             0.665
+serve.dflash  cjk       0.350             0.310             0.330
+serve.dflash  long      -                 -                 -
+serve.dflash  long32k   -                 -                 -
+

@@ -1,0 +1,35 @@
+end:   MemAvailable 53.64 GiB, GPUReclaim 0.20 GiB (freed 35328 MiB)
+=== 2026-12-27 19:52:36, the port's server, --spec off: on battery, battery 61%; before the start GPUActive 1.50 GiB, pool 0.20 GiB, MemAvailable 53.64 GiB
+ready after 70 s; then GPUActive 35.91 GiB, pool 0.00 GiB, MemAvailable 19.24 GiB
+served as: Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ
+35:b70-serve: Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ on http://127.0.0.1:8093, max_len 262144, eos [248046, 248044], Qwen4-35B-A3B whole (qwen4 chat format), --parallel 1, prefill backend l0 (chunk 4096), flash attention, mtp 0, lm_head int
+36:b70-serve: ready on http://127.0.0.1:8093 - model Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ; parallel 1 card; speculative decoding off; context 262144 ids; prefix cache 4 GiB of system RAM
+  serve off    prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: '      The ferry was the MV Kestrel, a modest roll-on roll-of'
+  serve off    code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'def clamp(values, lo, hi):\n    out = []\n    for v in values:'
+  serve off    cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '\t\n📍 地点： 东港Pier 5\n📷 设备： Canon EOS R6 Mark II\n📅 日期： 2024年10月13'
+  serve off    q4exp_4k  {'completion_tokens': 16, 'prompt_tokens': 4097, 'total_tokens': 4113} | 16 ids kept | begins: ' with it.\n\nWhat is *not* needed is the `auto_round`'
+  serve off    q4exp_32k {'completion_tokens': 16, 'prompt_tokens': 32769, 'total_tokens': 32785} | 16 ids kept | begins: '6 is\n`0f6f760014b6'
+after the requests GPUActive 36.13 GiB, pool 0.00 GiB, MemAvailable 19.00 GiB
+stopped: b70-serve gone within 3 s of the signal; GPUActive 1.48 GiB, pool 29.12 GiB, MemAvailable 25.21 GiB
+  port server off       prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.12 s = 371 t/s read; 128 ids generated in 4.09 s = 31.1 t/s
+  port server off       code      request: prompt 62 ids (0 cached, 62 read), first token after 0.13 s = 461 t/s read; 128 ids generated in 3.51 s = 36.2 t/s
+  port server off       cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.11 s = 359 t/s read; 128 ids generated in 3.70 s = 34.3 t/s
+  port server off       q4exp_4k  request: prompt 4097 ids (0 cached, 4097 read), first token after 1.88 s = 2174 t/s read; 16 ids generated in 0.46 s = 32.3 t/s
+  port server off       q4exp_32k request: prompt 32769 ids (4096 cached, 28673 read), first token after 11.83 s = 2423 t/s read; 16 ids generated in 0.48 s = 31.5 t/s
+end:   MemAvailable 54.34 GiB, GPUReclaim 0.00 GiB (freed 36096 MiB)
+=== 2026-12-27 19:54:45, the port's server, --spec dflash: on battery, battery 60%; before the start GPUActive 1.48 GiB, pool 0.00 GiB, MemAvailable 54.34 GiB
+ready after 50 s; then GPUActive 36.74 GiB, pool 0.00 GiB, MemAvailable 18.39 GiB
+served as: Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ
+12:  device 0: model 18.943 GB, kv 5.416 GB, decode state 0.145 GB, prefill scratch 6.514 GB, int8 0.000 GB, drafter 0.742 GB, total 31.761 GB of 38.655 GB; + reserve 1.250 GB = 33.011 GB (weights 18.876 GB beside the DFlash drafter, RoPE 0
+15:weights 18.9 GB, KV cache 5.4, decode state 0.1, drafter 0.7, prefill scratch 6.5,
+29:DFlash drafter: DFlash2DraftModel, 5 layers, taps 19/23/27/31/35, block 8, int4 (AutoRound, repacked at load 0.2 s), mask row from the target's embedding, 397046784 B, 1.2 s
+31:memory: model 18.943 GB, kv 5.416 GB, decode state 0.145 GB, prefill scratch 6.514 GB, int8 0.000 GB, drafter 0.742 GB, total 31.761 GB of 38.655 GB
+  serve dflash prose     {'completion_tokens': 128, 'prompt_tokens': 43, 'total_tokens': 171} | 128 ids kept | begins: '      The ferry was the MV Kestrel, a modest roll-on roll-of'
+  serve dflash code      {'completion_tokens': 128, 'prompt_tokens': 62, 'total_tokens': 190} | 128 ids kept | begins: 'def clamp(values, lo, hi):\n    out = []\n    for v in values:'
+  serve dflash cjk       {'completion_tokens': 128, 'prompt_tokens': 39, 'total_tokens': 167} | 128 ids kept | begins: '\t\n📍 地点： 东港Pier 5\n📷 设备： Canon EOS R6 Mark II\n📅 日期： 2024年10月13'
+after the requests GPUActive 36.77 GiB, pool 0.00 GiB, MemAvailable 18.34 GiB
+stopped: b70-serve gone within 3 s of the signal; GPUActive 1.48 GiB, pool 29.92 GiB, MemAvailable 24.39 GiB
+  port server dflash    prose     request: prompt 43 ids (0 cached, 43 read), first token after 0.13 s = 340 t/s read; 128 ids generated in 3.56 s = 35.7 t/s
+  port server dflash    code      request: prompt 62 ids (0 cached, 62 read), first token after 0.15 s = 417 t/s read; 128 ids generated in 1.03 s = 123.0 t/s
+  port server dflash    cjk       request: prompt 39 ids (0 cached, 39 read), first token after 0.11 s = 358 t/s read; 128 ids generated in 2.09 s = 60.7 t/s
+END 2026-12-27 19:55:55, on battery, battery 59%

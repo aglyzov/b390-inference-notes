@@ -1,0 +1,140 @@
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+=== 2026-12-27 18:00:44, the port by b70-decode on /home/smart/local/models/Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ: on battery, battery 97%; before it GPUActive  GiB, pool  GiB, MemAvailable  GiB
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port off.prose: exit 0 in 58 s; generate: 128 ids, 32.33 t/s, 30.93 ms/token (99.9% of it inside the fence); GPUActive  GiB, pool  GiB, MemAvailable  GiB
+{"wall_s": 58.2, "gen_tokens": 128, "tok_s": 32.33, "ms_per_token": 30.93}
+end:   MemAvailable 53.69 GiB, GPUReclaim 0.31 GiB (freed 28672 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port off.code: exit 0 in 63 s; generate: 128 ids, 31.87 t/s, 31.38 ms/token (99.9% of it inside the fence); GPUActive  GiB, pool  GiB, MemAvailable  GiB
+{"wall_s": 63.0, "gen_tokens": 128, "tok_s": 31.87, "ms_per_token": 31.38}
+end:   MemAvailable 53.54 GiB, GPUReclaim 0.00 GiB (freed 32512 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port off.cjk: exit 0 in 44 s; generate: 128 ids, 31.94 t/s, 31.30 ms/token (99.9% of it inside the fence); GPUActive  GiB, pool  GiB, MemAvailable  GiB
+{"wall_s": 44.1, "gen_tokens": 128, "tok_s": 31.94, "ms_per_token": 31.3}
+end:   MemAvailable 53.66 GiB, GPUReclaim 0.00 GiB (freed 32000 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port mtp.prose: exit 1 in 0 s; ; GPUActive  GiB, pool  GiB, MemAvailable  GiB
+b70-decode: b70-decode runs Qwen4-35B-A3B plain: its MTP head is served by b70-serve --spec mtp and measured by qwen4exp_mtp_test - drop --spec mtp
+{"wall_s": 0.0}
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port mtp.code: exit 1 in 0 s; ; GPUActive  GiB, pool  GiB, MemAvailable  GiB
+b70-decode: b70-decode runs Qwen4-35B-A3B plain: its MTP head is served by b70-serve --spec mtp and measured by qwen4exp_mtp_test - drop --spec mtp
+{"wall_s": 0.0}
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port mtp.cjk: exit 1 in 0 s; ; GPUActive  GiB, pool  GiB, MemAvailable  GiB
+b70-decode: b70-decode runs Qwen4-35B-A3B plain: its MTP head is served by b70-serve --spec mtp and measured by qwen4exp_mtp_test - drop --spec mtp
+{"wall_s": 0.0}
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port dflash.prose: exit 1 in 0 s; ; GPUActive  GiB, pool  GiB, MemAvailable  GiB
+b70-decode: b70-decode runs Qwen3.8-Flash-Next plain: its DFlash 2 drafter is served by b70-serve --spec dflash - drop --spec dflash
+{"wall_s": 0.0}
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port dflash.code: exit 1 in 0 s; ; GPUActive  GiB, pool  GiB, MemAvailable  GiB
+b70-decode: b70-decode runs Qwen3.8-Flash-Next plain: its DFlash 2 drafter is served by b70-serve --spec dflash - drop --spec dflash
+{"wall_s": 0.0}
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port dflash.cjk: exit 1 in 0 s; ; GPUActive  GiB, pool  GiB, MemAvailable  GiB
+b70-decode: b70-decode runs Qwen3.8-Flash-Next plain: its DFlash 2 drafter is served by b70-serve --spec dflash - drop --spec dflash
+{"wall_s": 0.0}
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port uncapped.prose: exit 0; plan at max_len 40960 (one card, layers [0, 40)): generate: 128 ids, 32.47 t/s, 30.79 ms/token (99.9% of it inside the fence) ; GPUActive  GiB, pool  GiB, MemAvailable  GiB
+end:   MemAvailable 53.75 GiB, GPUReclaim 0.00 GiB (freed 33024 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port off.q4exp_4k: exit 0 in 44 s; generate: 16 ids, 33.79 t/s, 29.60 ms/token (99.9% of it inside the fence); GPUActive  GiB, pool  GiB, MemAvailable  GiB
+{"wall_s": 44.5, "gen_tokens": 16, "tok_s": 33.79, "ms_per_token": 29.6}
+end:   MemAvailable 53.87 GiB, GPUReclaim 0.02 GiB (freed 32256 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port off.q4exp_32k: exit 0 in 73 s; generate: 16 ids, 31.48 t/s, 31.77 ms/token (99.9% of it inside the fence); GPUActive  GiB, pool  GiB, MemAvailable  GiB
+{"wall_s": 73.1, "gen_tokens": 16, "tok_s": 31.48, "ms_per_token": 31.77}
+end:   MemAvailable 53.52 GiB, GPUReclaim 0.33 GiB (freed 32000 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port bench.bf16: exit 0 in 97 s; generate: 128 ids, 30.02 t/s, 33.31 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 31.33 t/s, 31.91 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 31.79 t/s, 31.45 ms/token (100.0% of it inside the fence); GPUActive  GiB, pool  GiB, MemAvailable  GiB
+{"wall_s": 97.1, "prompt_pass": [[2000, 2289.63], [8000, 2469.3], [32000, 2495.88]], "gen_tokens": 128, "tok_s": 31.79, "ms_per_token": 31.45}
+end:   MemAvailable 53.66 GiB, GPUReclaim 0.00 GiB (freed 32768 MiB)
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+awk: cmd. line:1: $1 == k:" { printf "%.2f", $2 / 1048576 }
+awk: cmd. line:1:        ^ syntax error
+port bench.int8: exit 0 in 90 s; generate: 128 ids, 32.76 t/s, 30.53 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 32.45 t/s, 30.82 ms/token (100.0% of it inside the fence)
+generate: 128 ids, 31.97 t/s, 31.28 ms/token (100.0% of it inside the fence); GPUActive  GiB, pool  GiB, MemAvailable  GiB
+{"wall_s": 90.1, "prompt_pass": [[2000, 2827.32], [8000, 2798.67], [32000, 2666.03]], "gen_tokens": 128, "tok_s": 31.97, "ms_per_token": 31.28}
+--- the bench rows ---
+| b70-decode unknown qwen4exp L40 int8-head flash l0 pp | 2000 | 2048 | 873.5 | 2289.63 |
+| b70-decode unknown qwen4exp L40 int8-head flash l0 pp | 8000 | 4096 | 3239.8 | 2469.30 |
+| b70-decode unknown qwen4exp L40 int8-head flash l0 pp | 32000 | 4096 | 12821.1 | 2495.88 |
+END 2026-12-27 18:11:00, on battery, battery 94%

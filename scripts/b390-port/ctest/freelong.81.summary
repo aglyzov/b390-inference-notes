@@ -1,0 +1,10 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 523: qwen4exp_moe_plan_flash-next_test
+1/1 Test #523: qwen4exp_moe_plan_flash-next_test ...   Passed    3.58 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+qwen4exp    =   3.58 sec*proc (1 test)
+
+Total Test time (real) =   3.62 sec

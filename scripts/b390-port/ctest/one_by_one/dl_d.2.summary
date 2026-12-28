@@ -1,0 +1,19 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 817: muse_verify_rows_bitwise_test
+1/1 Test #817: muse_verify_rows_bitwise_test ....***Failed   84.73 sec
+FAIL prose M=8 pos=14: 193687/202048 logits differ (first=0: -13.5943708 vs -13.3805323, max_abs=2.35092115)
+/home/smart/local/src/intel-arc-inference-server/tests/runtime/muse_verify_rows_bitwise_test.cc:81: CHECK failed: false
+muse_verify_rows_bitwise_test (/home/smart/local/models/hf-cache/hub/models--meta-models--Muse-Glimmer-1.5-30B-INT4/snapshots/a40eef960bfbb0afd41ced4ba1fc168f46d968bf):
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+checkpoint    =  84.73 sec*proc (1 test)
+muse_gpu      =  84.73 sec*proc (1 test)
+
+Total Test time (real) =  84.75 sec
+
+The following tests FAILED:
+	817 - muse_verify_rows_bitwise_test (Failed)            checkpoint muse_gpu
+Errors while running CTest

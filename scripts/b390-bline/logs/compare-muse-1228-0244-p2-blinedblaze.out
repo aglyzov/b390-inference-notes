@@ -1,0 +1,12 @@
+end:   MemAvailable 53.07 GiB, GPUReclaim 0.22 GiB (freed 35584 MiB)
+=== 2026-12-28 03:11:30, B-Line, the DBlaze-P8 drafter (/home/smart/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line/DBlaze-P8) in place of the MTP head: on mains, battery 100%; before the start GPUActive 1.68 GiB, pool 0.22 GiB, MemAvailable 53.07 GiB
+ready after 45 s; then GPUActive 19.34 GiB, pool 0.00 GiB, MemAvailable 35.17 GiB
+18:muse: DFlash-2 drafter /home/smart/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line/DBlaze-P8: block 16, 15 drafts max, taps 5, dense_bytes 4, tree 7/31, draft_vocab 0
+19:server: prefix cache on: up to 8 snapshots of 104.1 MiB in host RAM (sliding + drafter KV rings, 0.000 GiB VRAM), mark from 1024 tokens
+  bline dblaze prose     first token 0.229 s | prompt 43 | 13.3 tok/s | 8 ids kept
+  bline dblaze prose     first token 0.169 s | prompt 43 | 15.6 tok/s | 128 ids kept
+  bline dblaze code      first token 0.160 s | prompt 54 | 46.3 tok/s | 128 ids kept
+  bline dblaze cjk       first token 0.160 s | prompt 44 | 13.2 tok/s | 128 ids kept
+after the DBlaze-P8 requests GPUActive 19.32 GiB, pool 0.03 GiB, MemAvailable 35.68 GiB
+stopped with exit 0
+END 2026-12-28 03:12:49, on mains, battery 100%

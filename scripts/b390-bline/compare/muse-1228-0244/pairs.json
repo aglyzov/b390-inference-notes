@@ -1,0 +1,110 @@
+[
+ {
+  "prompt": "prose",
+  "a": "bline.plain",
+  "b": "port.off",
+  "common": 6,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 6,
+  "head_end": "e the ferry warmed its engines. By seven the market would be loud again. By noon the tide would turn",
+  "a_from": " and the boats would leave for the deep water.\n\nMara stood on the quay with a clipboard she did not need. She had been counting the same things for twenty years: how many boats, how many hands, how many crates of fish, how many euros in the co-op ledger. The numbers were tidy. The life behind them was not.\n\nThat morning a young fisherman named Tomas asked her a question she had heard before, but never answered well. \"If the sea gives less every year, why do we keep fishing the same way?\"\n\nMara did not have a model for that. She",
+  "b_from": ".\n\nMara stood at the edge of the quay with a clipboard she did not need. She had been mayor for eleven months, long enough to learn that a town does not run on plans. It runs on small, stubborn decisions made before the coffee is finished.\n\nThe first decision was about the ferry. The company wanted to cut the winter schedule to save fuel. The island school wanted the 6:40. The fishermen wanted the 5:15, because the fish do not wait for the timetable. Mara had three numbers on her desk: the cost of an extra crossing, the number of children who"
+ },
+ {
+  "prompt": "prose",
+  "a": "serve.off",
+  "b": "serve.dflash",
+  "common": 128,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 128,
+  "head_end": "table. Mara had three numbers on her desk: the cost of an extra crossing, the number of children who",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "prose",
+  "a": "bline.plain",
+  "b": "bline.dblaze",
+  "common": 6,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 6,
+  "head_end": "e the ferry warmed its engines. By seven the market would be loud again. By noon the tide would turn",
+  "a_from": " and the boats would leave for the deep water.\n\nMara stood on the quay with a clipboard she did not need. She had been counting the same things for twenty years: how many boats, how many hands, how many crates of fish, how many euros in the co-op ledger. The numbers were tidy. The life behind them was not.\n\nThat morning a young fisherman named Tomas asked her a question she had heard before, but never answered well. \"If the sea gives less every year, why do we keep fishing the same way?\"\n\nMara did not have a model for that. She",
+  "b_from": ".\n\nMara stood on the quay with a clipboard she did not need. She had been hired to do something no one could quite name: make the port feel like a place again, not just a place things pass through. The council wanted more visitors to stay longer. The fishermen wanted less traffic on the harbour road. The ferry company wanted a bigger terminal. The caf\u00e9 owner wanted a sign that would not be blown away.\n\nShe had come to believe that a port is not a building. It is a set of relationships that happen to be anchored in concrete. If you want to change it, you have to"
+ },
+ {
+  "prompt": "code",
+  "a": "bline.plain",
+  "b": "port.off",
+  "common": 23,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 35,
+  "head_end": "v)\n    return out\n\n\ndef _validate(values, lo, hi):\n    if lo > hi:\n        raise ValueError(\"lo must",
+  "a_from": " be <= hi\")\n    for v in values:\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            raise TypeError(\"values must be int or float, not bool\")\n\n\ndef clamp_report(values, lo, hi):\n    _validate(values, lo, hi)\n    clamped = []\n    below = []\n    above = []\n    for i, v in enumerate(values):\n        if v < lo:\n            clamped.append(lo)\n            below.append(i)\n        elif v > hi:\n           ",
+  "b_from": " not exceed hi\")\n    for v in values:\n        if v < lo or v > hi:\n            raise ValueError(\"value %r outside [%r, %r]\" % (v, lo, hi))\n\n\ndef _validate_k(k):\n    if k < 1:\n        raise ValueError(\"k must be >= 1\")\n\n\ndef _validate_n(n):\n    if n < 1:\n        raise ValueError(\"n must be >= 1\")\n\n\ndef _validate_p(p):\n    if p < 0"
+ },
+ {
+  "prompt": "code",
+  "a": "serve.off",
+  "b": "serve.dflash",
+  "common": 128,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 128,
+  "head_end": "te_n(n):\n    if n < 1:\n        raise ValueError(\"n must be >= 1\")\n\n\ndef _validate_p(p):\n    if p < 0",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "code",
+  "a": "bline.plain",
+  "b": "bline.dblaze",
+  "common": 23,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 62,
+  "head_end": "v)\n    return out\n\n\ndef _validate(values, lo, hi):\n    if lo > hi:\n        raise ValueError(\"lo must",
+  "a_from": " be <= hi\")\n    for v in values:\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            raise TypeError(\"values must be int or float, not bool\")\n\n\ndef clamp_report(values, lo, hi):\n    _validate(values, lo, hi)\n    clamped = []\n    below = []\n    above = []\n    for i, v in enumerate(values):\n        if v < lo:\n            clamped.append(lo)\n            below.append(i)\n        elif v > hi:\n           ",
+  "b_from": " not exceed hi\")\n    for v in values:\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            raise TypeError(\"values must be int or float, got %r\" % (v,))\n\n\ndef clamp(values, lo, hi):\n    _validate(values, lo, hi)\n    return [lo if v < lo else hi if v > hi else v for v in values]\n\n\ndef clamp_in_place(values, lo, hi):\n    _validate(values, lo, hi)\n"
+ },
+ {
+  "prompt": "cjk",
+  "a": "bline.plain",
+  "b": "port.off",
+  "common": 4,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 5,
+  "head_end": "<|begin_of_text|>\u6e05\u6668\u7684\u7801\u5934\u5f88\u5b89\u9759\uff0c\u53ea\u80fd\u542c\u89c1\u7f06\u7ef3\u6469\u64e6\u7cfb\u7f06\u6869\u7684\u58f0\u97f3\u3002\u6d77\u9e25\u5728\u9632\u6ce2\u5824\u4e0a\u6362\u7740\u4f4d\u7f6e\uff0c\u6e21\u8f6e\u6b63\u5728\u9884\u70ed\u5f15\u64ce\u3002\ud83c\udf0a\u26f4\ufe0f\n\t\n\u8fd9",
+  "a_from": "\u5c31\u662f\u6211\u559c\u6b22\u7684\u6e05\u6668\u2014\u2014\n\u6ca1\u6709\u4eba\u50ac\u4fc3\uff0c\u6ca1\u6709\u4eba\u6253\u6270\uff0c\n\u53ea\u6709\u6d77\u98ce\u3001\u9633\u5149\u548c\u6162\u6162\u9192\u6765\u7684\u57ce\u5e02\u3002\n\t\n\u6211\u559c\u6b22\u5728\u8fd9\u6837\u7684\u65f6\u523b\uff0c\n\u628a\u81ea\u5df1\u653e\u8fdb\u98ce\u91cc\uff0c\n\u8ba9\u601d\u7eea\u50cf\u6d77\u6d6a\u4e00\u6837\uff0c\n\u4e00\u6ce2\u4e00\u6ce2\u5730\u6d8c\u4e0a\u6765\uff0c\u53c8\u9000\u4e0b\u53bb\u3002\n\t\n\u6e05\u6668\u7684\u7801\u5934\uff0c\n\u662f\u5c5e\u4e8e\u6211\u7684\u5c0f\u5c0f\u4e16\u754c\u3002\n\t\n\u4f60\u559c\u6b22\u6e05\u6668\u7684\u7801\u5934\u5417\uff1f\n\t\n#\u6e05\u6668\u7684\u7801\u5934 #\u6d77\u98ce #\u6e21\u8f6e #\u6d77\u9e25 #\u57ce\u5e02\u6e05\u6668 #\u6162\u751f\u6d3b #\u6cbb\u6108\u98ce\u666f #\u7801\u5934\u65e5\u5e38 #\u6d77\u8fb9\u6e05\u6668 #",
+  "b_from": "\u65f6\uff0c\u7801\u5934\u4e0a\u7684\u4e00\u4f4d\u8001\u8239\u957f\uff0c\u7a7f\u7740\u6df1\u84dd\u8272\u7684\u5de5\u88c5\uff0c\u7ad9\u5728\u7532\u677f\u8fb9\uff0c\u671b\u7740\u8fdc\u5904\u8d77\u4f0f\u7684\u6d77\u9762\uff0c\u5634\u91cc\u53fc\u7740\u4e00\u6839\u6ca1\u70b9\u71c3\u7684\u70df\u3002\u4ed6\u7684\u624b\u91cc\u62ff\u7740\u4e00\u672c\u65e7\u7684\u822a\u6d77\u65e5\u5fd7\uff0c\u5c01\u9762\u5df2\u7ecf\u78e8\u5f97\u53d1\u4eae\u3002\n\t\n\u201c\u5c0f\u4f19\u5b50\uff0c\u4f60\u662f\u6765\u9001\u4eba\u7684\u5417\uff1f\u201d\u4ed6\u95ee\u3002\n\t\n\u201c\u55ef\uff0c\u6211\u9001\u6211\u5988\u53bb\u5bf9\u5cb8\u770b\u75c5\u3002\u201d\u6211\u56de\u7b54\u3002\n\t\n\u8001\u8239\u957f\u70b9\u70b9\u5934\uff0c\u638f\u51fa\u4e00\u679a\u65e7\u7684\u8239\u7968\uff0c\u9012\u7ed9\u6211\uff1a\u201c\u8fd9\u662f\u6211\u5e74\u8f7b\u65f6\u5750\u8239"
+ },
+ {
+  "prompt": "cjk",
+  "a": "serve.off",
+  "b": "serve.dflash",
+  "common": 128,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 128,
+  "head_end": "\u7684\u70df\u3002\u4ed6\u7684\u624b\u91cc\u62ff\u7740\u4e00\u672c\u65e7\u7684\u822a\u6d77\u65e5\u5fd7\uff0c\u5c01\u9762\u5df2\u7ecf\u78e8\u5f97\u53d1\u4eae\u3002\n\t\n\u201c\u5c0f\u4f19\u5b50\uff0c\u4f60\u662f\u6765\u9001\u4eba\u7684\u5417\uff1f\u201d\u4ed6\u95ee\u3002\n\t\n\u201c\u55ef\uff0c\u6211\u9001\u6211\u5988\u53bb\u5bf9\u5cb8\u770b\u75c5\u3002\u201d\u6211\u56de\u7b54\u3002\n\t\n\u8001\u8239\u957f\u70b9\u70b9\u5934\uff0c\u638f\u51fa\u4e00\u679a\u65e7\u7684\u8239\u7968\uff0c\u9012\u7ed9\u6211\uff1a\u201c\u8fd9\u662f\u6211\u5e74\u8f7b\u65f6\u5750\u8239",
+  "a_from": "",
+  "b_from": ""
+ },
+ {
+  "prompt": "cjk",
+  "a": "bline.plain",
+  "b": "bline.dblaze",
+  "common": 4,
+  "n_a": 128,
+  "n_b": 128,
+  "same_positions": 4,
+  "head_end": "<|begin_of_text|>\u6e05\u6668\u7684\u7801\u5934\u5f88\u5b89\u9759\uff0c\u53ea\u80fd\u542c\u89c1\u7f06\u7ef3\u6469\u64e6\u7cfb\u7f06\u6869\u7684\u58f0\u97f3\u3002\u6d77\u9e25\u5728\u9632\u6ce2\u5824\u4e0a\u6362\u7740\u4f4d\u7f6e\uff0c\u6e21\u8f6e\u6b63\u5728\u9884\u70ed\u5f15\u64ce\u3002\ud83c\udf0a\u26f4\ufe0f\n\t\n\u8fd9",
+  "a_from": "\u5c31\u662f\u6211\u559c\u6b22\u7684\u6e05\u6668\u2014\u2014\n\u6ca1\u6709\u4eba\u50ac\u4fc3\uff0c\u6ca1\u6709\u4eba\u6253\u6270\uff0c\n\u53ea\u6709\u6d77\u98ce\u3001\u9633\u5149\u548c\u6162\u6162\u9192\u6765\u7684\u57ce\u5e02\u3002\n\t\n\u6211\u559c\u6b22\u5728\u8fd9\u6837\u7684\u65f6\u523b\uff0c\n\u628a\u81ea\u5df1\u653e\u8fdb\u98ce\u91cc\uff0c\n\u8ba9\u601d\u7eea\u50cf\u6d77\u6d6a\u4e00\u6837\uff0c\n\u4e00\u6ce2\u4e00\u6ce2\u5730\u6d8c\u4e0a\u6765\uff0c\u53c8\u9000\u4e0b\u53bb\u3002\n\t\n\u6e05\u6668\u7684\u7801\u5934\uff0c\n\u662f\u5c5e\u4e8e\u6211\u7684\u5c0f\u5c0f\u4e16\u754c\u3002\n\t\n\u4f60\u559c\u6b22\u6e05\u6668\u7684\u7801\u5934\u5417\uff1f\n\t\n#\u6e05\u6668\u7684\u7801\u5934 #\u6d77\u98ce #\u6e21\u8f6e #\u6d77\u9e25 #\u57ce\u5e02\u6e05\u6668 #\u6162\u751f\u6d3b #\u6cbb\u6108\u98ce\u666f #\u7801\u5934\u65e5\u5e38 #\u6d77\u8fb9\u6e05\u6668 #",
+  "b_from": "\u662f\u4e00\u5f20\u5f88\u9002\u5408\u505a\u201c\u6e05\u6668\u51fa\u6d77\u201d\u6c1b\u56f4\u56fe\u7684\u7167\u7247\uff1a\u6ca1\u6709\u5938\u5f20\u7684\u6d77\u6d6a\uff0c\u6ca1\u6709\u4eba\u6f6e\uff0c\u53ea\u6709\u5149\u3001\u96fe\u3001\u8239\u548c\u7801\u5934\u3002\u9002\u5408\u505a\u65c5\u884c\u65e5\u8bb0\u5c01\u9762\u3001\u822a\u6d77\u4e3b\u9898\u6d77\u62a5\u3001\u6e05\u6668\u51fa\u6d77\u7684\u6c1b\u56f4\u56fe\u3002\n\t\n\ud83d\udcf8 \u62cd\u6444\u4fe1\u606f\n- \u62cd\u6444\u65f6\u95f4\uff1a\u6e05\u6668\n- \u62cd\u6444\u5730\u70b9\uff1a\u7801\u5934\n- \u62cd\u6444\u8bbe\u5907\uff1a\u624b\u673a\n- \u62cd\u6444\u6a21\u5f0f\uff1a\u81ea\u52a8\n- \u62cd\u6444\u53c2\u6570\uff1a\u81ea\u52a8\u66dd\u5149 / \u81ea\u52a8\u5bf9\u7126\n- \u62cd\u6444\u89d2\u5ea6\uff1a\u4f4e\u89d2\u5ea6\u4ef0\u62cd\n- \u62cd\u6444\u6784\u56fe\uff1a\u524d\u666f\u7f06\u7ef3"
+ }
+]

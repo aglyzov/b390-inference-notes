@@ -1,0 +1,10 @@
+Test project /home/smart/local/src/intel-arc-inference-server/build
+    Start 581: tree_schedule_test
+1/1 Test #581: tree_schedule_test ...............   Passed    0.32 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+dflash    =   0.32 sec*proc (1 test)
+
+Total Test time (real) =   0.34 sec

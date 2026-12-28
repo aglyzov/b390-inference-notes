@@ -1,0 +1,59 @@
+end:   MemAvailable 53.63 GiB, GPUReclaim 0.30 GiB (freed 36352 MiB)
+=== 2026-12-27 19:15:50, port-qwen4: on battery, battery 75%; before the start GPUActive 1.47 GiB, pool 0.30 GiB, MemAvailable 53.63 GiB
+ready after 59 s; then GPUActive 36.73 GiB, pool 0.00 GiB, MemAvailable 18.06 GiB
+xenithium-bench exit 0 after 291 s; GPUActive 36.98 GiB, pool 0.09 GiB, MemAvailable 17.58 GiB
+--- the tables ---
+xenithium-bench: http://127.0.0.1:8093/v1, model Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ, context 262144, KV pool not reported; suite custom (5 scenarios) -> /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-191649-port-qwen4
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics no
+  runs on: not reported (pass --gpu NAME, --tp N)
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. quality: the short questions done
+  .. calibrated prose text: 3.35 characters per token
+  .. quality: the long-context questions done
+== Answer quality (greedy, one checkable answer per question)   [quality: 35 s, 34 requests]
+  category    correct  score %
+  arithmetic  6/6      -
+  reasoning   6/6      -
+  code        6/6      -
+  extraction  6/6      -
+  format      6/6      -
+  context     4/4      -
+  all         -        100
+  .. calibrated code text: 2.98 characters per token
+  .. needle: 32,000 tokens done
+  .. needle: 128,000 tokens done
+  .. needle: 250,000 tokens done
+== A fact stated once in a long document (found = 1)   [needle: 201 s, 3 requests]
+  depth    found  prompt tokens  TTFT ms  prefill tok/s
+  32,000   1/1    31,396         12,726   2,467
+  128,000  1/1    121,707        55,497   2,193
+  250,000  1/1    248,959        128,855  1,932
+  .. repeat: done
+== The same request again (identical = 1)   [repeat: 35 s, 9 requests]
+  case                                         identical
+  greedy                                       2/2
+  sampled, one seed                            2/2
+  greedy, 16,000 tokens (then from the cache)  2/2
+  .. structured: done
+== JSON-schema constrained output   [structured: 12 s, 3 requests]
+  schema     decode tok/s  TTFT ms  tok/update  update gap ms  valid JSON
+  catalogue  57.8          11.4     1           0.02           3/3
+  .. tool-calls: read-file right
+  .. tool-calls: search-code right
+  .. tool-calls: run-tests right
+  .. tool-calls: weather right
+  .. tool-calls: ticket right
+  .. tool-calls: no-tool right
+== An agent's tool calls (function calling, greedy)   [tool-calls: 7 s, 11 requests]
+  task         TTFT ms  reply ms  right call  valid arguments  answer TTFT ms  answer right  all right %
+  read-file    797      797       1/1         1/1              178             1/1           -
+  search-code  428      428       1/1         1/1              122             1/1           -
+  run-tests    391      391       1/1         1/1              133             1/1           -
+  weather      646      646       1/1         1/1              112             1/1           -
+  ticket       1,023    1,023     1/1         1/1              116             1/1           -
+  no-tool      128      182       1/1         -                -               1/1           -
+  all          -        -         -           -                -               -             100
+xenithium-bench: done in 290 s, 0 failed request(s); run /home/smart/local/inference/scripts/b390-bline/bench-runs/20261227-191649-port-qwen4
+stopped with exit 143 at 2026-12-27 19:21:39: prefix: request end, pos 557, store_ms 3.9
+kernel GPU fault lines since the start: 0

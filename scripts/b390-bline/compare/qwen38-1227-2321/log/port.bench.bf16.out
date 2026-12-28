@@ -1,0 +1,6 @@
+| b70-decode unknown int8-head | 2000 | 128 | 7.27 | 137.60 |
+| b70-decode unknown int8-head l0 pp | 2000 | 4096 | 4646.3 | 430.45 |
+| b70-decode unknown int8-head | 8000 | 128 | 7.07 | 141.42 |
+| b70-decode unknown int8-head l0 pp | 8000 | 4096 | 11790.5 | 678.51 |
+| b70-decode unknown int8-head | 32000 | 128 | 6.25 | 159.92 |
+| b70-decode unknown int8-head l0 pp | 32000 | 4096 | 52946.4 | 604.38 |

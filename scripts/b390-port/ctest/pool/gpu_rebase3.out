@@ -1,0 +1,253 @@
+=== 2026-12-27 21:06:19, on mains, battery 34%: b390-port at d5dc858e, tree changes 0 ===
+before: MemAvailable 54.38 GiB, MemFree 39.04, GPUActive 1.46, pool 0.28, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3081 7432
+plannable_memory_test: exit 0 after 10 s; 1/1 Test #8: plannable_memory_test ............   Passed   10.03 sec
+  after it: MemAvailable 50.20 GiB, MemFree 34.86, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3094 6365
+arg_capture_test: exit 0 after 0 s; 1/1 Test #10: arg_capture_test .................   Passed    0.05 sec
+  after it: MemAvailable 50.19 GiB, MemFree 34.85, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3094 6365
+context_test: exit 0 after 0 s; 1/1 Test #13: context_test .....................   Passed    0.15 sec
+  after it: MemAvailable 50.19 GiB, MemFree 34.84, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3092 6365
+copy_test: exit 0 after 0 s; 1/1 Test #4: copy_test ........................   Passed    0.11 sec
+  after it: MemAvailable 50.18 GiB, MemFree 34.84, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3093 6369
+event_test: exit 0 after 0 s; 1/1 Test #11: event_test .......................   Passed    0.05 sec
+  after it: MemAvailable 50.19 GiB, MemFree 34.84, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3095 6369
+host_lock_test: exit 0 after 0 s; 1/1 Test #12: host_lock_test ...................   Passed    0.04 sec
+  after it: MemAvailable 50.17 GiB, MemFree 34.83, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3095 6369
+launch_test: exit 0 after 0 s; 1/1 Test #6: launch_test ......................   Passed    0.05 sec
+  after it: MemAvailable 50.16 GiB, MemFree 34.82, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3093 6369
+scratch_reserve_test: exit 0 after 1 s; 1/1 Test #7: scratch_reserve_test .............   Passed    0.05 sec
+  after it: MemAvailable 50.17 GiB, MemFree 34.83, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3094 6369
+scratch_size_test: exit 0 after 1 s; 1/1 Test #9: scratch_size_test ................   Passed    1.76 sec
+  after it: MemAvailable 50.18 GiB, MemFree 34.41, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3094 6369
+argmax_test: exit 0 after 1 s; 1/1 Test #127: argmax_test ......................   Passed    0.19 sec
+  after it: MemAvailable 50.17 GiB, MemFree 34.41, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3094 6368
+attn_slice_wg_test: exit 0 after 0 s; 1/1 Test #104: attn_slice_wg_test ...............   Passed    0.74 sec
+  after it: MemAvailable 50.14 GiB, MemFree 34.38, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3041 6390
+attn_test: exit 0 after 0 s; 1/1 Test #123: attn_test ........................   Passed    0.70 sec
+  after it: MemAvailable 50.20 GiB, MemFree 34.44, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3085 6389
+attn_tree_test: exit 0 after 1 s; 1/1 Test #105: attn_tree_test ...................   Passed    0.90 sec
+  after it: MemAvailable 50.25 GiB, MemFree 34.48, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3084 6390
+attn_v2_test: exit 0 after 1 s; 1/1 Test #124: attn_v2_test .....................   Passed    0.16 sec
+  after it: MemAvailable 50.29 GiB, MemFree 34.53, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3097 6391
+attn_verify_bitwise_test: exit 0 after 4 s; 1/1 Test #103: attn_verify_bitwise_test .........   Passed    4.64 sec
+  after it: MemAvailable 50.39 GiB, MemFree 34.62, GPUActive 1.46, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3090 6407
+attn_verify_dpas_kv8_m8_test: exit 0 after 12 s; 1/1 Test #102: attn_verify_dpas_kv8_m8_test .....   Passed   11.65 sec
+  after it: MemAvailable 50.43 GiB, MemFree 34.61, GPUActive 1.43, pool 4.21, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3090 6429
+attn_verify_dpas_test: exit 0 after 45 s; 1/1 Test #101: attn_verify_dpas_test ............   Passed   44.98 sec
+  after it: MemAvailable 50.50 GiB, MemFree 34.65, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3101 6431
+dequant_test: exit 0 after 0 s; 1/1 Test #69: dequant_test .....................   Passed    0.06 sec
+  after it: MemAvailable 50.50 GiB, MemFree 34.64, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3097 6431
+draft_prob_test: exit 0 after 0 s; 1/1 Test #128: draft_prob_test ..................   Passed    0.07 sec
+  after it: MemAvailable 50.49 GiB, MemFree 34.63, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3095 6431
+embed_gather_test: exit 0 after 1 s; 1/1 Test #126: embed_gather_test ................   Passed    0.07 sec
+  after it: MemAvailable 50.47 GiB, MemFree 34.61, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3093 6431
+expert_fp_gpu_test: exit 0 after 0 s; 1/1 Test #753: expert_fp_gpu_test ...............   Passed    0.05 sec
+  after it: MemAvailable 50.47 GiB, MemFree 34.61, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3093 6431
+gdn_conv_test: exit 0 after 2 s; 1/1 Test #83: gdn_conv_test ....................   Passed    2.43 sec
+  after it: MemAvailable 50.47 GiB, MemFree 34.62, GPUActive 1.49, pool 4.14, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3092 6432
+gdn_front_test: exit 0 after 1 s; 1/1 Test #320: gdn_front_test ...................   Passed    0.81 sec
+  after it: MemAvailable 50.46 GiB, MemFree 34.60, GPUActive 1.50, pool 4.14, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3084 6432
+gdn_scan_split_test: exit 0 after 0 s; 1/1 Test #91: gdn_scan_split_test ..............   Passed    0.10 sec
+  after it: MemAvailable 50.43 GiB, MemFree 34.57, GPUActive 1.50, pool 4.14, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3076 6432
+gdn_step_slots_test: exit 0 after 3 s; 1/1 Test #121: gdn_step_slots_test ..............   Passed    2.71 sec
+  after it: MemAvailable 50.43 GiB, MemFree 34.58, GPUActive 1.50, pool 4.14, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3088 6432
+gdn_step_test: exit 0 after 0 s; 1/1 Test #120: gdn_step_test ....................   Passed    0.19 sec
+  after it: MemAvailable 50.43 GiB, MemFree 34.58, GPUActive 1.50, pool 4.14, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3083 6432
+gdn_wy_test: exit 0 after 3 s; 1/1 Test #84: gdn_wy_test ......................   Passed    2.85 sec
+  after it: MemAvailable 50.42 GiB, MemFree 34.56, GPUActive 1.50, pool 4.13, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3083 6432
+gemv_bf16_test: exit 0 after 15 s; 1/1 Test #117: gemv_bf16_test ...................   Passed   14.29 sec
+  after it: MemAvailable 50.48 GiB, MemFree 34.62, GPUActive 2.50, pool 3.16, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3080 6433
+gemv_i8w_test: exit 0 after 13 s; 1/1 Test #118: gemv_i8w_test ....................   Passed   12.82 sec
+  after it: MemAvailable 50.51 GiB, MemFree 34.65, GPUActive 1.47, pool 4.17, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3089 6434
+gemv_test: exit 0 after 2 s; 1/1 Test #106: gemv_test ........................   Passed    2.61 sec
+  after it: MemAvailable 50.53 GiB, MemFree 34.67, GPUActive 1.47, pool 4.17, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3084 6434
+kernel_table_test: exit 0 after 0 s; 1/1 Test #153: kernel_table_test ................   Passed    0.00 sec
+  after it: MemAvailable 50.52 GiB, MemFree 34.66, GPUActive 1.47, pool 4.17, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3084 6434
+kv8_decode_bitwise_test: exit 0 after 4 s; 1/1 Test #301: kv8_decode_bitwise_test ..........   Passed    3.14 sec
+  after it: MemAvailable 50.53 GiB, MemFree 34.67, GPUActive 1.47, pool 4.17, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3087 6434
+kv8_flash_bitwise_test: exit 0 after 25 s; 1/1 Test #296: kv8_flash_bitwise_test ...........   Passed   24.95 sec
+  after it: MemAvailable 50.51 GiB, MemFree 34.64, GPUActive 1.51, pool 4.13, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3075 6435
+kv8_flash_raw_bitwise_test: exit 0 after 24 s; 1/1 Test #297: kv8_flash_raw_bitwise_test .......   Passed   24.66 sec
+  after it: MemAvailable 50.53 GiB, MemFree 34.66, GPUActive 1.49, pool 4.14, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3076 6437
+kv8_flash_raw_pair_bitwise_test: exit 0 after 25 s; 1/1 Test #298: kv8_flash_raw_pair_bitwise_test ...   Passed   24.35 sec
+  after it: MemAvailable 50.48 GiB, MemFree 34.60, GPUActive 1.52, pool 4.12, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3051 6437
+kv8_i8s_test: exit 0 after 2 s; 1/1 Test #299: kv8_i8s_test .....................   Passed    2.00 sec
+  after it: MemAvailable 50.47 GiB, MemFree 34.59, GPUActive 1.52, pool 4.12, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3077 6437
+kv8_kernels_test: exit 0 after 2 s; 1/1 Test #293: kv8_kernels_test .................   Passed    1.82 sec
+  after it: MemAvailable 50.48 GiB, MemFree 34.60, GPUActive 1.52, pool 4.12, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3067 6436
+kv8_scale_test: exit 0 after 0 s; 1/1 Test #300: kv8_scale_test ...................   Passed    0.06 sec
+  after it: MemAvailable 50.46 GiB, MemFree 34.58, GPUActive 1.52, pool 4.12, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3065 6436
+prep_test: exit 0 after 0 s; 1/1 Test #119: prep_test ........................   Passed    0.07 sec
+  after it: MemAvailable 50.46 GiB, MemFree 34.58, GPUActive 1.52, pool 4.12, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3061 6436
+attn_chunk_test: exit 0 after 18 s; 1/1 Test #89: attn_chunk_test ..................   Passed   17.43 sec
+  after it: MemAvailable 50.53 GiB, MemFree 34.65, GPUActive 1.50, pool 4.14, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3083 6436
+flash_fold_test: exit 0 after 31 s; 1/1 Test #295: flash_fold_test ..................   Passed   31.04 sec
+  after it: MemAvailable 50.67 GiB, MemFree 34.81, GPUActive 1.44, pool 4.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3088 6437
+flash_split_test: exit 0 after 63 s; 1/1 Test #294: flash_split_test .................   Passed   63.38 sec
+  after it: MemAvailable 50.63 GiB, MemFree 34.77, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3089 6435
+linear_i8_cap4096_test: exit 0 after 2 s; 1/1 Test #21: linear_i8_cap4096_test ...........   Passed    2.08 sec
+  after it: MemAvailable 50.61 GiB, MemFree 34.75, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3084 6435
+linear_i8_test: exit 0 after 2 s; 1/1 Test #20: linear_i8_test ...................   Passed    2.02 sec
+  after it: MemAvailable 50.60 GiB, MemFree 34.74, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3079 6435
+linear_l0_lazy_test: exit 0 after 0 s; 1/1 Test #16: linear_l0_lazy_test ..............   Passed    0.20 sec
+  after it: MemAvailable 50.60 GiB, MemFree 34.74, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3081 6435
+pf_attn_prep_kvo_fn_test: exit 0 after 1 s; 1/1 Test #534: pf_attn_prep_kvo_fn_test .........   Passed    1.20 sec
+  after it: MemAvailable 50.56 GiB, MemFree 34.70, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3067 6435
+pf_attn_prep_kvo_q16kv2_test: exit 0 after 1 s; 1/1 Test #321: pf_attn_prep_kvo_q16kv2_test .....   Passed    0.87 sec
+  after it: MemAvailable 50.57 GiB, MemFree 34.70, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3077 6435
+pf_attn_prep_kvo_qwen_test: exit 0 after 2 s; 1/1 Test #90: pf_attn_prep_kvo_qwen_test .......   Passed    1.32 sec
+  after it: MemAvailable 50.58 GiB, MemFree 34.72, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3087 6435
+pf_attn_prep_sg_q12kv1_test: exit 0 after 2 s; 1/1 Test #82: pf_attn_prep_sg_q12kv1_test ......   Passed    2.55 sec
+  after it: MemAvailable 50.49 GiB, MemFree 34.63, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3045 6434
+pf_attn_prep_sg_q12kv2_test: exit 0 after 4 s; 1/1 Test #78: pf_attn_prep_sg_q12kv2_test ......   Passed    3.68 sec
+  after it: MemAvailable 50.44 GiB, MemFree 34.58, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3048 6434
+pf_attn_prep_sg_q16kv2_test: exit 0 after 11 s; 1/1 Test #79: pf_attn_prep_sg_q16kv2_test ......   Passed   11.22 sec
+  after it: MemAvailable 50.40 GiB, MemFree 34.53, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3021 6433
+pf_attn_prep_sg_q24kv2_test: exit 0 after 5 s; 1/1 Test #81: pf_attn_prep_sg_q24kv2_test ......   Passed    4.66 sec
+  after it: MemAvailable 50.40 GiB, MemFree 34.54, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3034 6435
+pf_attn_prep_sg_q8kv1_test: exit 0 after 3 s; 1/1 Test #80: pf_attn_prep_sg_q8kv1_test .......   Passed    2.35 sec
+  after it: MemAvailable 50.43 GiB, MemFree 34.56, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3017 6435
+pf_attn_prep_sg_qwen_test: exit 0 after 18 s; 1/1 Test #77: pf_attn_prep_sg_qwen_test ........   Passed   17.92 sec
+  after it: MemAvailable 50.52 GiB, MemFree 34.65, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3074 6435
+pf_attn_test: exit 0 after 0 s; 1/1 Test #76: pf_attn_test .....................   Passed    0.20 sec
+  after it: MemAvailable 50.47 GiB, MemFree 34.60, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3054 6435
+pf_dequant_slab_test: exit 0 after 1 s; 1/1 Test #70: pf_dequant_slab_test .............   Passed    1.04 sec
+  after it: MemAvailable 50.40 GiB, MemFree 34.53, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3015 6434
+pf_flash_attn_test: exit 0 after 2 s; 1/1 Test #19: pf_flash_attn_test ...............   Passed    1.53 sec
+  after it: MemAvailable 50.50 GiB, MemFree 34.63, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3046 6433
+pf_gemm_test: exit 0 after 24 s; 1/1 Test #15: pf_gemm_test .....................   Passed   24.05 sec
+  after it: MemAvailable 50.59 GiB, MemFree 34.72, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3075 6433
+pf_gemv_test: exit 0 after 0 s; 1/1 Test #75: pf_gemv_test .....................   Passed    0.10 sec
+  after it: MemAvailable 50.57 GiB, MemFree 34.70, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3071 6433
+pf_int8_test: exit 0 after 6 s; 1/1 Test #17: pf_int8_test .....................   Passed    5.87 sec
+  after it: MemAvailable 50.52 GiB, MemFree 34.64, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3057 6434
+pf_norm_fused_mtp_qwen_test: exit 0 after 5 s; 1/1 Test #74: pf_norm_fused_mtp_qwen_test ......   Passed    4.85 sec
+  after it: MemAvailable 50.64 GiB, MemFree 34.76, GPUActive 1.49, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3082 6435
+pf_norm_fused_qwen_test: exit 0 after 4 s; 1/1 Test #73: pf_norm_fused_qwen_test ..........   Passed    4.36 sec
+  after it: MemAvailable 50.60 GiB, MemFree 34.73, GPUActive 1.50, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3081 6436
+pf_prep_test: exit 0 after 0 s; 1/1 Test #71: pf_prep_test .....................   Passed    0.15 sec
+  after it: MemAvailable 50.58 GiB, MemFree 34.71, GPUActive 1.46, pool 4.17, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 49 3075 6438
+pf_tp_i8_test: exit 0 after 6 s; 1/1 Test #18: pf_tp_i8_test ....................   Passed    6.80 sec
+  after it: MemAvailable 50.00 GiB, MemFree 34.08, GPUActive 1.56, pool 4.09, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 48 3035 6433
+pf_tp_test: exit 0 after 1 s; 1/1 Test #72: pf_tp_test .......................   Passed    0.74 sec
+  after it: MemAvailable 49.73 GiB, MemFree 33.81, GPUActive 1.56, pool 4.09, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 48 2988 6433
+dflash_head_kernels_test: exit 0 after 12 s; 1/1 Test #609: dflash_head_kernels_test .........   Passed   11.62 sec
+  after it: MemAvailable 49.81 GiB, MemFree 33.81, GPUActive 1.47, pool 4.19, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 48 3035 6433
+gemm_sm_norm_test: exit 0 after 0 s; 1/1 Test #98: gemm_sm_norm_test ................   Passed    0.08 sec
+  after it: MemAvailable 49.81 GiB, MemFree 33.80, GPUActive 1.47, pool 4.19, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 48 3037 6433
+gemm_sm_test: exit 0 after 212 s; 1/1 Test #97: gemm_sm_test .....................   Passed  212.10 sec
+  after it: MemAvailable 50.69 GiB, MemFree 34.66, GPUActive 1.52, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3076 6437
+inkling2_fp32_ops_test: exit 0 after 1 s; 1/1 Test #756: inkling2_fp32_ops_test ...........   Passed    0.51 sec
+  after it: MemAvailable 50.67 GiB, MemFree 34.63, GPUActive 1.52, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3074 6437
+inkling2_int8_linear_test: exit 0 after 3 s; 1/1 Test #755: inkling2_int8_linear_test ........   Passed    3.21 sec
+  after it: MemAvailable 50.66 GiB, MemFree 34.63, GPUActive 1.53, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3069 6437
+inkling2_kv8_test: exit 0 after 0 s; 1/1 Test #758: inkling2_kv8_test ................   Passed    0.16 sec
+  after it: MemAvailable 50.65 GiB, MemFree 34.62, GPUActive 1.53, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3063 6437
+inkling2_ops_gpu_test: exit 0 after 1 s; 1/1 Test #773: inkling2_ops_gpu_test ............   Passed    0.18 sec
+  after it: MemAvailable 50.65 GiB, MemFree 34.62, GPUActive 1.53, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3069 6437
+inkling2_pf_attn_test: exit 0 after 0 s; 1/1 Test #757: inkling2_pf_attn_test ............   Passed    0.15 sec
+  after it: MemAvailable 50.64 GiB, MemFree 34.60, GPUActive 1.53, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3063 6437
+inkling2_pf_moe_test: exit 0 after 8 s; 1/1 Test #754: inkling2_pf_moe_test .............   Passed    7.64 sec
+  after it: MemAvailable 50.67 GiB, MemFree 34.64, GPUActive 1.52, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3076 6437
+inkling2_pool_kernels_test: exit 0 after 5 s; 1/1 Test #759: inkling2_pool_kernels_test .......   Passed    4.98 sec
+  after it: MemAvailable 50.63 GiB, MemFree 34.60, GPUActive 1.52, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3057 6437
+inkling2_slots_test: exit 0 after 0 s; 1/1 Test #822: inkling2_slots_test ..............   Passed    0.04 sec
+  after it: MemAvailable 50.62 GiB, MemFree 34.59, GPUActive 1.52, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3055 6437
+qwen4exp_kv8_i8sq_test: exit 0 after 1 s; 1/1 Test #464: qwen4exp_kv8_i8sq_test ...........   Passed    1.58 sec
+  after it: MemAvailable 50.60 GiB, MemFree 34.57, GPUActive 1.52, pool 4.15, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3053 6437
+qwen4exp_kv8_test: exit 0 after 10 s; 1/1 Test #463: qwen4exp_kv8_test ................   Passed    9.66 sec
+  after it: MemAvailable 50.61 GiB, MemFree 34.58, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3054 6437
+qwen4exp_moe_plan_flash-next_test: exit 0 after 3 s; 1/1 Test #561: qwen4exp_moe_plan_flash-next_test ...   Passed    2.34 sec
+  after it: MemAvailable 50.68 GiB, MemFree 34.65, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3074 6437
+qwen4exp_moe_plan_q4m_test: exit 0 after 1 s; 1/1 Test #562: qwen4exp_moe_plan_q4m_test .......   Passed    1.01 sec
+  after it: MemAvailable 50.62 GiB, MemFree 34.59, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3068 6437
+qwen4exp_moe_union_test: exit 0 after 2 s; 1/1 Test #560: qwen4exp_moe_union_test ..........   Passed    2.05 sec
+  after it: MemAvailable 50.62 GiB, MemFree 34.59, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3069 6435
+qwen4exp_pf_sparse_test: exit 0 after 9 s; 1/1 Test #465: qwen4exp_pf_sparse_test ..........   Passed    9.01 sec
+  after it: MemAvailable 50.55 GiB, MemFree 34.52, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3048 6435
+qwen4exp_tp_mail_test: exit 0 after 0 s; 1/1 Test #520: qwen4exp_tp_mail_test ............***Skipped   0.03 sec
+  after it: MemAvailable 50.57 GiB, MemFree 34.53, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3050 6435
+qwen4exp_tp_wire_test: exit 0 after 1 s; 1/1 Test #519: qwen4exp_tp_wire_test ............   Passed    0.57 sec
+  after it: MemAvailable 50.55 GiB, MemFree 34.52, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3044 6434
+vis_flash_attn_test: exit 0 after 71 s; 1/1 Test #956: vis_flash_attn_test ..............   Passed   71.61 sec
+  after it: MemAvailable 50.69 GiB, MemFree 34.66, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3082 6436
+anthropic_test: exit 0 after 0 s; 1/1 Test #64: anthropic_test ...................   Passed    0.02 sec
+  after it: MemAvailable 50.70 GiB, MemFree 34.67, GPUActive 1.50, pool 4.18, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 38 3082 6436
+buffers_test: exit 0 after 12 s; 1/1 Test #154: buffers_test .....................   Passed   11.49 sec
+  after it: MemAvailable 45.26 GiB, MemFree 29.22, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3085 5043
+dflash_buffers_test: exit 8 after 1 s; 1/1 Test #614: dflash_buffers_test ..............***Failed    0.47 sec
+  after it: MemAvailable 45.25 GiB, MemFree 29.21, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3083 5044
+dflash_kernels_test: exit 0 after 10 s; 1/1 Test #610: dflash_kernels_test ..............   Passed   10.74 sec
+  after it: MemAvailable 45.23 GiB, MemFree 29.19, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3081 5044
+dflash_sampled_slots_test: exit 0 after 0 s; 
+  after it: MemAvailable 45.23 GiB, MemFree 29.19, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3081 5044
+draft_tree_test: exit 0 after 0 s; 1/1 Test #621: draft_tree_test ..................   Passed    0.10 sec
+  after it: MemAvailable 45.22 GiB, MemFree 29.19, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3081 5044
+flash_next_dflash_kernels_test: exit 0 after 6 s; 1/1 Test #678: flash_next_dflash_kernels_test ...   Passed    5.78 sec
+  after it: MemAvailable 45.24 GiB, MemFree 29.20, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3076 5044
+gdn_chunk_cap4096_test: exit 0 after 7 s; 1/1 Test #88: gdn_chunk_cap4096_test ...........   Passed    7.38 sec
+  after it: MemAvailable 45.20 GiB, MemFree 29.16, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3059 5046
+gdn_chunk_test: exit 0 after 7 s; 1/1 Test #85: gdn_chunk_test ...................   Passed    7.03 sec
+  after it: MemAvailable 45.23 GiB, MemFree 29.18, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3078 5045
+gdn_scan_default_dispatch_test: exit 0 after 1 s; 1/1 Test #86: gdn_scan_default_dispatch_test ...   Passed    0.89 sec
+  after it: MemAvailable 45.24 GiB, MemFree 29.19, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3080 5045
+gdn_solve_default_dispatch_test: exit 0 after 1 s; 1/1 Test #87: gdn_solve_default_dispatch_test ...   Passed    0.88 sec
+  after it: MemAvailable 45.23 GiB, MemFree 29.19, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3082 5045
+kolibri_kernels_test: exit 0 after 2 s; 1/1 Test #411: kolibri_kernels_test .............   Passed    2.05 sec
+  after it: MemAvailable 45.18 GiB, MemFree 29.14, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3052 5045
+kolibri_pf_kernels_test: exit 0 after 5 s; 1/1 Test #420: kolibri_pf_kernels_test ..........   Passed    4.86 sec
+  after it: MemAvailable 45.20 GiB, MemFree 29.15, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3071 5045
+lfm3_kernels_test: exit 0 after 1 s; 1/1 Test #977: lfm3_kernels_test ................   Passed    1.24 sec
+  after it: MemAvailable 45.22 GiB, MemFree 29.18, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3071 5044
+lost_card_test: exit 0 after 11 s; 1/1 Test #56: lost_card_test ...................   Passed   11.18 sec
+  after it: MemAvailable 45.27 GiB, MemFree 29.22, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3080 5045
+prefill_scratch_fp32_operands_test: exit 0 after 0 s; 1/1 Test #178: prefill_scratch_fp32_operands_test ...   Passed    0.06 sec
+  after it: MemAvailable 45.26 GiB, MemFree 29.22, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3082 5045
+prefill_scratch_test: exit 0 after 0 s; 1/1 Test #177: prefill_scratch_test .............   Passed    0.04 sec
+  after it: MemAvailable 45.27 GiB, MemFree 29.22, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3082 5045
+qwen4exp_kernels_q4d_test: exit 0 after 12 s; 1/1 Test #448: qwen4exp_kernels_q4d_test ........   Passed   11.77 sec
+  after it: MemAvailable 45.25 GiB, MemFree 29.21, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3077 5045
+qwen4exp_kernels_q4m_test: exit 0 after 3 s; 1/1 Test #449: qwen4exp_kernels_q4m_test ........   Passed    2.78 sec
+  after it: MemAvailable 45.25 GiB, MemFree 29.21, GPUActive 1.50, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3082 5043
+qwen4exp_kernels_test: exit 0 after 6 s; 1/1 Test #447: qwen4exp_kernels_test ............   Passed    5.95 sec
+  after it: MemAvailable 45.21 GiB, MemFree 29.16, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3067 5044
+qwen4exp_media_host_test: exit 0 after 0 s; 1/1 Test #698: qwen4exp_media_host_test .........   Passed    0.00 sec
+  after it: MemAvailable 45.20 GiB, MemFree 29.15, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3067 5044
+qwen4exp_pf_fp32_fin_test: exit 0 after 4 s; 1/1 Test #462: qwen4exp_pf_fp32_fin_test ........   Passed    4.14 sec
+  after it: MemAvailable 45.15 GiB, MemFree 29.10, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3048 5044
+qwen4exp_pf_gdn_bundle_test: exit 0 after 1 s; 1/1 Test #518: qwen4exp_pf_gdn_bundle_test ......   Passed    0.91 sec
+  after it: MemAvailable 45.16 GiB, MemFree 29.12, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3057 5042
+qwen4exp_pf_glue_form_against_test: exit 0 after 0 s; 1/1 Test #517: qwen4exp_pf_glue_form_against_test ...***Skipped   0.03 sec
+  after it: MemAvailable 45.15 GiB, MemFree 29.10, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3057 5042
+qwen4exp_pf_glue_fp32_ops_test: exit 0 after 25 s; 1/1 Test #513: qwen4exp_pf_glue_fp32_ops_test ...   Passed   25.29 sec
+  after it: MemAvailable 45.26 GiB, MemFree 29.22, GPUActive 1.53, pool 9.59, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3080 5043
+qwen4exp_pf_glue_had_f32_test: exit 0 after 10 s; 1/1 Test #512: qwen4exp_pf_glue_had_f32_test ....   Passed    9.98 sec
+  after it: MemAvailable 45.18 GiB, MemFree 29.13, GPUActive 1.52, pool 9.60, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3050 5043
+qwen4exp_pf_glue_moe_i8_x3_test: exit 0 after 7 s; 1/1 Test #514: qwen4exp_pf_glue_moe_i8_x3_test ...   Passed    7.23 sec
+  after it: MemAvailable 45.22 GiB, MemFree 29.17, GPUActive 1.57, pool 9.55, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3077 5043
+qwen4exp_pf_glue_test: exit 0 after 2 s; 1/1 Test #511: qwen4exp_pf_glue_test ............   Passed    1.64 sec
+  after it: MemAvailable 45.14 GiB, MemFree 29.09, GPUActive 1.57, pool 9.55, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3029 5042
+qwen4exp_pf_glue_x3_i8_against_test: exit 0 after 2 s; 1/1 Test #515: qwen4exp_pf_glue_x3_i8_against_test ...***Skipped   1.89 sec
+  after it: MemAvailable 45.13 GiB, MemFree 29.08, GPUActive 1.56, pool 9.56, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3034 5042
+qwen4exp_pf_glue_x3_q4gemm_against_test: exit 0 after 1 s; 1/1 Test #516: qwen4exp_pf_glue_x3_q4gemm_against_test ...***Skipped   1.85 sec
+  after it: MemAvailable 45.16 GiB, MemFree 29.11, GPUActive 1.46, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3043 5043
+qwen4exp_pf_kernels_test: exit 0 after 9 s; 1/1 Test #461: qwen4exp_pf_kernels_test .........   Passed    8.87 sec
+  after it: MemAvailable 45.17 GiB, MemFree 29.12, GPUActive 1.57, pool 9.55, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3037 5044
+qwen4exp_prefill_gdn_pb_test: exit 0 after 1 s; 1/1 Test #470: qwen4exp_prefill_gdn_pb_test .....   Passed    1.05 sec
+  after it: MemAvailable 45.20 GiB, MemFree 29.16, GPUActive 1.57, pool 9.55, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3067 5044
+qwen4exp_prefill_gdn_test: exit 0 after 0 s; 1/1 Test #469: qwen4exp_prefill_gdn_test ........   Passed    0.54 sec
+  after it: MemAvailable 45.20 GiB, MemFree 29.15, GPUActive 1.56, pool 9.56, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3063 5044
+qwen4exp_qsa_long_pos_test: exit 0 after 7 s; 1/1 Test #450: qwen4exp_qsa_long_pos_test .......   Passed    6.79 sec
+  after it: MemAvailable 45.24 GiB, MemFree 29.19, GPUActive 1.46, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3072 5045
+thinking_sign_test: exit 0 after 0 s; 1/1 Test #63: thinking_sign_test ...............   Passed    0.00 sec
+  after it: MemAvailable 45.24 GiB, MemFree 29.19, GPUActive 1.46, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3072 5045
+tool_choice_test: exit 0 after 0 s; 1/1 Test #68: tool_choice_test .................   Passed    0.03 sec
+  after it: MemAvailable 45.24 GiB, MemFree 29.20, GPUActive 1.45, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3073 5045
+tp_fold_send_test: exit 0 after 1 s; 1/1 Test #363: tp_fold_send_test ................   Passed    0.65 sec
+  after it: MemAvailable 45.23 GiB, MemFree 29.18, GPUActive 1.46, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3065 5045
+tp_kernels_test: exit 0 after 0 s; 1/1 Test #362: tp_kernels_test ..................***Skipped   0.02 sec
+  after it: MemAvailable 45.21 GiB, MemFree 29.17, GPUActive 1.46, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3065 5045
+tree_schedule_test: exit 0 after 0 s; 1/1 Test #620: tree_schedule_test ...............   Passed    0.26 sec
+  after it: MemAvailable 45.21 GiB, MemFree 29.16, GPUActive 1.46, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3065 5045
+wait_rounds_test: exit 8 after 30 s; 1/1 Test #999: wait_rounds_test .................***Failed   29.14 sec
+  after it: MemAvailable 45.26 GiB, MemFree 29.21, GPUActive 1.46, pool 9.66, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 21218, thp-fallback 72008, kswapd-scanned 323148033, blocks8-9-10 37 3077 5046
+END 2026-12-27 21:22:02, battery 56%

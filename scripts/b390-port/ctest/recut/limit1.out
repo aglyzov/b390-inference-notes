@@ -1,0 +1,3 @@
+configure (kernels off): exit 0 after 4 s
+build (kernels off): exit 0 after 202 s; errors: 0
+host tests: exit 0; 320 passed, 3 skipped, 0 failed
