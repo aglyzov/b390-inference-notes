@@ -28,7 +28,7 @@
 # Environment overrides:
 #   CTX (default 262144, the model's trained context; "auto" = the largest
 #     that fits), MAX_VRAM_GB (default unset: no limit; the engine's
-#     --max-vram-gb), PORT (default 8080), HOST (default 127.0.0.1),
+#     --max-vram-gb), PORT (default 8093), HOST (default 127.0.0.1),
 #   SPEC (default auto: the DFlash 2 drafter when its files are in
 #     ~/local/models/hf-cache, else the MTP head; off, mtp, dflash),
 #   DRAFTER (default empty): a DFlash 2 drafter's folder; given, it drafts in
@@ -51,7 +51,7 @@ MODEL="${MODEL:-$HOME/local/models/Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ}"
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-262144}"
 MAX_VRAM_GB="${MAX_VRAM_GB:-}"
-PORT="${PORT:-8080}"
+PORT="${PORT:-8093}"   # 8080 until 2026-12-28: another program holds that port for good on this machine
 HOST="${HOST:-127.0.0.1}"
 SPEC="${SPEC:-auto}"
 DRAFTER="${DRAFTER:-}"

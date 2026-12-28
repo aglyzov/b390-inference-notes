@@ -33,7 +33,7 @@
 #   CTX (default 65536; "auto" = the largest that fits, up to 262144),
 #   MAX_VRAM_GB (default unset: no limit; the engine's --max-vram-gb, also
 #     reachable as B70_MAX_VRAM_GB or as an extra argument), PORT (default
-#     8080), HOST (default 127.0.0.1), SPEC (default auto: the DFlash 2
+#     8093), HOST (default 127.0.0.1), SPEC (default auto: the DFlash 2
 #     drafter is used when its files are in ~/local/models/hf-cache, else
 #     the MTP head; mtp, off),
 #   PREFILL (default l0, the bf16 prompt pass; l0-int8 for the int8 one),
@@ -53,7 +53,7 @@ MODEL="${MODEL:-$HOME/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ}"
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-65536}"
 MAX_VRAM_GB="${MAX_VRAM_GB:-}"
-PORT="${PORT:-8080}"
+PORT="${PORT:-8093}"   # 8080 until 2026-12-28: another program holds that port for good on this machine
 HOST="${HOST:-127.0.0.1}"
 SPEC="${SPEC:-auto}"
 KV="${KV:-}"

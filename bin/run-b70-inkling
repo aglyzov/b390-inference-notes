@@ -43,7 +43,7 @@
 #     auto, the engine pinned 31 GiB of cache first and then ran this 62 GiB
 #     machine out of memory on 2026-12-28 12:07. The engine's --max-vram-gb,
 #     also reachable as B70_MAX_VRAM_GB or as an extra argument), PORT (default
-#     8080), HOST (default 127.0.0.1), SPEC (default dflash: incoai's DFlash 2
+#     8093), HOST (default 127.0.0.1), SPEC (default dflash: incoai's DFlash 2
 #     drafter in upstream's W4A16 g64 export, up to 7 drafts a round; mtp: the
 #     release's own DSpark drafter, up to 7; off),
 #   DRAFT (the drafter's folder; the BF16 release beside it loads too, as
@@ -65,7 +65,7 @@ DRAFT="${DRAFT:-$HOME/local/models/Inkling-2-Mini-DFlash2-W4A16-g64-AutoRound}"
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-1048576}"
 MAX_VRAM_GB="${MAX_VRAM_GB:-40}"
-PORT="${PORT:-8080}"
+PORT="${PORT:-8093}"   # 8080 until 2026-12-28: another program holds that port for good on this machine
 HOST="${HOST:-127.0.0.1}"
 SPEC="${SPEC:-dflash}"
 KV="${KV:-int8}"

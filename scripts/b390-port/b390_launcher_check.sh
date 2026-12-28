@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Start ~/local/bin/run-b70-qwen38 with the environment given and the arguments given, in a unit of its own
-# (OOMPolicy=kill); wait for /health on PORT (default 8080) while the launcher lives; print what it planned and what
+# (OOMPolicy=kill); wait for /health on PORT (default 8093) while the launcher lives; print what it planned and what
 # the host has left; send one request; stop the server with one SIGTERM.
 # A functional check: no timings. Run it in the background: it lives until the server has stopped.
 set -uo pipefail
 OUT=$HOME/local/inference/scripts/b390-port/ctest/pool
 LOG=$OUT/launcher_check.log; rm -f "$LOG"
-PORT=${PORT:-8080}
+PORT=${PORT:-8093}   # 8080 until 2026-12-28: the launchers' default moved, that port being taken for good here
 t0=$(date '+%F %T')
 echo "=== $t0, $(cat /sys/class/power_supply/AC/online | sed 's/1/on mains/;s/0/on battery/'), battery $(cat /sys/class/power_supply/BAT0/capacity)%; before: $(awk '/^MemAvailable:/ { printf "%.2f GiB available", $2 / 1048576 } /^GPUReclaim:/ { printf ", %.2f GiB in the pool", $2 / 1048576 }' /proc/meminfo); PORT=$PORT MAX_VRAM_GB=${MAX_VRAM_GB:-unset} CTX=${CTX:-65536} ==="
 systemd-run --user --scope --quiet --unit=b390-launcher-check -p OOMPolicy=kill \

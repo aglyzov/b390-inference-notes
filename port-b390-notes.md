@@ -545,8 +545,8 @@ about level in bf16 and ahead with `l0-int8`), and both engines pass the same su
   and measured by qwen4exp_mtp_test") and `--spec dflash`.
 - The golden `.ids` files hold one token less than the `.txt` prompts: the texts end in a newline the files lack, so a
   server reading the text answers a slightly different prompt from `b70-decode --ids`.
-- `run-b70-qwen4` defaults to port 8080, as `run-b70-qwen38` does; another program held it that day, and both
-  launchers fail to bind until `PORT=` names a free one.
+- `run-b70-qwen4` defaulted to port 8080, as `run-b70-qwen38` did (both to `8093` since 2026-12-28); another
+  program held 8080 that day, and both launchers failed to bind until `PORT=` named a free one.
 - Stopped through a launcher, `systemd-inhibit` ends first (exit 143) and the engine follows within seconds; the
   launcher of the next start refuses meanwhile.
 - Not done: these figures on mains; the long Qwen4 checkpoint tests (D4 stands).

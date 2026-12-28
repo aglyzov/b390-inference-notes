@@ -360,7 +360,7 @@ also reads, is not here (`models.md`).
   SHA-256. A Hugging Face cache layout of 8 KB per repository at `~/local/models/hf-cache/` points at them:
   the engine looks a repo id and a drafter up under `HF_HOME`, and the launcher sets
   `HF_HOME=~/local/models/hf-cache`. With the drafter there, `--spec auto` uses it.
-- **Launcher:** `~/local/bin/run-b70-qwen38`. Defaults: `CTX=65536`, no cap on VRAM, port 8080 on
+- **Launcher:** `~/local/bin/run-b70-qwen38`. Defaults: `CTX=65536`, no cap on VRAM, port 8093 on
   127.0.0.1, `SPEC=auto` (the DFlash 2 drafter, up to 7 drafts; `mtp` is the model's own head, up to 3;
   `off`), bf16 KV cache, prefix cache `auto`, one request at a time. Overrides: `CTX` (a number, or `auto`
   for the largest that fits, up to 262144), `MAX_VRAM_GB` (the most the server may hold in all), `PORT`, `HOST`,
@@ -379,7 +379,8 @@ also reads, is not here (`models.md`).
   `MAX_VRAM_GB=36` with `PREFIX=4`: plain 33.9-35.6 tok/s, the MTP head 38.8 / 168.4 / 67.9 and DFlash 2 36.8 /
   125.1 / 67.1 on prose / code / cjk; the prompt pass 2,173-2,512 tok/s in bf16 and 2,666-2,827 with
   `PREFILL=l0-int8`; it held 36-37 GiB and left the host 18 GiB (`benchmarks.md`). `b70-decode` serves this model
-  plain only. All four port launchers default to port 8080, which another program held on 2026-12-27: pass `PORT=8093`.
+  plain only. All four port launchers default to port `8093` (8080 until 2026-12-28: another program holds that
+   port for good on this machine).
   `DRAFTER=<folder>` names another DFlash 2 drafter (`--spec dflash --draft-model`). The loader refuses a release
   whose config carries `"quantization_config": null`, B-Line's DBlaze-V4 as shipped; the copy
   `~/local/models/Qwen4-35B-A3B-B-Line-DBlaze-V4-for-b70-serve` loads, and is the own export's equal in speed
