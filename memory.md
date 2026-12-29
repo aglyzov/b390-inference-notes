@@ -1,6 +1,6 @@
 # Memory, GPU pools, and inferzero budgeting
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.
 
 > **2026-12-28: inferzero, xpu-serve and XeMaya are removed** (at the user's request). The inferzero budget formula,
 > the xpu-serve pack behaviour and the XeMaya figures below are history. Current: "UMA fundamentals", the pool
@@ -253,9 +253,16 @@ The port gives this engine one rule for everything it holds (`engines.md`, "Memo
   made before the cache is sized, and their weight copies' room is the planner's less the cache. Measured under a
   30 GiB cap with a 4 GiB cache, after one prompt: 33.3 GiB held before, 29.2 after (`port-b390-notes.md`, "The
   review of 2026-12-26").
-- Measured with the server idle: **7.8 GiB** left to the host at the launcher's defaults (64k context, no limit; the
-  engine's own reserve is 1.25 GB and the prefix cache keeps 8 GiB), 24.3 GiB with `MAX_VRAM_GB=30`, 19.4 GiB with
-  `MAX_VRAM_GB=40` at a 16k context.
+- Measured with the server idle: **7.8 GiB** left to the host at the launcher's defaults until 2026-12-28 (64k context,
+  no limit; the engine's own reserve is 1.25 GB and the prefix cache keeps 8 GiB; 49.9 GiB of `GPUActive` and 7.9 GiB
+  left at 23:32 that day, the cache on `auto`), 24.3 GiB with `MAX_VRAM_GB=30`, 19.4 GiB with `MAX_VRAM_GB=40` at a
+  16k context.
+- Measured 2026-12-28 23:40 on Qwen3.8-27B at the launcher's defaults since that evening (`CTX=150016`,
+  `MAX_VRAM_GB=48`, `PREFIX=4`, the DFlash 2 drafter), from the server's own lines in `journalctl --user -u b70-qwen38`
+  and `gpu-mem-status`: the plan "model 16.851 GB, kv 9.831 GB, decode state 0.558 GB, prefill scratch 1.202 GB, int8
+  0.000 GB, drafter 1.712 GB, total 30.154 GB of 51.540 GB; + reserve 1.250 GB = 31.404 GB"; once its prompt-pass
+  buffers were made, "prefill scratch 16.225 GB, int8 0.000 GB, drafter 1.712 GB, total 45.177 GB of 51.540 GB";
+  "prefix cache: 4 GiB pinned system RAM (explicit)"; `GPUActive` 48.4 GiB, the host left 9.4 GiB; ready in 89 s.
 - **Without a cap the rule can take the machine's whole memory.** 2026-12-25, 01:33: `b70-serve` on the
   Qwen4-35B-A3B export with its defaults (`--parallel 1`) took the longest context that fits (524,288: 10.8 GB of KV
   and 7.6 GB of prompt-pass scratch beside 19 GB of weights), then a prefix cache that filled the rest of the budget.
@@ -314,6 +321,11 @@ Measured 2026-12-27 on Qwen4-35B-A3B (`benchmarks.md`, "The port against B-Line 
   "prefill scratch 16.054 GB, total 35.792 GB" (37.1 GB with a drafter). `GPUActive` 39.9 GiB plain and
   41.1-41.4 with a drafter, the host left 14.5-15.7 GiB: about 4 GiB over the plan's line, the pinned prefix cache
   ("prefix cache 4.3 GB (pinned)"). `b70-decode` without the cap plans the same 21.914 GB.
+- **The vision tower (2026-12-29, `--vision on` in every launcher):** the checkpoint's tower goes on card 0 out of what
+  the cap leaves beside the context, and every explicit context still fits. Read after each image check
+  (`MemAvailable`): Qwen3.8-27B 1.25 GB, the host left 7.4-7.6 GiB (9.4 before the tower); Qwen4-35B-A3B 1.20 GB, the
+  card line 38.7 GB (the cap), the host left 14.0 GiB; Muse Glimmer 1.5 2.08 GB, 16.8 GiB; Inkling 2 Mini 0.81 GB,
+  14.8 GiB (`engines.md`, "Images" under the port).
 
 ## B-Line's memory rule on a B390
 
@@ -348,7 +360,11 @@ Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b3
   the same as on mains.
 - With B-Line's DBlaze-V4 drafter, on mains (the quick suite): `GPUActive` 32.5 GiB, the host left 22.2-22.6 GiB;
   MTP depth 2 in the same session: 32.5 and 22.5.
-- **Qwen3.8-27B (2026-12-27/28):** the four rows above. The whole 18 GiB pack is on the GPU: the server says
+- **Qwen3.8-27B (2026-12-27/28):** the four rows above, at the comparison's context of 40,960 (the launchers' default
+  until 2026-12-28; since 2026-12-29 it is the trained length, Qwen4 1,048,576, Qwen3.8 262,144 and Muse 1,048,576,
+  whose pools at the rates above are 8.25, 8.1 and 6.5 GiB, about 40, 39 and 25 GiB held in all: computed, not
+  measured).
+  The whole 18 GiB pack is on the GPU: the server says
   "this process holds 13.8-16.9 GiB" in its budget line and "VRAM free 21.8-22.9 GiB" after its warm-up, of the
   32-33 it had. Its prefix cache is "7.9 GiB of pinned host memory", as little of it taken at load as Qwen4's. The
   pool after one of its stops was not read on its own; every start that followed drained it first.
@@ -356,14 +372,17 @@ Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b3
   port's server plain 21.0 GiB on short prompts (the host left 33.6-34.1 GiB) and 36.9 GiB after the two long prompts
   (18.2 GiB left): the prompt pass's buffers, taken up to the cap; with its drafter 22.5-22.9 GiB on short prompts and
   37.0 GiB during the correctness suite (17.9 left). B-Line as on 2026-12-27: 17.2-17.8 GiB plain and 19.3 with
-  DBlaze-P8, whether or not a long prompt has been read (37.4-38.0 and 35.2-35.7 GiB left). By default (`run-b70-muse`
-  with the trained context and no cap) the port holds 45.7 GiB and leaves the host 9 GiB.
+  DBlaze-P8, whether or not a long prompt has been read (37.4-38.0 and 35.2-35.7 GiB left). With the trained context
+  and no cap (`run-b70-muse`'s defaults until 2026-12-28) the port held 45.7 GiB and left the host 9 GiB; since
+  2026-12-29 the launcher caps at 36 GiB with `PREFIX=4`, which is computed to hold at that context (about 27 GiB
+  idle) and is not measured there.
 - **Inkling-2-Mini (2026-12-28, on battery; the port at `MAX_VRAM_GB=36`, `PREFIX=4`, context 40,960; B-Line at
   131,072):** the port's server plain 26.4-26.9 GiB (the host left 27.6-28.2 GiB), with DFlash 2 27.1-27.5 GiB
   (27.1-27.5 left); B-Line plain 20.8 GiB (33.8-33.9 left), with a drafter 21.3 GiB (33.2-33.3 left), plain at 40,960
   19.4 GiB (35.2 left). By default, at the trained context: B-Line (`run-bline-inkling`, int8 KV: 16.3 GiB of it) holds
-  35.5 GiB and leaves the host 19 GiB, ready in 127 s; the port's default (`run-b70-inkling`: the int8 KV cache and a
-  cap of 40 GiB) is not measured.
+  35.5 GiB and leaves the host 19 GiB, ready in 127 s; the port's default (`run-b70-inkling`: the int8 KV cache, a
+  cap of 40 GiB and, since 2026-12-29, `PREFIX=4`) is not measured; by the 40,960 figures and 8 GiB of K/V it should
+  hold about 35 GiB.
 - **2026-12-28 12:07: the machine ran out of memory, by an uncapped start of the port.** A test script started
   `run-b70-inkling` as first written: the trained context, the int8 KV cache, the prefix cache on `auto`, no cap, the
   pool drained, `MemAvailable` 52.8 GiB of 62.2. The engine's own lines: "card 0: Intel Arc B390 ... 56.4 GB, of the
@@ -378,9 +397,46 @@ Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b3
     `bench_quick.sh`, `ties_bline.sh`) raises its own `oom_score_adj` to 1000 before the engine starts: unprivileged,
     kept across `exec`, so the kernel takes the engine first. `systemd-run --scope` has no such property; it is done in
     the process.
-  - `run-b70-inkling` starts with `MAX_VRAM_GB=40` by default. The other port launchers keep no cap by default (D6) and
-    `run-b70-muse` leaves the host 9 GiB that way: the raised score is what stands between them and a repeat, and the
-    engine's `auto` sizing of the prefix cache is not to be trusted uncapped on a machine with a desktop on it.
+  - Every port launcher starts with a cap and `PREFIX=4`: `run-b70-qwen38` (`MAX_VRAM_GB=48`) since the evening of
+    2026-12-28, and since 2026-12-29 `run-b70-inkling` with 40, `run-b70-qwen4` and `run-b70-muse` with 36. Until
+    2026-12-28 only `run-b70-inkling` had one (D6: the others none) and `run-b70-muse` left the host 9 GiB that way:
+    the raised score is what stood between them and a repeat, and the engine's `auto` sizing of the prefix cache is
+    not to be trusted uncapped on a machine with a desktop on it.
+- **2026-12-29 00:19: the machine ran out of memory, by a system upgrade beside a capped engine.** `arch-update` was
+  building in a terminal (`paru`, `makepkg`, a 2.7 GiB `blood` build process and its compilers) while the port served
+  Qwen3.8-27B at `run-b70-qwen38`'s defaults: 48.4 GiB of `GPUActive`, the host left 8.9-9.4 GiB. The kernel's OOM
+  killer took `b70-serve` (`oom_score_adj` 1000: the designed victim), systemd marked `b70-qwen38.service` failed, and
+  the desktop stayed. A `run-bline` started as a refusal test two minutes before was still inside `engine-running`
+  (one pass forks a `readlink` a process: 1.2 s at load 3.7 with 578 processes, minutes under that build), found no
+  engine once the port was gone, and started B-Line into the freed memory; it was stopped by one SIGTERM and the port
+  restarted in its unit. Two rules stand the firmer for it: the refusal test is made with a copy of `sleep` named
+  like an engine, never with a real one; and no package upgrade or other build beside an engine, whose prompt pass
+  ran at 142 tok/s against 560 while that build held the CPU.
+- **2026-12-29 01:30: the driver reset the card's compute engine under a request: the fourth GPU fault on record,
+  the first of the port's own: the wide projection read past its tap staging (fixed 11:12; `port-b390-notes.md`,
+  "The wide projection read past the tap staging").** The port served
+  Qwen3.8-27B in `b70-qwen38.service` (cap 48, `PREFIX=4`, context
+  150,016) and had answered two cold prompts; then a request of 8,554 ids restored 4,096 rows from the host prefix
+  cache (`kv_bytes 268435456`, 12.6 ms: a 499-id side request just before had given the slot's pages back) and
+  prefilled the remaining 4,458. 8.3 s in, about where that pass ends, `b70-serve` logged `FATAL:
+  ZE_RESULT_ERROR_DEVICE_LOST in zeCommandListHostSynchronize` (the unit's journal). The kernel journal at
+  01:30:14.64: 134 fault records over 64 distinct pages, every one `VM_NOT_IN_FAULT_MODE`, ASID 49, `ccs`, a read:
+  the first and the last 4 KiB page of every even row, rows 0-62, rows 51,200 B apart from `0x0000d5613e000000`
+  (the dump under `/tmp/opencode/`, 2026-12-29 02:26, gave the same count), then "Engine reset: engine_class=ccs",
+  "Timedout job ... in b70-serve", and a coredump at `/sys/class/drm/card1/device/devcoredump/data` (root only;
+  still there at 02:04).
+  A row of 51,200 B is the DFlash tap staging's (`5 taps x 5120 x bf16`, `df_taps`), and the address was its end:
+  the heap is a bump allocator, and the staging, 200 MiB, sits at `0xd56131800000` in every start (a preload that logs
+  the Level Zero memory calls, `l0memlog.so`, said so at 10:47). `prefill_runs` stages a pass's rows at the pass's own
+  row and the wide projection reads them through `gemm_l0`, whose rows are padded to 256: a whole 4,096-row chunk
+  whose projected rows end at the chunk's last row and are not a multiple of 256 reads up to 255 rows past the
+  staging, into unallocated addresses. The writes stop at row 4096, so no write fault was ever seen. Narrow: the
+  pass must end within the drafter's 2,048 ids past the whole chunk and off the 256 boundaries; days of 32k-id
+  prompts never met it. It needed no restore: 11:06, on purpose, a cold 12,960-id prompt reset the card the same
+  way (128 pages from the same address). `TapVerifyDims::prefill_taps_bytes` gives the staging 255 rows more since
+  the build of 11:12 (the TP and Qwen4 stagings had them all along); that prompt and the restore shape answer on
+  it with no fault line. The card came back without a reboot each time.
+  `scripts/b390-port/restore_tail_repro.sh` makes the three requests on purpose.
 - **Qwen4's 42 GB pack is not all on the GPU.** The experts (16.7 GB, int4) and the trunk (6.7 GB) are, with the
   step's buffers and the recorded graphs; the 21.1 GB engram table stays on disk (`XEN_PLE_RESIDENT=0`, the
   launcher's default) and is read per step through the page cache. `XEN_PLE_RESIDENT=1` would copy it into host RAM,
@@ -391,6 +447,12 @@ Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b3
   Drain before the next large load.
 - The engine's page on `MemAvailable`: "drops as pages are touched, not when Level Zero allocates them, so an
   allocation not yet written (a fresh KV pool) is not in a later reading; the margin covers that."
+- **The vision tower (2026-12-29, `--vision 1` in every launcher):** loaded after the model, in the margin's reach like
+  the rest: Qwen4-35B-A3B 1.012 GiB a card at B-Line's own 1,048,576 pixels (measured before the launchers took
+  `--vision-max-pixels 4194304`), Qwen3.8-27B 1.949 GiB at the launcher's 4,194,304, Muse Glimmer 1.5 1.939 GiB (0.000
+  on the host), Inkling 2 Mini 0.34 GiB. The host was left 15.0, 17.8, 27.9 and 21.6 GiB after each image check
+  (`MemAvailable`; `engines.md`, "Images" under B-Line). With the GPU tower the server says it disables its SYCL
+  step/draft graphs; on Qwen3.8-27B the same prose prompt decoded at 10.8 tok/s with the tower off and 10.3-10.9 on.
 
 ## Monitoring tool: `~/local/bin/gpu-mem-status`
 
@@ -439,9 +501,15 @@ Inferzero Linux-iGPU budget estimate
 3. Before every start of B-Line, drain the pool with `~/local/bin/gpu-reclaim-pressure`, not only when the budget
    looks low, and wait for its last line: B-Line plans on `MemAvailable`, which leaves the pool out. If a pass
    stops early, run it again. The port needs no drain: its engine counts the pool.
-4. Give the port's server a cap (`MAX_VRAM_GB`) wherever the model is large or the context long. `run-b70-inkling`
-   has one by default; the other three have none, and uncapped starts, with the context or the prefix cache left to
-   `auto`, have twice run this machine out of memory (`memory.md`, the two OOMs).
+4. Give the port's server a cap (`MAX_VRAM_GB`) wherever the model is large or the context long. Every port launcher
+   has one by default since 2026-12-29 (`PREFIX=4` too); an uncapped start, with the context or the prefix cache left
+   to `auto`, has twice run this machine out of memory (`memory.md`, the two OOMs).
 5. Stop an engine by its own rule (`engines.md`, "Stopping it"): one SIGTERM when idle, never a kill while its GPU
    work is in flight.
 6. After stopping tests, rerun `gpu-mem-status` to observe residual `GPUActive`/`GPUReclaim`.
+7. No package upgrade or other build beside an engine: `arch-update`'s build took the host's last 9 GiB on 2026-12-29
+   and the engine died for it (above, 00:19). And test a launcher's refusal with a copy of `sleep` named like an
+   engine, never against a real one: the guard reads the machine as it is when its pass ends.
+8. A `b70-serve` built before 2026-12-29 11:12 reads past its tap staging on a whole 4,096-row chunk followed by a
+   pass end within 2,048 ids off the 256 boundaries, cold or restored, and the card resets (the 01:30 entry). The
+   staging is 255 rows longer since; `scripts/b390-port/restore_tail_repro.sh` is the check of that shape.

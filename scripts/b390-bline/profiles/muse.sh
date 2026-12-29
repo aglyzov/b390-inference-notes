@@ -20,4 +20,5 @@ plain_env='DRAFTER=0'          # B-Line plain: run-bline-muse's switch
 texts=port                     # the port's server turns the ids into text: B-Line's Muse engine has no prompt log-probabilities
 block=dblaze                   # the stem of B-Line's drafter step (bline.dblaze.*); the port's is serve.dflash.*
 mtp_label='B-Line MTP'; block_label='DBlaze-P8'; port_draft_label='port DFlash 2'   # the report's column labels
-pprefix=4; pcap=36; pctx=40960   # the port's server: the prefix cache in GiB, the cap, the context (B-Line's is 40,960 too)
+pprefix=4; pcap=36; pctx=40960   # the port's server: the prefix cache in GiB, the cap, the context (B-Line's: below)
+export CONTEXT=${CONTEXT:-40960}   # B-Line's context in every step (its launcher's default is now the trained one)

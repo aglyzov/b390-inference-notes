@@ -980,8 +980,9 @@ running out of memory (`memory.md`, 12:07): the legs planned after it did not ru
 ### Not measured
 
 - B-Line's correctness suite on this model; the margins where B-Line's drafted runs part (`ties_bline.sh`, ready);
-  xpu-serve, XeMaya and inferzero; on mains (every figure here is on battery); more than one slot; images (both engines
-  carry the model's vision tower); the 128K needles; the port's second DFlash 2 (the BF16 release: two runs of the
+  xpu-serve, XeMaya and inferzero; on mains (every figure here is on battery); more than one slot; images against each
+  other (each engine's own image path is measured since 2026-12-29: `engines.md`, "Images" under each engine); the 128K
+  needles; the port's second DFlash 2 (the BF16 release: two runs of the
   smoke test put it level with upstream's export); B-Line's SelfSpec LoRA and KVQSA add-ons; the port's default start.
 
 ### Reproduce

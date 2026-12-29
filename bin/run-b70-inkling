@@ -27,8 +27,15 @@
 # Measured 2026-12-28 under MAX_VRAM_GB=36 PREFIX=4 CTX=40960 (the
 # comparison's settings): plain 26.4-26.9 GiB held and 27.6-28.2 GiB left to
 # the host, with the drafter 27.1-27.5 and 27.1-27.5; ready in 19-46 s. The
-# defaults (the trained context, int8 KV, a cap of 40) are not measured: the
-# first try of them, uncapped, is what ran the machine out of memory.
+# defaults since 2026-12-29 (the trained context, int8 KV, a cap of 40,
+# PREFIX=4) are not measured: by the figure above the context's K/V is 8 GiB,
+# so the plan should be about 35 GiB with the cache (memory.md); the first try
+# of the defaults, uncapped with the cache on auto, ran the machine out of memory.
+# --vision on (since 2026-12-29): the release's own vision tower on card 0 (0.81 GB,
+# loaded in 3.3 s), so a chat request may carry images: a token is a 40 x 40 pixel tile,
+# the picture never rescaled (a 1920 x 1080 page: 1,296, encoded in 0.37 s; 78 tokens in
+# 25 ms). The host is left 14.8 GiB after the image check (the engine's
+# tools/bench/vision_check.py; ~/local/inference/engines.md, "Images").
 # No kernel limit on GPU memory is in force on this machine as of
 # 2026-12-24 (~/local/inference/memory.md).
 # Memory an earlier engine run freed stays in the kernel's GPU pool
@@ -37,7 +44,7 @@
 # start.
 # Environment overrides:
 #   CTX (default 1048576, the model's trained context; "auto"),
-#   MAX_VRAM_GB (default 40, a cap: the engine holds at most that many GiB, its
+#   MAX_VRAM_GB (default 40, a cap, or empty for none: the engine holds at most that many GiB, its
 #     prefix cache last and only from what the cap leaves; unset it only knowing
 #     why it is set: uncapped, with the trained context and the prefix cache on
 #     auto, the engine pinned 31 GiB of cache first and then ran this 62 GiB
@@ -49,7 +56,7 @@
 #   DRAFT (the drafter's folder; the BF16 release beside it loads too, as
 #     int8), PREFILL (default l0, the bf16 prompt pass; l0-int8 for the int8
 #     one),
-#   KV (default: the engine's), PREFIX (prefix cache in GiB; default auto),
+#   KV (default: the engine's), PREFIX (prefix cache in GiB; default 4),
 #   PREFIX_SPLIT_LAST (default 0; 1 for coding agents that drop the model's
 #   reasoning from the history - leave off for benchmarks).
 # Extra arguments are passed to b70-serve.
@@ -64,12 +71,12 @@ MODEL="${MODEL:-$HOME/local/models/Inkling-2-Mini}"
 DRAFT="${DRAFT:-$HOME/local/models/Inkling-2-Mini-DFlash2-W4A16-g64-AutoRound}"
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-1048576}"
-MAX_VRAM_GB="${MAX_VRAM_GB:-40}"
+MAX_VRAM_GB="${MAX_VRAM_GB-40}"   # - not :-: MAX_VRAM_GB= (empty) stays empty, no cap
 PORT="${PORT:-8093}"   # 8080 until 2026-12-28: another program holds that port for good on this machine
 HOST="${HOST:-127.0.0.1}"
 SPEC="${SPEC:-dflash}"
 KV="${KV:-int8}"
-PREFIX="${PREFIX:-auto}"
+PREFIX="${PREFIX:-4}"
 PREFILL="${PREFILL:-l0}"
 PREFIX_SPLIT_LAST="${PREFIX_SPLIT_LAST:-0}"
 
@@ -99,6 +106,7 @@ fi
 export HF_HOME="${HF_HOME:-$HOME/local/models/hf-cache}"
 
 args=("$MODEL" --host "$HOST" --port "$PORT" --max-len "$CTX" --prefix-cache-gb "$PREFIX" --prefill-backend "$PREFILL")
+args+=(--vision on)   # the release's own vision tower on card 0: images in chat requests (2026-12-29)
 if [[ -n "$KV" ]]; then
   args+=(--kv-cache "$KV")
 fi

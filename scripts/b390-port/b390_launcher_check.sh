@@ -8,7 +8,7 @@ OUT=$HOME/local/inference/scripts/b390-port/ctest/pool
 LOG=$OUT/launcher_check.log; rm -f "$LOG"
 PORT=${PORT:-8093}   # 8080 until 2026-12-28: the launchers' default moved, that port being taken for good here
 t0=$(date '+%F %T')
-echo "=== $t0, $(cat /sys/class/power_supply/AC/online | sed 's/1/on mains/;s/0/on battery/'), battery $(cat /sys/class/power_supply/BAT0/capacity)%; before: $(awk '/^MemAvailable:/ { printf "%.2f GiB available", $2 / 1048576 } /^GPUReclaim:/ { printf ", %.2f GiB in the pool", $2 / 1048576 }' /proc/meminfo); PORT=$PORT MAX_VRAM_GB=${MAX_VRAM_GB:-unset} CTX=${CTX:-65536} ==="
+echo "=== $t0, $(cat /sys/class/power_supply/AC/online | sed 's/1/on mains/;s/0/on battery/'), battery $(cat /sys/class/power_supply/BAT0/capacity)%; before: $(awk '/^MemAvailable:/ { printf "%.2f GiB available", $2 / 1048576 } /^GPUReclaim:/ { printf ", %.2f GiB in the pool", $2 / 1048576 }' /proc/meminfo); PORT=$PORT MAX_VRAM_GB=${MAX_VRAM_GB-48} CTX=${CTX:-150016} ==="
 systemd-run --user --scope --quiet --unit=b390-launcher-check -p OOMPolicy=kill \
     /home/smart/local/bin/run-b70-qwen38 "$@" > "$LOG" 2>&1 < /dev/null &
 launcher=$!
@@ -24,7 +24,7 @@ if [ "$c" != 200 ]; then
   exit 1
 fi
 srv=$(pgrep -x b70-serve | head -1)
-grep -E '^run-b70|^card 0|^plan at max_len|^memory:|^prefix cache:|^warning|^spec:' "$LOG" | sed -E 's/ \(RoPE.*//; s/^card 0: Intel Arc B390 \(0xB080\), 12 Xe-cores, 96 EUs, 2500 MHz, /card: /' | cut -c1-210
+grep -E '^run-b70|^card 0|^plan at max_len|^memory:|^prefix cache:|^warning|^spec:|^vision:' "$LOG" | sed -E 's/ \(RoPE.*//; s/^card 0: Intel Arc B390 \(0xB080\), 12 Xe-cores, 96 EUs, 2500 MHz, /card: /' | cut -c1-210
 sleep 3
 echo "host with the server idle: $(awk '/^MemAvailable:/ { printf "%.2f GiB available", $2 / 1048576 }' /proc/meminfo); ready after $i s"
 printf '%s' '{"prompt": "The capital of France is", "max_tokens": 16, "temperature": 0}' > "$OUT/launcher_request.json"

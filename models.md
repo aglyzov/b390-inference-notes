@@ -1,6 +1,6 @@
 # Models and storage on this machine
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.
 
 > **2026-12-28: the GGUFs are gone.** xpu-serve, inferzero and XeMaya were removed at the user's request with every
 > model only they read (`Qwen3.8-27B-GGUF/`, `Qwen4-35B-A3B-GGUF/`, `gemma-4-26B-A4B-it-qat-GGUF/`,
@@ -146,9 +146,17 @@ against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, t
   files, 3.77 GiB; 5 of 5 match). Tencent's DSpine block drafter for the model (5 layers, 16-token blocks, BF16,
   which the engine quantises to int4 at load), the drafter B-Line's own settings name for it. The port runs its W4A16
   g64 export, `~/local/models/Qwen3.8-27B-DSpine-b16-W4A16-g64-AutoRound/` (2026-12-25).
-- 117 GB in all by `du` (77 GB before Qwen3.8-27B's and Inkling's); 537 GB were free on `/home` on 2026-12-28
-  evening, after the GGUFs were removed. Qwen3.8-27B has no pack of B-Line's own and is not on the engine's B390
-  page; it runs here on the AutoRound pack above.
+- `~/local/models/b-line/B-Line-Mini-Inkling-2-Mini/Vision-Q8/` (the Inkling repository at `4cf2f582`: 5 files,
+  317 MB; 12 of 12 of the root's and its files match; installed 2026-12-29 for `--vision 1`): B-Line's shared Q8-g128
+  vision tower (`vision.safetensors`, 331,507,896 B, and `vision_config.json`), found beside the pack folder. The tier's
+  own `vision.safetensors` (636,563,584 B, BF16) has no `vision_config.json` and is not the one B-Line loads.
+- `~/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line/Vision-Q8/` (`nxtlvltech/Muse-Glimmer-1.5-30B-B-Line` at
+  `df489fe2`, its fourth folder: 3 files, 2.0 GB; 11 of 11 match; installed 2026-12-29 for `--vision 1`): the Q8-g128
+  vision tower (`muse_vision_q8g128.safetensors`, 2,054,033,408 B, and `vision_config.json`), found beside the model
+  folder (`~/local/inference/engines.md`, "Images" under B-Line).
+- 119 GB in all by `du` (117 GB before the two `Vision-Q8` folders, 77 GB before Qwen3.8-27B's and Inkling's); 537 GB
+  were free on `/home` on 2026-12-28 evening, after the GGUFs were removed. Qwen3.8-27B has no pack of B-Line's own and
+  is not on the engine's B390 page; it runs here on the AutoRound pack above.
 
 ## Gemma 4 26B-A4B IT QAT (installed 2026-12-24, removed 2026-12-28: history)
 

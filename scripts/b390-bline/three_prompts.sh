@@ -102,6 +102,7 @@ serve() {  # variant, launcher, environment..., --, server arguments...
 t0=$(date '+%F %T')
 server=$HOME/local/src/b-line/build/xenithium-server
 echo "=== $(date '+%F %T'), $name: $server, sha256 $(sha256sum "$server" | cut -c1-12), port $port, variants $*; $(power)"
+export CONTEXT=${CONTEXT:-40960}   # B-Line's context (its launchers' default is the trained one since 2026-12-29)
 for variant in "$@"; do
   case "$variant" in
     qwen4-plain)  serve "$variant" "$HOME/local/bin/run-bline" MTP_DEPTH=0 -- ;;

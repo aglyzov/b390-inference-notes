@@ -1,6 +1,6 @@
 # Engines, launchers, and source findings
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.
 
 > **2026-12-28: xpu-serve, inferzero and XeMaya were removed** at the user's request, with their sources, installs,
 > caches, launchers and the models only they read (every GGUF). Only the port (intel-arc-inference-server) and B-Line
@@ -360,10 +360,13 @@ also reads, is not here (`models.md`).
   SHA-256. A Hugging Face cache layout of 8 KB per repository at `~/local/models/hf-cache/` points at them:
   the engine looks a repo id and a drafter up under `HF_HOME`, and the launcher sets
   `HF_HOME=~/local/models/hf-cache`. With the drafter there, `--spec auto` uses it.
-- **Launcher:** `~/local/bin/run-b70-qwen38`. Defaults: `CTX=65536`, no cap on VRAM, port 8093 on
+- **Launcher:** `~/local/bin/run-b70-qwen38`. Defaults since 2026-12-28: `CTX=150016`, `MAX_VRAM_GB=48`, prefix
+  cache 4 GiB (`CTX=65536`, no cap and the cache on `auto` until that day), port 8093 on
   127.0.0.1, `SPEC=auto` (the DFlash 2 drafter, up to 7 drafts; `mtp` is the model's own head, up to 3;
-  `off`), bf16 KV cache, prefix cache `auto`, one request at a time. Overrides: `CTX` (a number, or `auto`
-  for the largest that fits, up to 262144), `MAX_VRAM_GB` (the most the server may hold in all), `PORT`, `HOST`,
+  `off`), bf16 KV cache, one request at a time, and `--vision on` since 2026-12-29 ("Images" below). Overrides: `CTX`
+  (a number, a multiple of 256, or `auto`
+  for the largest that fits, up to 262144), `MAX_VRAM_GB` (the most the server may hold in all; empty: no cap),
+  `PORT`, `HOST`,
   `SPEC`, `PREFILL=l0-int8` (the int8 prompt pass: about 24 GB more, and much faster from 2,000 tokens on),
   `KV=int8` (halves the KV cache), `PREFIX` (prefix cache in GiB), `PREFIX_SPLIT_LAST=1` (for coding agents that
   drop the model's reasoning from the history; off for benchmarks). Extra arguments go to `b70-serve`. It refuses
@@ -374,7 +377,8 @@ also reads, is not here (`models.md`).
   `~/local/models/` (up to 15 drafts).
 - **Qwen4-35B-A3B: `~/local/bin/run-b70-qwen4`** (2026-12-27). The project's W4A16 GPTQ export (41 GB with its 21 GB
   n-gram table, read from the drive as each step needs it), `--parallel 1`, context 262,144 by default (`CTX=auto` for
-  the largest that fits), `--prefix-cache-gb auto`; the same overrides as above, and `SPEC=dflash` wants the drafter
+  the largest that fits), `MAX_VRAM_GB=36` and `PREFIX=4` by default since 2026-12-29 (before: no cap, the cache on
+  `auto`); the same overrides as above, and `SPEC=dflash` wants the drafter
   named (`--draft-model ~/local/models/Qwen4-35B-A3B-DFlash2-W4A16-g64-AutoRound`). Measured on battery under
   `MAX_VRAM_GB=36` with `PREFIX=4`: plain 33.9-35.6 tok/s, the MTP head 38.8 / 168.4 / 67.9 and DFlash 2 36.8 /
   125.1 / 67.1 on prose / code / cjk; the prompt pass 2,173-2,512 tok/s in bf16 and 2,666-2,827 with
@@ -388,10 +392,12 @@ also reads, is not here (`models.md`).
 - **Muse-Glimmer-1.5-30B: `~/local/bin/run-b70-muse`** (2026-12-28). Meta's INT4 QAT release
   (`~/local/models/Muse-Glimmer-1.5-30B-INT4`, 15 GB) with its own DFlash 2 drafter beside it
   (`Muse-Glimmer-1.5-30B-INT4-assistant`, 1.7 GB, up to 15 drafts a round): `SPEC=dflash` by default, `off` plain,
-  `DRAFT=<folder>` another drafter. The trained context, 1,048,576, by default (`CTX=`): with no cap the server holds
-  45.7 GiB and leaves the host 9 GiB (its prefix cache takes 22 GiB, sized by the engine to keep 8 GiB free); under
-  `MAX_VRAM_GB=36` with `PREFIX=4` and `CTX=40960`, the comparison's settings, 21-23 GiB on short prompts and 37 GiB
-  after a long one. Ready in 23-39 s. The other overrides as above. Measured on mains (2026-12-28): plain 7.6-7.7
+  `DRAFT=<folder>` another drafter. The trained context, 1,048,576, by default (`CTX=`), and `MAX_VRAM_GB=36` with
+  `PREFIX=4` by default since 2026-12-29; with no cap and the cache on `auto`, the defaults until then, the server held
+  45.7 GiB and left the host 9 GiB (its prefix cache took 22 GiB). Under `MAX_VRAM_GB=36` with `PREFIX=4` and
+  `CTX=40960`, the comparison's settings, 21-23 GiB on short prompts and 37 GiB after a long one; at the trained
+  context that cap is computed to hold (about 27 GiB idle, the K/V 4.4 GB) and is not measured. Ready in 23-39 s. The
+  other overrides as above. Measured on mains (2026-12-28): plain 7.6-7.7
   tok/s, with the drafter 11.8 / 31.2 / 8.2 on prose / code / cjk; the prompt pass 466-506 tok/s in bf16 and
   1,110-1,349 with `PREFILL=l0-int8`; its drafting changes no id (`benchmarks.md`, "The port against B-Line on
   Muse-Glimmer-1.5-30B"). Its server built a kernel at its first long prompt here (37 s for 3,240 ids, 8.6 s after).
@@ -402,10 +408,36 @@ also reads, is not here (`models.md`).
   head (DSpark: by `b70-decode` only, the server refuses `--spec mtp` on one card), `off` plain. The trained context,
   1,048,576, by default with the int8 KV cache (`KV=`), and a cap of 40 GiB by default (`MAX_VRAM_GB=` removes it:
   uncapped with the prefix cache on auto the engine pinned 31 GiB first and ran the machine out of memory on
-  2026-12-28, `memory.md`). Under `MAX_VRAM_GB=36 PREFIX=4 CTX=40960`, the comparison's settings, 26.4-27.5 GiB while
-  serving. Ready in 19-46 s. The other overrides as above. Measured on battery (2026-12-28): plain 23.1-24.9 tok/s,
+  2026-12-28, `memory.md`); `PREFIX=4` by default since 2026-12-29. Under `MAX_VRAM_GB=36 PREFIX=4 CTX=40960`, the
+  comparison's settings, 26.4-27.5 GiB while serving; at the trained context the defaults are computed to hold (about
+  35 GiB with the cache, the K/V 8 GiB) and are not measured. Ready in 19-46 s. The other overrides as above. Measured
+  on battery (2026-12-28): plain 23.1-24.9 tok/s,
   with DFlash 2 45.8 / 47.8 / 23.6 on prose / code / cjk; the prompt pass 1,354-1,462 tok/s in bf16 and 1,418-1,588
   with `PREFILL=l0-int8`; its drafting changes no id (`benchmarks.md`, "The port against B-Line on Inkling-2-Mini").
+- **Images (2026-12-29, on the word "enable the vision paths on all local models that support it"):** all four launchers
+  pass `--vision on`, the checkpoint's own vision tower on card 0, so a chat request may carry `image_url` parts (data
+  URLs or bare base64; PNG, JPEG, WebP, GIF, BMP). Off, a part is refused before the prompt is built: 400 "image parts
+  are refused: this server loads no vision tower (start b70-serve with --vision on)" (read 2026-12-29 12:52, in 29 ms).
+  The tower's bytes come out of what `MAX_VRAM_GB` leaves beside the context, and every explicit context still fits:
+  Qwen3.8-27B 1.25 GB in 3.3 s (the host left 7.4-7.6 GiB), Qwen4-35B-A3B 1.20 GB in 4.4 s (the card line 38.7 GB, the
+  cap; the host left 14.0 GiB), Muse Glimmer 1.5 2.08 GB (16.8 GiB), Inkling 2 Mini 0.81 GB in 3.3 s (14.8 GiB); ready
+  in 25-43 s. The check is the engine's own `tools/bench/vision_check.py --url http://127.0.0.1:8093` (stdlib only: it
+  draws its images, sends them, counts each request's image tokens against the processor's rule and reads the answers),
+  three seeds each on battery, no kernel fault line:
+
+  | model | a token is | 512 x 208 | 1920 x 1080 page | digits read, of 9 | the page's code, of 3 | grid, of 3 | two images, of 3 |
+  |---|---|---:|---:|---:|---:|---:|---:|
+  | Qwen3.8-27B | a 32 x 32 square, 2 x 2 merged | 96 | 2,040 | 5 | 3 | 3 | 3 |
+  | Qwen4-35B-A3B | the same | 96 | 2,040 | 6 | 2 | 3 | 3 |
+  | Muse Glimmer 1.5 | 28 x 28 pixels, at most 4,096 | 152 | 2,691 | 7 | 2 | 3 | 3 |
+  | Inkling 2 Mini | a 40 x 40 pixel tile, never rescaled | 78 | 1,296 | 9 (4 of them written twice: `24492449`) | 3 | 3 | 3 |
+
+  Every request's image tokens were as predicted; an image seen again is answered from the kept features and the
+  prefix cache (`cached 135`). The misses are the models' own reading of the drawn digits, not the engine's: the same
+  thumbnail is misread the same way by every model here (`0115` as `9115`, `1907` as `1987`) and by B-Line ("Images"
+  under B-Line), and only Inkling, which keeps the page's pixels, reads the `9074` page that Qwen4 and Muse read as
+  `9874`. Muse encodes 152 tokens in 0.48 s and the page in 3.7 s, Inkling 78 in 25 ms and the page in 0.37 s. The
+  tool's exit was 1 on 11 of the 12 runs: a digits check under its 2-of-3 bar, or the repeat's both-exact.
 - **It raises its own victim score** (since 2026-12-28, every launcher of either engine): `oom_score_adj` 1000, so
   that if the machine runs out of memory the kernel kills the engine first and not the desktop (`memory.md`).
 - **It does not drain the GPU's pool before starting** (since 2026-12-25): the engine counts the pool
@@ -482,19 +514,30 @@ waits for the engine itself.
 - `--max-vram-gb N` on either program, or `B70_MAX_VRAM_GB` (`MAX_VRAM_GB` in the launcher), caps everything it
   holds: weights, KV cache, prompt-pass buffers and the prefix cache alike, which is sized last, from what
   the buffers leave. The card line then ends `…, 32.2 GB, of the host's memory, by the VRAM limit`.
-- With the server idle: the launcher's defaults (64k context, no limit) leave the host **7.8 GiB**;
-  `MAX_VRAM_GB=30` leaves 24.3 GiB; `MAX_VRAM_GB=40` at 16k leaves 19.4 GiB.
+- With the server idle: the launcher's defaults until 2026-12-28 (64k context, no limit) left the host **7.8 GiB**
+  (`GPUActive` 49.9 GiB, the host left 7.9 GiB at 23:32 that day, the cache on `auto`); `MAX_VRAM_GB=30` leaves
+  24.3 GiB; `MAX_VRAM_GB=40` at 16k leaves 19.4 GiB. The defaults since that evening (150,016 context,
+  `MAX_VRAM_GB=48`, `PREFIX=4`) hold 45.2 GB on the card and a 4.3 GB prefix cache: `GPUActive` 48.4 GiB, the host
+  left 9.4 GiB (`memory.md`, the plan's line).
 - The prefix cache keeps 8 GiB for the server and the OS and takes the rest of what the buffers leave: 11 GiB
   at an 8k context, 8 GiB at 64k, nothing under a 30 GiB limit at 64k. A cached 665-token prompt gives its
   first token in 14 ms against 3.8–4.9 s.
 - **No kernel limit on GPU memory is in force on this machine** (checked 2026-12-24), so without `MAX_VRAM_GB`
   "whatever is available" is all of the host's free RAM.
-- **That went wrong twice.** 2026-12-25, 01:33: with its defaults and `--max-len auto` on the Qwen4-35B-A3B export
+- **That went wrong three times.** 2026-12-25, 01:33: with its defaults and `--max-len auto` on the Qwen4-35B-A3B export
   the server reached 56.5 GiB of the 62.2 GiB and the kernel's OOM killer ended it. 2026-12-28, 12:07: an uncapped
   `run-b70-inkling` at the trained context pinned its `auto` prefix cache first and ran the machine out of memory,
   the desktop with it. So a start with no cap is not to be trusted where the context is long or left to `auto`;
-  the Qwen4 export's two server tests run with `B70_MAX_VRAM_GB=44`, and `run-b70-inkling` caps at 40 GiB by
-  default (`memory.md`, "Without a cap the rule can take the machine's whole memory" and the 12:07 entry).
+  the Qwen4 export's two server tests run with `B70_MAX_VRAM_GB=44`, and every port launcher caps by default
+  (`run-b70-inkling` at 40 GiB, `run-b70-qwen38` at 48, `run-b70-qwen4` and `run-b70-muse` at 36; the first since
+  2026-12-28, the others since 2026-12-29), each with `PREFIX=4` (`memory.md`, "Without a cap the rule can take the
+  machine's whole memory" and the 12:07 entry). 2026-12-29, 00:19: an AUR upgrade's build beside a capped
+  `run-b70-qwen38` took the host's last 9 GiB; the kernel took the engine, the designed victim, and a launcher still
+  waiting at its guard then started B-Line (`memory.md`, the 00:19 entry). 2026-12-29, 01:30: a request faulted the card
+  (kernel page faults, the compute engine reset; `memory.md`, the 01:30 entry): the wide projection's GEMM read past
+  its tap staging, on any prompt with a whole 4,096-row chunk followed by a pass end within 2,048 ids off the 256
+  boundaries, cold or restored. Fixed in the port's clone the same morning (the staging 255 rows longer;
+  `port-b390-notes.md`), uncommitted; a binary built before 11:12 still has it.
 - The commit `pf_colmax_rot: no scratch on ptl-h` (the old seventh, now part of the second of the three): on this die
   the int8 pass's setup kernel spilled 64 B a thread, which the project's `prefill_scratch_test` refuses (a prompt
   pass after a decode list with a larger scratch once took the card). The two binaries are now built with 256 GRF a
@@ -574,12 +617,19 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   `~/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line` (three folders, 138 files, 34 GB), each checked file by
   file against the Hub's own hashes. For Qwen3.8-27B: `~/local/models/b-line/Qwen3.8-27B-W4A16-AutoRound` (18
   files, 18 GiB) and its DSpine b16 drafter `~/local/models/b-line/Qwen3.8-27B-DSpine-b16` (3.8 GiB), as checked.
-- **Launchers:** `~/local/bin/run-bline` (Qwen4-35B-A3B: one card, one slot, context and KV pool 40,960,
-  `--kv int8-v4`, B-Line's DBlaze-V4 drafter by default, the pack's MTP drafter at depth 2 with `DRAFTER=`, none
+- **Launchers:** `~/local/bin/run-bline` (Qwen4-35B-A3B: one card, one slot, context and KV pool 1,048,576 by default
+  since 2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), `--kv int8-v4`,
+  B-Line's DBlaze-V4 drafter by default, the pack's MTP drafter at depth 2 with `DRAFTER=`, none
   with `MTP_DEPTH=0`, any DFlash 2 drafter with `DRAFTER=<folder>`; `MODEL`, `CONTEXT`, `KV` and `PORT` (8092)
   override; the 21 GB engram table stays on disk, `XEN_PLE_RESIDENT=0`) and `~/local/bin/run-bline-muse`
-  (the W4-g32 pack with its QAT g256 overlay on oneDNN, int8 KV, by default the DBlaze-P8 drafter quantised at load
-  in the tree B-Line's page found fastest; `DRAFTER=0` without it). Both carry the flags of `docs/ptl-b390.md`.
+  (the W4-g32 pack with its QAT g256 overlay on oneDNN, int8 KV, context and KV pool 1,048,576 by default since
+  2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), by default the
+  DBlaze-P8 drafter quantised at load in the tree B-Line's page found fastest; `DRAFTER=0` without it). Both carry the
+  flags of `docs/ptl-b390.md`. At B-Line's measured rates the three new defaults hold about 40 GiB (Qwen4), 39 (Qwen3.8)
+  and 25 (Muse): computed from the 40,960 figures, not measured (`memory.md`).
+  Since 2026-12-29 every B-Line launcher passes `--served-model-name "$SERVED"` with `xenithium` as an alias
+  (`SERVED` defaults to the model folder's name, the pack's and the folder's for Muse): `/v1/models` names the pack, and
+  a request naming another model gets a 404 (`model_ok`, `src/server/server.cc`).
   Start either in a unit of its own after a drain of the pool; every `run-bline*` launcher refuses while another
   engine runs (`~/local/bin/engine-running`), as the port's do (since 2026-12-28). On Muse's own prompt ids
   (2026-12-28): 7.6 tok/s plain and 15.8 / 46.2 / 13.0 with the drafter on prose / code / cjk (`benchmarks.md`,
@@ -596,7 +646,8 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   (`benchmarks.md`, "The port against B-Line on Inkling-2-Mini").
 - **Qwen3.8-27B: `~/local/bin/run-bline-qwen38`** (2026-12-27). The W4A16 AutoRound pack the engine serves (18 GiB;
   it refuses the port's g64 export: for this model it takes symmetric int4 in groups of 128), one card, one slot,
-  context and KV pool 40,960, `--kv int8` (the engine's own setting for the model; the page's `int8-v4` is Qwen4's).
+  context and KV pool 262,144 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's
+  by `CONTEXT=40960`), `--kv int8` (the engine's own setting for the model; the page's `int8-v4` is Qwen4's).
   The drafter: `DRAFTER=<folder>` a block drafter in place of the MTP layer, its segment taken from the drafter's
   config: Tencent's DSpine b16 (16 rows, B-Line's depth table for one stream, no MTP layer; the default where its
   folder is) or z-lab's DFlash 2 release (`~/local/models/Qwen3.8-27B-DFlash2`, 8 rows). `DRAFTER=`: the pack's own
@@ -606,6 +657,29 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   prose / code / cjk; the first token in 0.17-0.21 s; a 32,768-token prompt read in 41.3 s (793 tok/s). It holds
   28.4-31.9 GiB and leaves the host 23-27 GiB. Ready in 35-68 s. With DSpine it answers 33 of 34 of B-Line's
   correctness questions (the port 34 of 34), finds the needle at 32,000 tokens, repeats every request identically.
+- **Images (2026-12-29, the same word):** all four launchers pass `--vision 1` and `--vision-max-pixels 4194304` (the
+  port's default: a 1920 x 1080 page is 2,040 tokens; B-Line's own 1,048,576 halves it to 1,008, and the tower and its
+  store take 1.1 GiB a card instead of 1.9). Off, a part is refused: 400 "image input is off on this server: start it
+  with --vision on (XEN_VISION=1) on a model with a vision tower" (read 2026-12-29 13:22). The Qwen packs carry their
+  towers; Muse's and Inkling's are the repositories' `Vision-Q8` folders, beside the model folder where the engine looks
+  (`models.md`). With the GPU tower the server says it disables its SYCL step/draft graphs: on Qwen3.8-27B the same
+  prose prompt decoded at 10.8 tok/s with the tower off and 10.3-10.9 with it on, DSpine drafting in both. Checked with
+  the port's `vision_check.py --url http://127.0.0.1:8092` (it speaks plain OpenAI requests), on battery, no kernel
+  fault line:
+
+  | model | the tower | 512 x 208 | 1920 x 1080 page | digits read | the page's code | grid | two images |
+  |---|---|---:|---:|---:|---:|---:|---:|
+  | Qwen4-35B-A3B (3 seeds) | 1.01 GiB a card, 3.8 s | 96 | 1,008 (B-Line's cap) | 5 of 9 | 2 of 3 | 3 of 3 | 2 of 3 |
+  | Qwen3.8-27B (3 seeds) | 1.13 GiB a card, 4.1 s (1.95 at 4,194,304) | 96 | 1,008; 2,040 at the launcher's cap | 7 of 9 | 2 of 3 | 3 of 3 | 3 of 3 |
+  | Muse Glimmer 1.5 (1 seed) | 1.94 GiB, 7.5 s | 152 | 2,691 | 3 of 3 | 0 of 1 | 1 of 1 | 0 of 1 |
+  | Inkling 2 Mini (1 seed) | 0.34 GiB, 1.8 s | 78 | 1,296 | 3 of 3 | 0 of 1 | 1 of 1 | 0 of 1 |
+
+  Every image's tokens were as predicted, and the Qwens misread the same thumbnails the port's models do (`0115` as
+  `9115`, `3982` as `3902`, `1907` as `1987`) and the `9074` page as `9674`, at 1,008 and at 2,040 tokens alike. Muse
+  and Inkling on B-Line reason before they answer, whatever `enable_thinking` says (Muse 169 tokens of it to say
+  "Paris"; `enable_thinking=false` shortens a page's 160 to 54 and turns nothing off): the check's 64-token cap cut
+  every image answer off, and with `--thinking` (4,096) three requests each spent the whole cap reasoning without an
+  answer. The same page with another code (`7631`) Inkling reads in 54-165 tokens, streaming and not.
 - **The QAT overlay** is found without a setting when `QAT-g256/qat` lies beside the model folder; the launcher
   names it anyway, as the page does.
 - **More than one slot** (`--slots`) was not tried: the page says it is not measured on a B390, and with one slot

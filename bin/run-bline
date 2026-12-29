@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # Launch B-Line's server (xenithium-server, built for the Arc B390) on the B-Line int4 pack of Qwen4-35B-A3B with the
-# flags of B-Line's B390 page (docs/ptl-b390.md): one card, one slot, a 40,960-token context and KV pool, int8-v4 KV,
+# flags of B-Line's B390 page (docs/ptl-b390.md): one card, one slot, int8-v4 KV,
 # the pack's own MTP drafter at depth 2 (6-10 % faster there than the default 3). The engram table (21 GiB) stays on
 # disk and is read per step through the page cache (XEN_PLE_RESIDENT=0).
-# Environment overrides: MODEL, CONTEXT (default 40960), KV (default int8-v4), PORT (default 8092), MTP_DEPTH (default
+# The context and KV pool are the trained 1,048,576 since 2026-12-29 (the page's and the comparison's 40,960 by
+# CONTEXT=40960): the pool is about 8.25 GiB at B-Line's measured 0.33 GiB per 40,960 tokens, about 40 GiB held in all
+# (computed from the 40,960 figures, not measured: ~/local/inference/memory.md).
+# Environment overrides: MODEL, CONTEXT (default 1048576, the trained length), KV (default int8-v4), PORT (default
+# 8092), SERVED (default: the model folder's name, the name /v1/models advertises; xenithium stays an alias),
+# MTP_DEPTH (default
 # 2; 0 = no drafter), DRAFTER (a DFlash 2 drafter's folder, which drafts in place of the MTP head: B-Line's B390 page,
 # "DFlash2"). DRAFTER is not set: B-Line's DBlaze-V4 where its folder is on disk, the faster drafter here since
 # 2026-12-27 (~/local/inference/benchmarks.md), else the MTP head. DRAFTER= (empty): the MTP head.
@@ -15,9 +20,10 @@
 set -euo pipefail
 
 MODEL="${MODEL:-$HOME/local/models/b-line/Qwen4-35B-A3B-B-Line-int4}"
-CONTEXT="${CONTEXT:-40960}"
+CONTEXT="${CONTEXT:-1048576}"
 KV="${KV:-int8-v4}"
 PORT="${PORT:-8092}"
+SERVED="${SERVED:-$(basename "$MODEL")}"   # the name /v1/models advertises and a request's model field must name
 MTP_DEPTH="${MTP_DEPTH:-2}"
 if [ -z "${DRAFTER+x}" ]; then
   DRAFTER=$HOME/local/models/b-line/Qwen4-35B-A3B-B-Line-DBlaze-V4
@@ -47,9 +53,13 @@ fi
 # raised below (on 2026-12-28 12:07 an uncapped start ran the machine out and the kernel took Firefox, plasmashell and
 # OpenCode before the engine: ~/local/inference/memory.md).
 echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (2026-12-28 12:07: memory.md)
+# --vision 1 (2026-12-29): the pack's own vision tower on card 0, so a chat request may carry images; --vision-max-pixels
+# is the port's default (4,194,304: a 1920 x 1080 page is 2,040 tokens; B-Line's own 1,048,576 halves it, 1.1 -> 1.9 GiB a card)
 exec "$HOME/local/src/b-line/build/xenithium-server" \
   --model "$MODEL" \
+  --served-model-name "$SERVED" --model-alias xenithium \
   --tp 1 --card 0 --slots 1 \
+  --vision 1 --vision-max-pixels 4194304 \
   --context "$CONTEXT" --kv-pool-tokens "$CONTEXT" --kv "$KV" \
   --host 127.0.0.1 --port "$PORT" \
   "${drafter[@]}" \

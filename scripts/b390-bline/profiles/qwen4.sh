@@ -11,3 +11,4 @@ bmtp=2                        # B-Line's MTP depth in its mtp step
 block=dblaze                  # the stem of the block drafter's step (bline.<block>.*, serve.<block>.*)
 mtp_label='B-Line MTP 2'; block_label='DBlaze-V4'; port_draft_label='port DFlash 2'   # the report's column labels
 pprefix=4; pcap=36; pctx=     # the port's server: the prefix cache in GiB, the cap, the context (empty: the launcher's)
+export CONTEXT=${CONTEXT:-40960}   # B-Line's context in every step (its launcher's default is now the trained one)

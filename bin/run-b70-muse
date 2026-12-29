@@ -13,16 +13,23 @@
 # prompt-pass buffers and the prefix cache alike. It does not bound the
 # rest of the server's RAM (tokenizer, load buffers).
 # The prefix cache is sized last, from what the buffers leave.
-# With the defaults (the trained context, no limit) the server holds about
-# 45.7 GiB and leaves the host about 9 GiB (its prefix cache: 22 GiB of
-# pinned RAM, sized by the engine to keep 8 GiB free); set MAX_VRAM_GB to
-# keep more to the host.
+# The defaults are MAX_VRAM_GB=36 and PREFIX=4 with the trained context (since
+# 2026-12-29): the context costs 4.4 GB of K/V at that length, and under that
+# cap the server held up to 37 GiB after a long prompt and left the host 18 GiB
+# (measured at a 40,960 context; the trained one is not measured: memory.md).
+# Until that day there was no limit and the cache was on auto: about 45.7 GiB
+# held, the host left about 9 GiB (its prefix cache: 22 GiB of pinned RAM).
 # Measured 2026-12-28 under MAX_VRAM_GB=36 PREFIX=4 CTX=40960: with the
 # drafter the server holds 22.5-23.0 GiB on short prompts and leaves the
 # host 31-33 GiB (plain: 21.0 GiB); a long prompt's pass takes more, up to
 # the cap: 36.9-37.0 GiB held and 18 GiB left after 30,000 ids. The first
 # long prompt through a fresh server builds a kernel (37 s for 3,240 ids
 # once, 8.6 s in a later start).
+# --vision on (since 2026-12-29): the release's own vision tower on card 0 (2.08 GB),
+# so a chat request may carry images: a token is 28 x 28 pixels, at most 4,096 an image
+# (a 1920 x 1080 page: 2,691, encoded in 3.7 s; 152 tokens in 0.48 s). The host is left
+# 16.8 GiB after the image check (the engine's tools/bench/vision_check.py;
+# ~/local/inference/engines.md, "Images").
 # CTX is the model's trained context, 1,048,576, by default: its 39 sliding
 # layers keep a fixed window, so a longer context costs only the 13 global
 # layers' 4-bit K/V (4,160 bytes a token). "auto" is the same here.
@@ -37,13 +44,13 @@
 # start.
 # Environment overrides:
 #   CTX (default 1048576, the model's trained context; "auto"),
-#   MAX_VRAM_GB (default unset: no limit; the engine's --max-vram-gb, also
+#   MAX_VRAM_GB (default 36; MAX_VRAM_GB= empty: no limit, not advised; the engine's --max-vram-gb, also
 #     reachable as B70_MAX_VRAM_GB or as an extra argument), PORT (default
 #     8093), HOST (default 127.0.0.1), SPEC (default dflash: Meta's assistant
 #     drafter, up to 15 drafts a round; off),
 #   DRAFT (the drafter's folder), PREFILL (default l0, the bf16 prompt pass;
 #     l0-int8 for the int8 one),
-#   KV (default: the engine's), PREFIX (prefix cache in GiB; default auto),
+#   KV (default: the engine's), PREFIX (prefix cache in GiB; default 4),
 #   PREFIX_SPLIT_LAST (default 0; 1 for coding agents that drop the model's
 #   reasoning from the history - leave off for benchmarks).
 # Extra arguments are passed to b70-serve.
@@ -58,12 +65,12 @@ MODEL="${MODEL:-$HOME/local/models/Muse-Glimmer-1.5-30B-INT4}"
 DRAFT="${DRAFT:-$HOME/local/models/Muse-Glimmer-1.5-30B-INT4-assistant}"
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-1048576}"
-MAX_VRAM_GB="${MAX_VRAM_GB:-}"
+MAX_VRAM_GB="${MAX_VRAM_GB-36}"   # - not :-: MAX_VRAM_GB= (empty) stays empty, no cap
 PORT="${PORT:-8093}"   # 8080 until 2026-12-28: another program holds that port for good on this machine
 HOST="${HOST:-127.0.0.1}"
 SPEC="${SPEC:-dflash}"
 KV="${KV:-}"
-PREFIX="${PREFIX:-auto}"
+PREFIX="${PREFIX:-4}"
 PREFILL="${PREFILL:-l0}"
 PREFIX_SPLIT_LAST="${PREFIX_SPLIT_LAST:-0}"
 
@@ -93,6 +100,7 @@ fi
 export HF_HOME="${HF_HOME:-$HOME/local/models/hf-cache}"
 
 args=("$MODEL" --host "$HOST" --port "$PORT" --max-len "$CTX" --prefix-cache-gb "$PREFIX" --prefill-backend "$PREFILL")
+args+=(--vision on)   # the checkpoint's own vision tower on card 0: images in chat requests (2026-12-29)
 if [[ -n "$KV" ]]; then
   args+=(--kv-cache "$KV")
 fi

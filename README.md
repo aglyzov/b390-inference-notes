@@ -1,7 +1,7 @@
 # Intel Arc B390 local inference notes
 
 Working notes from installing, tuning, and benchmarking local LLM inference on this machine.
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.
 
 ## Machine and stack
 
@@ -22,6 +22,9 @@ Last updated: 2026-12-28.
     `~/local/bin/run-bline` for Qwen4-35B-A3B, `~/local/bin/run-bline-qwen38` for Qwen3.8-27B,
     `~/local/bin/run-bline-muse` for Muse Glimmer 1.5 and `~/local/bin/run-bline-inkling` for Inkling-2-Mini
   - the port on Qwen4-35B-A3B: launcher `~/local/bin/run-b70-qwen4` (2026-12-27; the fastest path for this model)
+  - since 2026-12-29 every launcher turns its model's vision tower on (`--vision on` on the port, `--vision 1` on
+    B-Line): a chat request may carry images, and OpenCode's eight entries under `b70` and `bline` take image input
+    (`engines.md`, "Images" under each engine)
   - **Removed on 2026-12-28 at the user's request: xpu-serve, inferzero and XeMaya**, with their sources, installs,
     caches (`~/.cache/xpu-serve`, `~/.inferzero`, `~/.local/share/xemaya`), their 15 entries in `~/local/bin`
     (`xpu-serve`, `run-qwen38`, `run-qwen38-q4`, `run-xpu-serve`, `run-gemma4`, `stop-xpu-serve`, `serverz`, `runz`,
@@ -54,10 +57,10 @@ Last updated: 2026-12-28.
   - The project's W4A16 GPTQ export (41 GB), native context 262,144: decode 34–36 plain and 39 / 168 / 68 tok/s
     with its MTP head on prose / code / cjk; the prompt pass 2,200–2,500 tok/s (`PREFILL=l0-int8` for more, at more
     memory). B-Line's DBlaze-V4 drafter is ahead of it on prose alone (40–42 against 39 tok/s).
-  - Every figure was measured under `MAX_VRAM_GB=36`: it held 36–37 GiB and left the host 18 GiB. Pass that cap.
-    The launcher has none by default and the engine keeps nothing back: a start of this export with `CTX=auto` and
-    no cap was killed by the kernel (2026-12-25; `memory.md`, "Without a cap the rule can take the machine's whole
-    memory").
+  - Every figure was measured under `MAX_VRAM_GB=36`: it held 36–37 GiB and left the host 18 GiB. That cap and
+    `PREFIX=4` are the launcher's defaults since 2026-12-29 (before: no cap, the cache on auto), and the engine
+    keeps nothing back beyond a cap: a start of this export with `CTX=auto` and no cap was killed by the kernel
+    (2026-12-25; `memory.md`, "Without a cap the rule can take the machine's whole memory").
   - Port 8080 is taken for good on this machine (seen 2026-12-27 and after the reboot of 2026-12-28), so the launcher's
     default is `PORT=8093` since 2026-12-28.
     Stop it with one SIGTERM when idle.
@@ -95,8 +98,10 @@ Last updated: 2026-12-28.
     against 12.1 on 665); reading a 512-token prompt was xpu-serve's (408–419 against 230 tok/s) and the port's from
     2,048 on: 1.1–1.8× in bf16 and 2.8–2.9× with `PREFILL=l0-int8` (1,079 against 374 tok/s at 2,048).
     `PREFILL=l0-int8` takes about 24 GB more memory: pair it with `MAX_VRAM_GB`.
-  - It takes whatever RAM the host has available and keeps nothing back: with its defaults the host is left
-    about 8 GiB. `MAX_VRAM_GB=30` caps it. No kernel limit on GPU memory is in force on this machine.
+  - It takes whatever RAM the host has available and keeps nothing back: with its defaults until 2026-12-28
+    (64k context, no cap) the host was left about 8 GiB; since then the launcher defaults to `CTX=150016`,
+    `MAX_VRAM_GB=48` and `PREFIX=4`, which leaves about 9 GiB (`memory.md`). No kernel limit on GPU memory
+    is in force on this machine.
   - It needs no drain of the GPU's pool before starting (the engine counts it). Stop it with one Ctrl-C or SIGTERM.
 - **Gemma 4 26B-A4B ran on xpu-serve only: gone with it** (2026-12-28). Its measurements are in `benchmarks.md`.
 
@@ -110,20 +115,20 @@ faulted this GPU (kernel page fault, engine reset), so stop each engine by its o
 - [engines.md](engines.md) — the ported intel-arc-inference-server and B-Line: behavior, launchers, options, source findings; the xpu-serve, inferzero and XeMaya sections are history; engines evaluated and not installed (Xenolith, TensorFold)
 - [port-b390-notes.md](port-b390-notes.md) — the intel-arc-inference-server port: where it is, its three commits (and the eight they replace, kept as a branch until 2026-12-28) and what each decides, what is verified, what is still open, its figures on the newer models
 - [benchmarks.md](benchmarks.md) — measured results of the port and B-Line on four models, then the xpu-serve, inferzero and XeMaya results (history), the Gemma 4 vs Qwen4 same-text comparison, upstream B390 reference numbers; `scripts/b390-bline/prompts/` and `scripts/` hold the benchmark inputs
-- [memory.md](memory.md) — UMA accounting, `GPUActive`/`GPUReclaim`, what the reclaimable pool does to a new load (measured), the port's memory rule, B-Line's memory rule, the two times the machine ran out of memory, the drain tool, the status tool; the inferzero budget formula is history
+- [memory.md](memory.md) — UMA accounting, `GPUActive`/`GPUReclaim`, what the reclaimable pool does to a new load (measured), the port's memory rule, B-Line's memory rule, the three times the machine ran out of memory, the drain tool, the status tool; the inferzero budget formula is history
 
 ## Relevant scripts and files
 
 | Path | Purpose |
 |---|---|
-| `~/local/bin/run-b70-qwen38` | intel-arc-inference-server (`b70-serve`) on the Qwen3.8 GPTQ export with the DFlash 2 drafter; `CTX=65536`, no cap on VRAM (`MAX_VRAM_GB=30` caps it; the engine's `--max-vram-gb`), `PREFILL=l0-int8` for the int8 prompt pass, port 8093 (8080 until 2026-12-28), no drain of the GPU's pool needed; another drafter by `--spec dflash --draft-model <folder>`; see `engines.md` |
-| `~/local/bin/run-b70-inkling` | intel-arc-inference-server (`b70-serve`) on Thinking Machines' Inkling-2-Mini release (the experts in their NVFP4 and MXFP8 codes) with upstream's DFlash 2 drafter by default (`SPEC=mtp` the release's own head, by `b70-decode` only: the server refuses it; `SPEC=off` plain; `DRAFT=` another); the trained `CTX=1048576` with the int8 KV cache (`KV=`) and a cap of 40 GiB by default (`MAX_VRAM_GB=` uncapped: not advised, `memory.md`); `PREFIX`, `PORT`; no drain of the GPU's pool needed; port 8093 (8080 until 2026-12-28) |
-| `~/local/bin/run-bline-inkling` | B-Line's server on its own Inkling-2-Mini pack (`B70-B60-NVFP4-MXFP8-Q8`: the release's expert codes in a Q8_0 trunk), int8 KV, the trained `CONTEXT=1048576` by default (35.5 GiB held; `CONTEXT=131072`: 20.8 GiB); by default B-Line's `DBlaze-FT-V4` drafter, `DRAFTER=` the pack's own head at `MTP_DEPTH` (its default depth 5), `MTP_DEPTH=0` plain (B-Line's `--drafter` is on by default); drain the GPU's pool first; port 8092 |
-| `~/local/bin/run-b70-muse` | intel-arc-inference-server (`b70-serve`) on Meta's Muse-Glimmer-1.5-30B-INT4 with its own DFlash 2 drafter by default (`SPEC=off` plain; `DRAFT=<folder>` another); the trained `CTX=1048576` by default, no cap on VRAM (`MAX_VRAM_GB` caps it; holds 45.7 GiB and leaves the host 9 GiB by default), `PREFIX`, `PORT`; no drain of the GPU's pool needed; port 8093 (8080 until 2026-12-28) |
-| `~/local/bin/run-b70-qwen4` | intel-arc-inference-server (`b70-serve`) on the Qwen4-35B-A3B GPTQ export with its MTP head or DFlash 2 drafter (`SPEC`; `DRAFTER=<folder>` names another drafter); native `CTX=262144`, `--parallel 1`, no cap on VRAM by default (`MAX_VRAM_GB` caps it; the measured runs used 36, and no cap is not advised: `memory.md`); port 8093 by default since 2026-12-28 (8080 before, which another program took on 2026-12-27) |
-| `~/local/bin/run-bline` | B-Line on Qwen4-35B-A3B: context and KV pool 40,960, `--kv int8-v4`, the DBlaze-V4 drafter by default (`DRAFTER=` the pack's MTP head at `MTP_DEPTH`, default 2; `MTP_DEPTH=0` none); port 8092 |
-| `~/local/bin/run-bline-muse` | B-Line on Muse Glimmer 1.5: W4-g32 with the QAT g256 overlay, int8 KV, the DBlaze-P8 drafter (`DRAFTER=0` off); port 8092 |
-| `~/local/bin/run-bline-qwen38` | B-Line on Qwen3.8-27B: the W4A16 AutoRound pack it serves (18 GiB), context and KV pool 40,960, `--kv int8`, Tencent's DSpine b16 drafter by default (`DRAFTER=` the pack's MTP layer at `MTP_DEPTH`, `MTP_DEPTH=0` none, `DRAFTER=<folder>` z-lab's DFlash 2 or another block drafter); port 8092 |
+| `~/local/bin/run-b70-qwen38` | intel-arc-inference-server (`b70-serve`) on the Qwen3.8 GPTQ export with the DFlash 2 drafter; `CTX=150016` with a cap of `MAX_VRAM_GB=48` and `PREFIX=4` by default since 2026-12-28 (`MAX_VRAM_GB=` removes the cap: not advised; until that day `CTX=65536` with no cap; the engine's `--max-vram-gb`), `PREFILL=l0-int8` for the int8 prompt pass, port 8093 (8080 until 2026-12-28), no drain of the GPU's pool needed; another drafter by `--spec dflash --draft-model <folder>`; see `engines.md` |
+| `~/local/bin/run-b70-inkling` | intel-arc-inference-server (`b70-serve`) on Thinking Machines' Inkling-2-Mini release (the experts in their NVFP4 and MXFP8 codes) with upstream's DFlash 2 drafter by default (`SPEC=mtp` the release's own head, by `b70-decode` only: the server refuses it; `SPEC=off` plain; `DRAFT=` another); the trained `CTX=1048576` with the int8 KV cache (`KV=`) and a cap of 40 GiB by default (`MAX_VRAM_GB=` uncapped: not advised, `memory.md`); `PREFIX=4` by default since 2026-12-29; `PORT`; no drain of the GPU's pool needed; port 8093 (8080 until 2026-12-28) |
+| `~/local/bin/run-bline-inkling` | B-Line's server on its own Inkling-2-Mini pack (`B70-B60-NVFP4-MXFP8-Q8`: the release's expert codes in a Q8_0 trunk), int8 KV, the trained `CONTEXT=1048576` by default (35.5 GiB held; `CONTEXT=131072`: 20.8 GiB); by default B-Line's `DBlaze-FT-V4` drafter, `DRAFTER=` the pack's own head at `MTP_DEPTH` (its default depth 5), `MTP_DEPTH=0` plain (B-Line's `--drafter` is on by default); drain the GPU's pool first; port 8092; since 2026-12-29 it advertises `SERVED` (default: the model folder's name; `xenithium` stays an alias) |
+| `~/local/bin/run-b70-muse` | intel-arc-inference-server (`b70-serve`) on Meta's Muse-Glimmer-1.5-30B-INT4 with its own DFlash 2 drafter by default (`SPEC=off` plain; `DRAFT=<folder>` another); the trained `CTX=1048576` by default; `MAX_VRAM_GB=36` and `PREFIX=4` by default since 2026-12-29 (until then no cap and the cache on auto: 45.7 GiB held, the host left 9 GiB), `PORT`; no drain of the GPU's pool needed; port 8093 (8080 until 2026-12-28) |
+| `~/local/bin/run-b70-qwen4` | intel-arc-inference-server (`b70-serve`) on the Qwen4-35B-A3B GPTQ export with its MTP head or DFlash 2 drafter (`SPEC`; `DRAFTER=<folder>` names another drafter); native `CTX=262144`, `--parallel 1`, `MAX_VRAM_GB=36` and `PREFIX=4` by default since 2026-12-29, the cap the measured runs used (until then no cap, which is not advised: `memory.md`); port 8093 by default since 2026-12-28 (8080 before, which another program took on 2026-12-27) |
+| `~/local/bin/run-bline` | B-Line on Qwen4-35B-A3B: context and KV pool 1,048,576 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), `--kv int8-v4`, the DBlaze-V4 drafter by default (`DRAFTER=` the pack's MTP head at `MTP_DEPTH`, default 2; `MTP_DEPTH=0` none); port 8092; since 2026-12-29 it advertises `SERVED` (default: the model folder's name; `xenithium` stays an alias) |
+| `~/local/bin/run-bline-muse` | B-Line on Muse Glimmer 1.5: W4-g32 with the QAT g256 overlay, int8 KV, context and KV pool 1,048,576 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), the DBlaze-P8 drafter (`DRAFTER=0` off); port 8092; since 2026-12-29 it advertises `SERVED` (default: the model folder's name; `xenithium` stays an alias) |
+| `~/local/bin/run-bline-qwen38` | B-Line on Qwen3.8-27B: the W4A16 AutoRound pack it serves (18 GiB), context and KV pool 262,144 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), `--kv int8`, Tencent's DSpine b16 drafter by default (`DRAFTER=` the pack's MTP layer at `MTP_DEPTH`, `MTP_DEPTH=0` none, `DRAFTER=<folder>` z-lab's DFlash 2 or another block drafter); port 8092; since 2026-12-29 it advertises `SERVED` (default: the model folder's name; `xenithium` stays an alias) |
 | `~/local/bin/gpu-reclaim-pressure` | Drains a stale `GPUReclaim` pool with stepped, guarded memory pressure (heavy; see `memory.md`) |
 | `~/local/bin/engine-running` | Lists the engines running (`b70-serve`, `b70-decode`, `xenithium-server`) with their pids, nothing if none; every launcher calls it and refuses while it prints a line (2026-12-28) |
 | `~/local/bin/gpu-mem-status` | Read-only RAM and GPU memory overview |

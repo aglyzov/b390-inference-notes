@@ -34,6 +34,7 @@ drain() {
 if [ "$(cat /sys/class/power_supply/AC/online)" = 0 ] && [ "$(cat /sys/class/power_supply/BAT0/capacity)" -lt 22 ]; then
   echo "$variant: on battery under 22 %, not started; $(power)"; exit 3
 fi
+export CONTEXT=${CONTEXT:-40960}   # B-Line's context (its launchers' default is the trained one since 2026-12-29)
 case "$variant" in
   qwen4-plain)  set -- "$HOME/local/bin/run-bline" MTP_DEPTH=0 DRAFTER= -- "$@" ;;
   qwen4-mtp)    set -- "$HOME/local/bin/run-bline" MTP_DEPTH=2 DRAFTER= -- "$@" ;;   # DRAFTER=: the MTP head, not the launcher's default drafter

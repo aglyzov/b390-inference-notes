@@ -15,6 +15,16 @@
 # prompt-pass buffers and the prefix cache alike. It does not bound the
 # rest of the server's RAM (tokenizer, load buffers).
 # The prefix cache is sized last, from what the buffers leave.
+# The defaults are MAX_VRAM_GB=36 and PREFIX=4 (since 2026-12-29): the native
+# context fits under them (the plan 31.8 GB with the DFlash 2 drafter; 36-37 GiB
+# held, the host left 18 GiB: memory.md). Until that day there was no cap and
+# the cache was on auto, and an uncapped start with CTX=auto was killed by the
+# kernel (2026-12-25: memory.md).
+# --vision on (since 2026-12-29): the checkpoint's own vision tower on card 0 (1.20 GB,
+# loaded in 4.4 s), so a chat request may carry images; the trained context still fits
+# under the cap beside it (the card line 38.7 GB, the cap), the host left 14.0 GiB after
+# the image check. Checked with the engine's tools/bench/vision_check.py
+# (~/local/inference/engines.md, "Images").
 # PREFILL=l0-int8 is the int8 prompt pass: every prompt linear is kept in int8
 # as well (much more memory), it turns the int8 KV cache on (KV=bf16 is
 # refused) and it is lossy (close to the bf16 pass, not identical). What it
@@ -27,8 +37,8 @@
 # start.
 # Environment overrides:
 #   CTX (default 262144, the model's trained context; "auto" = the largest
-#     that fits), MAX_VRAM_GB (default unset: no limit; the engine's
-#     --max-vram-gb), PORT (default 8093), HOST (default 127.0.0.1),
+#     that fits), MAX_VRAM_GB (default 36; MAX_VRAM_GB= empty: no limit, not
+#     advised; the engine's --max-vram-gb), PORT (default 8093), HOST (default 127.0.0.1),
 #   SPEC (default auto: the DFlash 2 drafter when its files are in
 #     ~/local/models/hf-cache, else the MTP head; off, mtp, dflash),
 #   DRAFTER (default empty): a DFlash 2 drafter's folder; given, it drafts in
@@ -36,7 +46,7 @@
 #     DIR), e.g. ~/local/models/Qwen4-35B-A3B-B-Line-DBlaze-V4-for-b70-serve,
 #   PREFILL (default l0, the bf16 prompt pass; l0-int8 for the int8 one),
 #   KV (default: the engine's, bf16; int8 doubles the context),
-#   PREFIX (prefix cache in GiB; default auto),
+#   PREFIX (prefix cache in GiB; default 4),
 #   PREFIX_SPLIT_LAST (default 0; 1 for coding agents that drop the model's
 #     reasoning from the history - leave off for benchmarks).
 # Extra arguments are passed to b70-serve.
@@ -50,13 +60,13 @@ set -euo pipefail
 MODEL="${MODEL:-$HOME/local/models/Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ}"
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-262144}"
-MAX_VRAM_GB="${MAX_VRAM_GB:-}"
+MAX_VRAM_GB="${MAX_VRAM_GB-36}"   # - not :-: MAX_VRAM_GB= (empty) stays empty, no cap
 PORT="${PORT:-8093}"   # 8080 until 2026-12-28: another program holds that port for good on this machine
 HOST="${HOST:-127.0.0.1}"
 SPEC="${SPEC:-auto}"
 DRAFTER="${DRAFTER:-}"
 KV="${KV:-}"
-PREFIX="${PREFIX:-auto}"
+PREFIX="${PREFIX:-4}"
 PREFILL="${PREFILL:-l0}"
 PREFIX_SPLIT_LAST="${PREFIX_SPLIT_LAST:-0}"
 
@@ -82,6 +92,7 @@ fi
 export HF_HOME="${HF_HOME:-$HOME/local/models/hf-cache}"
 
 args=("$MODEL" --host "$HOST" --port "$PORT" --parallel 1 --max-len "$CTX" --prefix-cache-gb "$PREFIX" --prefill-backend "$PREFILL")
+args+=(--vision on)   # the checkpoint's own vision tower on card 0: images in chat requests (2026-12-29)
 if [[ -n "$KV" ]]; then
   args+=(--kv-cache "$KV")
 fi

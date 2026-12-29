@@ -338,8 +338,9 @@ tokenizer") was dropped once Rust was there: `b70-decode` could not link without
 - Before commit 3 the card line showed one figure and the plan said "of 62.350 GB": the planner used the GPU's claimed
   memory.
 - With commit 3, after a drain: `card 0: … 57.3–57.6 GB, of the host's memory`, and every plan is "of" the same.
-- With the launcher's defaults (64k context, no limit) the server holds about 45 GiB and leaves the host **7.8 GiB**
-  with it idle. That is what "whatever is available" means here: the engine's own reserve is 1.25 GB, and the prefix
+- With the launcher's defaults at the time (64k context, no limit; since 2026-12-28 `CTX=150016`, `MAX_VRAM_GB=48`,
+  `PREFIX=4`, `memory.md`) the server holds about 45 GiB and leaves the host **7.8 GiB** with it idle. That is what
+  "whatever is available" means here: the engine's own reserve is 1.25 GB, and the prefix
   cache keeps 8 GiB for the server and the OS.
 - With `--max-vram-gb 30` (64k context): 30.7 GB held, prompt-pass buffers shrunk to 7.3 GB, no prefix cache
   ("1.4 GiB left of the 30 GiB limit"), host left 24.3 GiB. With `--max-vram-gb 40` at 16k: 36.1 GB held. An explicit
@@ -411,7 +412,12 @@ tokenizer") was dropped once Rust was there: `b70-decode` could not link without
   `dflash_buffers_test`, `wait_rounds_test` and the Inkling `--spec mtp` server start, three regressions of
   upstream's own at 1.15.0.
 - Not measured on the port: Qwen4-35B-A3B on mains; the defaults of `run-b70-inkling` (the trained context, int8 KV,
-  the cap of 40 GiB).
+  the cap of 40 GiB, `PREFIX=4`) and of `run-b70-muse` at the trained context (the cap of 36 GiB, `PREFIX=4`).
+- Pull request #46, the tap staging's padding ("The wide projection read past the tap staging"): check its state
+  once in a while, `gh pr view 46 --repo urakozz/intel-arc-inference-server`: CI's host tests, a review, a merge or a
+  request for changes. Once it is merged: cherry-pick `db951f14` onto `b390-port` (or rebase onto the new `main`),
+  then `git worktree remove ../intel-arc-inference-server-pr`. First check, 2026-12-29 12:39: open, mergeable, CI
+  queued, no review yet.
 
 ## Things that went wrong, and were put right
 
@@ -684,3 +690,41 @@ and the port's correctness suite passes with it in full (the needle at 32K, 128K
   the pool and the rest after. `MAX_VRAM_GB` bounds it; the launcher now starts with 40, and every launcher raises its
   `oom_score_adj` so that the kernel takes the engine first.
 - The Inkling prompts under `~/local/inference/scripts/b390-bline/prompts/inkling/` (`models.md`).
+
+## The wide projection read past the tap staging (2026-12-29)
+
+- **What happened.** 01:30, a request through OpenCode (`memory.md`, the 01:30 entry): a restore of 4,096 rows from the
+  host prefix cache and a 4,458-id tail; 8.3 s in the kernel logged 64 page faults, `VM_NOT_IN_FAULT_MODE`, all in one
+  walk of 51,200 B (50 KiB) from `0x0000d5613e000000` on, reset the compute engine, and `b70-serve` ended in
+  `DEVICE_LOST`. 11:06, on purpose and cold: a 12,960-id prompt, 128 faulting pages from the same address
+  (`scripts/b390-port/restore_tail_repro.sh`, then three sizes away from the shape it meant).
+- **The cause.** 50 KiB is one row of the DFlash tap staging (`5 taps x 5120 x bf16`, `pf_own_.df_taps`), and
+  `0xd5613e000000` was its end: the device heap is a bump allocator, and in every start the staging, 200 MiB, sat at
+  `0xd56131800000` (`l0memlog.so` under `/tmp/opencode/`: a preload that logs the Level Zero memory calls).
+  `prefill_runs` stages a pass's rows at the pass's own row, and the wide projection reads them through `gemm_l0`,
+  whose `M` is `pad256(n)`: a whole 4,096-row chunk whose projected rows end at the chunk's last row and are not
+  a multiple of 256 reads up to 255 rows past the staging. On 11:06: the last whole chunk `[8192, 12288)`, the
+  pass ending at 12,928 as `reach`: rows `[2688, 4096)` = 1,408, padded to 1,536, 128 rows past, the 128 pages.
+  At 01:30: rows `[2368, 4096)` = 1,728 (or `[2112, ...)`: the system prompt's end as `reach`), padded to 1,792
+  (2,048): 64 rows past.
+  The writes stop at row 4096, which is why no write fault was ever seen. The window is narrow: the pass must end within
+  the drafter's 2,048 ids past the whole chunk and off the 256 boundaries, which is why days of 32k-id prompts never
+  met it. `tp_plan.cc`'s and `qwen4exp_sizes.h`'s stagings carry 255 rows for exactly this read; the one card's did not.
+- **The fix.** `TapVerifyDims::prefill_taps_bytes` (`src/runtime/buffer_sizes.cc`): `chunk_cap + 255` rows, with the
+  reason; its comment in `buffer_sizes.h`. Tests: `dflash_engine_host_test` and `memory_plan_test` pin the new figure,
+  `tp_desc_test` spells out the TP window's rows instead of borrowing the one card's. Built 11:12;
+  `dflash_engine_host_test`, `dflash_plan_test`, `memory_plan_test`, `tp_desc_test`, `tap_staging_test` and
+  `prompt_calls_test` pass.
+- **Verified.** The 12,960-id prompt that reset the card at 11:06 answers on the new binary (30.3 s, no kernel fault
+  line); the restore shape - 4,096 rows from the host, a whole chunk after them, the pass ending 704 ids past it at
+  8,896 (192 past a 256 boundary): rows `[2752, 4096)` = 1,344, padded to 1,408 - answers in 13 s, no fault line. The
+  staging is 222,771,200 B = 4,351 rows in the shim's log, at the same address.
+- **Upstream.** Same bug on one card at `main` (`87409661`, unchanged since the port's base): pull request
+  `urakozz/intel-arc-inference-server#46` on your word ("report it and provide a fixing PR ... in a separate branch"),
+  the branch `tap-staging-padding` off `origin/main` in the worktree `~/local/src/intel-arc-inference-server-pr`,
+  one commit `db951f14` (the same ten lines), pushed to the fork; its build is CI's (kernels off, no `HF_HOME`) and
+  `ctest -L host` there is 347 of 347, the three skips CI keeps. The engine was stopped for the build (11:46-11:57) and
+  started again. On `b390-port` the change is still uncommitted: cherry-pick `db951f14` there once the PR is merged.
+- **A second finding, not touched:** with about 225 MB a snapshot, the 4 GiB prefix cache holds 19-21 entries and, once
+  full, drops the 4096 snapshot during the same prompt's pass ("prefix cache: full - dropped an earlier snapshot
+  ending at 4096 ids"), so the next prompt goes in cold.
