@@ -18,7 +18,8 @@ Last updated: 2026-12-29.
   - intel-arc-inference-server 1.15.0 (1.13.0 as it came), ported to the B390 ("the port"): source and build in
     `~/local/src/intel-arc-inference-server/` (branch `b390-port`), launchers `~/local/bin/run-b70-qwen38`,
     `~/local/bin/run-b70-qwen4`, `~/local/bin/run-b70-muse` and `~/local/bin/run-b70-inkling`
-  - B-Line v1.5.13.2 (upstream `main` of 2026-12-29) in `~/local/src/b-line/` (source, build and programs together);
+  - B-Line v1.5.13.2 as the package `b-line-ptl-h-git` since 2026-12-29 (`/usr/bin/xenithium-server`, built from
+    upstream `main`: `engines.md`, "As pacman packages"; the clone `~/local/src/b-line/` removed 2026-12-30);
     launchers `~/local/bin/run-bline` for Qwen4-35B-A3B, `~/local/bin/run-bline-qwen38` for Qwen3.8-27B,
     `~/local/bin/run-bline-muse` for Muse Glimmer 1.5 and `~/local/bin/run-bline-inkling` for Inkling-2-Mini
   - the port on Qwen4-35B-A3B: launcher `~/local/bin/run-b70-qwen4` (2026-12-27; the fastest path for this model)
@@ -154,5 +155,7 @@ days before passed by hand; `PORT=` names another.
 
 ## Upstream references kept locally
 
-- `~/local/src/b-line/docs/ptl-b390.md` — B-Line's Arc B390 page: the flags used here and the figures its claims rest on
+- B-Line's Arc B390 page, `docs/ptl-b390.md`: the flags used here and the figures its claims rest on — upstream's
+  (`https://github.com/nxtlvlyt/b-line/blob/main/docs/ptl-b390.md`) since the clone went on 2026-12-30; the package's
+  build folder (`scripts/b390-bline/pacman/*/src/b-line/`) holds a copy while it lasts
 - `~/local/src/intel-arc-inference-server/docs/` — the engine's own documentation (flags in `17-running-models.md`, `b70-decode` in `18-development.md`, hardware in `01-hardware.md`)

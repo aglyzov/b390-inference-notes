@@ -60,7 +60,7 @@ echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the 
 # --vision 1 (2026-12-29): the Vision-Q8 tower beside the pack folder (scripts/b390-bline/fetch_pack.sh, its Vision-Q8
 # folder; the tier's own vision.safetensors has no vision_config.json beside it), on card 0, so a chat request may carry
 # images; --vision-max-pixels is the port's default (4,194,304)
-# the server of package b-line-ptl-h-git (scripts/b390-bline/pacman/); the clone's build is the development copy
+# the server of package b-line-ptl-h-git (scripts/b390-bline/pacman/); the clone's build went with the clone 2026-12-30
 exec /usr/bin/xenithium-server \
   --model "$MODEL" \
   --served-model-name "$SERVED" --model-alias xenithium \

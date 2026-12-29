@@ -91,7 +91,7 @@ d=$(grep -m1 -o -E 'MTP drafter \(depth [0-9]+[,)]|DFlash 2 drafter [^ ]+ \(bloc
 echo "drafter: ${d:-none named in the server log}"
 suite=(--suite "${SUITE:-quick}"); [ -z "${SCENARIOS:-}" ] || suite=(--scenario "$SCENARIOS")   # SCENARIOS=prefill,deep-decode: these alone
 s=$(date +%s)
-"$HOME/local/src/b-line/build/xenithium-bench" run --url "$base" "${suite[@]}" --name "$name" --out "$here/bench-runs" "$@" \
+/usr/bin/xenithium-bench run --url "$base" "${suite[@]}" --name "$name" --out "$here/bench-runs" "$@" \
   > "$out/bench-$name.out" 2>&1
 rc=$?
 echo "xenithium-bench exit $rc after $(( $(date +%s) - s )) s; $(state)"

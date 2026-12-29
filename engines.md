@@ -591,8 +591,8 @@ waits for the engine itself.
 
 ## B-Line (SYCL engine with Arc B390 support, 2026-12-27)
 
-`nxtlvlyt/b-line`, v1.5.13.2 (upstream `main`: `67509ba1` as the package since 2026-12-30, `324ca4f` in the clone since
-2026-12-29; v1.5.12 until that afternoon), Apache-2.0: a C++20 / SYCL / ESIMD engine for Intel Arc B-series and Pro
+`nxtlvlyt/b-line`, v1.5.13.2 (upstream `main`: `67509ba1` as the package since 2026-12-30, `324ca4f` in the clone until
+2026-12-30, v1.5.12 until the 29th), Apache-2.0: a C++20 / SYCL / ESIMD engine for Intel Arc B-series and Pro
 cards, a much changed fork of Niluthon's Xenithium (created 2026-12-04, a release most days). Its B390 support came in
 on 2026-12-22 (PRs #84-#87 by `glorysdj`) and is described in its `docs/ptl-b390.md`. It reads its own safetensors
 packs, not GGUF: Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and others. It runs here on Qwen3.8-27B too since 2026-12-27, on a
@@ -605,17 +605,20 @@ Muse-Glimmer-1.5-30B (2026-12-28) level plain and ahead with its DBlaze-P8 draft
 everything but the first token of a short prompt: plain 24-37 %, with a drafter 18-83 %, long prompts 2.1-2.2 times
 ("The port against B-Line on Inkling-2-Mini").
 
-- **Source and build:** `~/local/src/b-line`, a clone at upstream `main` of 2026-12-29 (`324ca4f`, detached: tag
-  v1.5.13.2 and the five commits after it, the first the never-OOM governor's fix for a server that fills its card,
-  upstream PR #182, which the tag lacks; until 2026-12-29 15:05 tag v1.5.12, `8ae57c1`, and until the evening of
-  2026-12-27 v1.5.11, `159c1eb`), built by
-  `~/local/inference/scripts/b390-bline/build.sh`: oneAPI 2026.3's `icpx` (already on the machine),
-  `-DXENITHIUM_SYCL_DEVICE=ptl-h`, the targets `xenithium-server` and `xenithium-bench`, into `build/`. The clone
-  with its build is 556 MB. From an empty build folder: 540 s on mains at `-j12`, 264 compiler warnings; v1.5.12
-  over v1.5.11: 361 s on battery; `324ca4f` over v1.5.12: 300 s on mains at `-j12`, 119 steps, 259 warnings, the
-  engine stopped for it (`memory.md`, the pre-run checklist's item 7). The build needs nothing new: `src/CMakeLists.txt`
-  adds `util/memory_governor.cpp`. The package (the next bullet) has been five commits ahead of the clone since
-  2026-12-30; the clone is moved and rebuilt when its development copy is next needed.
+- **Source and build, until 2026-12-30:** `~/local/src/b-line`, a clone at upstream `main` of 2026-12-29 (`324ca4f`,
+  detached: tag v1.5.13.2 and the five commits after it, the first the never-OOM governor's fix for a server that
+  fills its card, upstream PR #182, which the tag lacks; until 2026-12-29 15:05 tag v1.5.12, `8ae57c1`, and until the
+  evening of 2026-12-27 v1.5.11, `159c1eb`), built by `~/local/inference/scripts/b390-bline/build.sh`: oneAPI 2026.3's
+  `icpx` (already on the machine), `-DXENITHIUM_SYCL_DEVICE=ptl-h`, the targets `xenithium-server` and
+  `xenithium-bench`, into `build/`. The clone with its build was 556 MB. From an empty build folder: 540 s on mains at
+  `-j12`, 264 compiler warnings; v1.5.12 over v1.5.11: 361 s on battery; `324ca4f` over v1.5.12: 300 s on mains at
+  `-j12`, 119 steps, 259 warnings, the engine stopped for it (`memory.md`, the pre-run checklist's item 7). The build
+  needs nothing new: `src/CMakeLists.txt` adds `util/memory_governor.cpp`. **The clone was removed on 2026-12-30
+  01:05**, at the user's word, the package (the next bullet) being the served build since 2026-12-29 23:48 and five
+  commits ahead of the clone's: nothing ran from it (no mapped or open file, no link in `~/local/bin`), and it held no
+  change, stash or commit upstream lacks. `build.sh` stays as the recipe for a development copy (clone upstream into
+  `~/local/src/b-line` first, then `get_device_compiler.sh` for the compiler; its oneDNN is the system's since);
+  `bench_quick.sh` runs the package's `/usr/bin/xenithium-bench` since.
 - **As pacman packages** (`scripts/b390-bline/pacman/`, 2026-12-29): `onednn-sycl-bin`, Intel's oneDNN 3.15 SYCL
   release in place of Arch's `onednn`: it ships what that ships and provides its names, since it is the same library
   with the GPU runtime added (the same soname, API and CPU engine, `DNNL_GPU_RUNTIME` SYCL against NONE, the CPU
@@ -645,27 +648,31 @@ everything but the first token of a short prompt: plain 24-37 %, with a drafter 
   the usual confusion). Measured: `benchmarks.md`, "The
   uncensored pack on B-Line" and "The new head". Here Arch's `onednn` is needed by `python-pytorch-opt-xpu` alone, by
   name: its `libtorch_cpu` and `libtorch_xpu` carry their own oneDNN.
-- **Two things the build needed that the machine lacked:**
+- **Two things the clone's build needed that the machine lacked (both gone since 2026-12-30):**
   - oneDNN 3.13 or newer, driven through its SYCL interface (`dnnl::sycl_interop`: the prefill trunk GEMMs run on
     oneDNN). The distro has 3.11.3 and the AUR nothing newer, so oneDNN 3.15.0's own SYCL build
-    (`onednn-v3.15-sycl-linux-x64.tar.gz`, 27 MB, checked against its sha256 file) is unpacked in
-    `~/local/dnnl/onednn-v3.15-sycl-linux-x64/`. `XEN_DNNL_ROOT` points the build at it, and the launchers put its
-    `lib/` first in `LD_LIBRARY_PATH`, since the distro's library carries the same name. The reference (`-omp`)
-    build has no SYCL side and does not do.
+    (`onednn-v3.15-sycl-linux-x64.tar.gz`, 27 MB, checked against its sha256 file) was unpacked in
+    `~/local/dnnl/onednn-v3.15-sycl-linux-x64/`: `XEN_DNNL_ROOT` pointed the build at it, and the launchers until
+    2026-12-29 23:48 put its `lib/` first in `LD_LIBRARY_PATH`, since the distro's library carries the same name. The
+    reference (`-omp`) build has no SYCL side and does not do. The package's `onednn-sycl-bin` (the next bullet) is
+    the same library at `/usr` since 2026-12-29 23:28, so `~/local/dnnl` (110 MB) went with the clone.
   - the device compiler the engine's own build recipe uses. The system's IGC 2.44.5 (through `ocloc`) crashes at
     the server's link on one kernel for `ptl-h` (`SdpaGateKE`: "LLVM ERROR: VISA builder API call failed"); the
     bench program links. IGC 2.43.9 with `ocloc` 26.44.40734.8, unpacked from Intel's four packages
     (`get_device_compiler.sh`: 103 MB of downloads, 353 MB unpacked, the checksums of B-Line's own script, nothing
-    installed) into `~/local/neo-26.44.40734.8/root`, builds it: `build.sh` puts a wrapper named `ocloc` first on
-    `PATH`. The server then runs on the system runtime, the same 26.44 release. The failed log is kept as
+    installed) into `~/local/neo-26.44.40734.8/root`, built it: `build.sh` puts a wrapper named `ocloc` first on
+    `PATH`. The server then runs on the system runtime, the same 26.44 release. The package takes the same compiler
+    as its own checksummed sources, so that folder (458 MB) went too; `get_device_compiler.sh` fetches it again for
+    a development copy. The failed log is kept as
     `logs/build-igc-2.44.5-failed.log` (602 s on battery, step 328 of 329).
-- **Programs:** `build/xenithium-server` (sha256 `decad3090f02` at `324ca4f`, `c3c7e225143a` at v1.5.12,
+- **Programs:** the package's `/usr/bin/xenithium-server` and `/usr/bin/xenithium-bench` (the bullet below); the
+  clone's `build/xenithium-server` until 2026-12-30 (sha256 `decad3090f02` at `324ca4f`, `c3c7e225143a` at v1.5.12,
   `c8a920b66493` at v1.5.11; `bline-server` is the engine's other name for it; the binary names itself
   `v1.5.13.2-5-g324ca4f`) and `build/xenithium-bench`. The server speaks `/v1/chat/completions`, `/v1/responses`,
   `/v1/messages` and `/v1/completions`; `GET /health` is 200 when ready; `GET /metrics` carries per-request figures
   (the time to first token, the time per output token, the drafts). The launchers run the package's
-  `/usr/bin/xenithium-server` since 2026-12-29 23:48 (the bullet below); this build is the development copy, which
-  `build.sh` uses; `three_prompts.sh` runs the launchers, so the package's since 2026-12-30.
+  `/usr/bin/xenithium-server` since 2026-12-29 23:48 (the bullet below), `three_prompts.sh` runs the launchers (so the
+  package's since 2026-12-30) and `bench_quick.sh` its `xenithium-bench`.
 - **v1.5.13 (`324ca4f`), what it changes here (2026-12-29):**
   - The never-OOM governor, on by default (`XEN_NEVER_OOM=0` turns it off), states its thresholds at every start:
     "YELLOW 1.50 GiB VRAM / 6.0 GiB RAM, ORANGE 1.00 / 4.0, RED 0.50 / 2.0, poll 250 ms". On the archs here it trims
@@ -673,7 +680,7 @@ everything but the first token of a short prompt: plain 24-37 %, with a drafter 
     hooks for later (`docs/v1.5.13.md`). At `run-bline-qwen38`'s defaults the server has 12.7 GiB of VRAM free at the
     end of its warm-up and leaves the host 16.7 GiB: GREEN. A context that fills the card reads as permanent pressure
     at the tag; the first commit after it scales the thresholds once, after the warm-up, to what the loaded server
-    has free, which is why the clone is five commits past the tag.
+    has free, which is why the clone was taken five commits past the tag.
   - `--prefill-gemm` defaults to `auto`: Qwen4's arch takes ESIMD on the 26.44 runtime, Qwen3.8's stays on oneDNN (the
     one line by which `--help` differs from v1.5.12's; every flag the four launchers pass is as before). The ESIMD
     prefill has not been run here: `run-bline` changes path with this build, and its figures in `benchmarks.md` are
@@ -690,7 +697,7 @@ everything but the first token of a short prompt: plain 24-37 %, with a drafter 
   host-staged cards: all opt-in), a WSL2 default (`XEN_GPU_SAMPLE` off, the prefix cache capped at 1 GiB) and one file
   each under `arch/qwen38` and `kernels/attention`; `arch/qwen35`, which serves Qwen3.8 here, is not touched. Measured
   level with `324ca4f` on battery, that build the control (`benchmarks.md`, "The new head"). The package built it
-  2026-12-29 23:37-23:45; the clone is not moved to it yet.
+  2026-12-29 23:37-23:45; the clone, never moved to it, went on 2026-12-30.
 - **Models** (`models.md`): `~/local/models/b-line/Qwen4-35B-A3B-B-Line-int4` (65 files, 42 GB) and
   `~/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line` (three folders, 138 files, 34 GB), each checked file by
   file against the Hub's own hashes. For Qwen3.8-27B: `~/local/models/b-line/Qwen3.8-27B-W4A16-AutoRound` (18
