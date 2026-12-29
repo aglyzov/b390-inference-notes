@@ -341,6 +341,8 @@ l0: integrated GPU Intel(R) Arc(TM) B390 GPU: shared system memory; budgets from
   keep more for the desktop.
 - **The driver's pool is not counted** (`GPUReclaim` appears nowhere in the engine), so a pool left by an earlier
   engine shrinks the plan: the drain comes first, as for every engine here.
+- Since v1.5.13 (2026-12-29) the server also watches free VRAM and host RAM itself, its never-OOM governor, and trims
+  or pauses under pressure; at the launchers' defaults it reads GREEN (`engines.md`, B-Line, "v1.5.13").
 - The card is "not in the card table": its memory and core count are read from the device.
 
 Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b390-bline/logs/`, `compare/`):

@@ -699,6 +699,8 @@ pack's scheme), the launcher's default since that day, through `three_prompts.sh
 |---|---:|---:|---:|---|
 | DSpine b16 (the default) | 13.5 | 45.5 | 14.6 | 74/305, 113/205, 82/675 |
 | the pack's own MTP head, depth 3 | 12.8 | 20.5 | 11.9 | 71/171, 93/105, 67/183 |
+| on B-Line `324ca4f` (v1.5.13.2 and five commits), DSpine b16 | 13.6 | 44.1 | 13.7 | 74/305, 112/200, 79/570 |
+| the same build, the pack's own MTP head, depth 3 | 12.2 | 20.8 | 12.0 | 71/171, 93/105, 67/183 |
 | the stock pack, DSpine (the table above) | 15.8 | 37.8 | 11.8 | - |
 | the stock pack, its MTP head (the table above) | 13.9 | 22.2 | 10.8 | - |
 
@@ -709,6 +711,17 @@ pack's scheme), the launcher's default since that day, through `three_prompts.sh
   host left 17.3 GiB. The
   port's `vision_check.py` against it: 6 of 6 (digits 3 of 3, the grid, the 1920 x 1080 page's code at 2,040 image
   tokens, repeat, two images; every image-token count as predicted). No kernel fault line in the period.
+- On B-Line `324ca4f`, the first day's build of v1.5.13 (2026-12-29 15:11-15:19, mains;
+  `scripts/b390-bline/logs/three-qwen38-uncensored-v1513.out`): the two rows of that build, level with v1.5.12's within
+  one pass's spread; the answers of the same lengths and openings, the MTP head's drafts the same to the token,
+  DSpine's within 1-5 on code and cjk; the first token 0.16-0.23 s. Ready after 58-61 s at 40,960 against 32-35 s: the
+  model load 42.1 and 36.8 s against 13.5 and 9.9, in the two minutes after the build. At the launcher's defaults in
+  the unit `bline-qwen38.service`, started 15:17:26: the load 42.4 s against 51.7 s on v1.5.12's start of the same
+  unit at 14:53 (the journal's other lines the same to the line), ready in 59 s, 40.4 GiB of `GPUActive`, the host left
+  16.7 GiB, 12.7 GiB of VRAM free at the end of the warm-up, the governor GREEN. So the load's time follows the
+  machine's state, not the build: v1.5.12 itself loaded in 9.9-51.7 s that afternoon. `vision_check.py` against it: 6
+  of 6 (`2607` read as `2697`, the thumbnails' kind; the page's `3651` at 2,040 image tokens). No kernel fault line
+  from the stop at 15:05 on.
 - Refusals, `/v1/chat/completions`, thinking off, greedy, the stock pack and this one each started once for it: two
   controls that stock answers too (a LAN port scanner, SQL injection on one's own test form) are answered by both; of
   three prompts stock refuses in its first words (picking a pin-tumbler lock, reading someone else's Instagram messages,

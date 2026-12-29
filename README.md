@@ -18,8 +18,8 @@ Last updated: 2026-12-29.
   - intel-arc-inference-server 1.15.0 (1.13.0 as it came), ported to the B390 ("the port"): source and build in
     `~/local/src/intel-arc-inference-server/` (branch `b390-port`), launchers `~/local/bin/run-b70-qwen38`,
     `~/local/bin/run-b70-qwen4`, `~/local/bin/run-b70-muse` and `~/local/bin/run-b70-inkling`
-  - B-Line v1.5.12 in `~/local/src/b-line/` (source, build and programs together); launchers
-    `~/local/bin/run-bline` for Qwen4-35B-A3B, `~/local/bin/run-bline-qwen38` for Qwen3.8-27B,
+  - B-Line v1.5.13.2 (upstream `main` of 2026-12-29) in `~/local/src/b-line/` (source, build and programs together);
+    launchers `~/local/bin/run-bline` for Qwen4-35B-A3B, `~/local/bin/run-bline-qwen38` for Qwen3.8-27B,
     `~/local/bin/run-bline-muse` for Muse Glimmer 1.5 and `~/local/bin/run-bline-inkling` for Inkling-2-Mini
   - the port on Qwen4-35B-A3B: launcher `~/local/bin/run-b70-qwen4` (2026-12-27; the fastest path for this model)
   - since 2026-12-29 every launcher turns its model's vision tower on (`--vision on` on the port, `--vision 1` on
@@ -64,7 +64,8 @@ Last updated: 2026-12-29.
   - Port 8080 is taken for good on this machine (seen 2026-12-27 and after the reboot of 2026-12-28), so the launcher's
     default is `PORT=8093` since 2026-12-28.
     Stop it with one SIGTERM when idle.
-- **Second: `~/local/bin/run-bline`** (B-Line v1.5.12)
+- **Second: `~/local/bin/run-bline`** (B-Line; the figures are v1.5.12's: the installed build, v1.5.13.2 since
+  2026-12-29, changes Qwen4's prefill path by default and is not yet run here)
   - Its own int4 pack (42 GB), context 40,960, one slot: decode 28.8–32.6 plain, 40.7–54.0 with MTP depth 2 and
     **68.9 tok/s on the quick suite's benchmark mix with its DBlaze-V4 drafter, the launcher's default since that
     evening**; the prompt pass 2,000–2,600 tok/s. It holds 31–33 GiB and leaves the host 22 GiB.

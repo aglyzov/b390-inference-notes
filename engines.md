@@ -462,7 +462,8 @@ for `engine-running` to stop naming it and counts the kernel's fault lines. `--s
 wait (the server cancels its own requests); with two engines running it refuses until one is named. An engine still
 busy after 15 minutes, or not gone 120 s after the signal, is left running with exit 1: never a second signal. Tested
 against copies of `sleep` named like an engine (the same seven cases each time the launchers are checked); its first
-stop of a real engine is the user's.
+stop of a real engine: B-Line on the uncensored Qwen3.8, idle, 2026-12-29 15:05:02, `server: stopped`, gone in 3 s, no
+kernel fault line.
 
 Stopped through a launcher, the signal goes to `systemd-inhibit`, which ends first (the launcher's exit status
 143) while `b70-serve` shuts down a few seconds later: on 2026-12-27 it was gone within 3 s of the signal on
@@ -583,7 +584,8 @@ waits for the engine itself.
 
 ## B-Line (SYCL engine with Arc B390 support, 2026-12-27)
 
-`nxtlvlyt/b-line`, v1.5.12, Apache-2.0: a C++20 / SYCL / ESIMD engine for Intel Arc B-series and Pro cards, a much
+`nxtlvlyt/b-line`, v1.5.13.2 (upstream `main` of 2026-12-29; v1.5.12 until that afternoon), Apache-2.0: a C++20 / SYCL /
+ESIMD engine for Intel Arc B-series and Pro cards, a much
 changed fork of Niluthon's Xenithium (created 2026-12-04, a release most days). Its B390 support came in on
 2026-12-22 (PRs #84-#87 by `glorysdj`) and is described in its `docs/ptl-b390.md`. It reads its own safetensors
 packs, not GGUF: Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and others. It runs here on Qwen3.8-27B too since 2026-12-27,
@@ -596,12 +598,16 @@ DBlaze-P8 drafter, 34-59 % over the port's own drafter ("The port against B-Line
 Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the first token of a short prompt: plain
 24-37 %, with a drafter 18-83 %, long prompts 2.1-2.2 times ("The port against B-Line on Inkling-2-Mini").
 
-- **Source and build:** `~/local/src/b-line`, a clone at tag v1.5.12 (`8ae57c1`, detached; until the evening of
+- **Source and build:** `~/local/src/b-line`, a clone at upstream `main` of 2026-12-29 (`324ca4f`, detached: tag
+  v1.5.13.2 and the five commits after it, the first the never-OOM governor's fix for a server that fills its card,
+  upstream PR #182, which the tag lacks; until 2026-12-29 15:05 tag v1.5.12, `8ae57c1`, and until the evening of
   2026-12-27 v1.5.11, `159c1eb`), built by
   `~/local/inference/scripts/b390-bline/build.sh`: oneAPI 2026.3's `icpx` (already on the machine),
   `-DXENITHIUM_SYCL_DEVICE=ptl-h`, the targets `xenithium-server` and `xenithium-bench`, into `build/`. The clone
-  with its build is 527 MB. From an empty build folder: 540 s on mains at `-j12`, 264 compiler warnings; v1.5.12
-  over v1.5.11: 361 s on battery.
+  with its build is 556 MB. From an empty build folder: 540 s on mains at `-j12`, 264 compiler warnings; v1.5.12
+  over v1.5.11: 361 s on battery; `324ca4f` over v1.5.12: 300 s on mains at `-j12`, 119 steps, 259 warnings, the
+  engine stopped for it (`memory.md`, the pre-run checklist's item 7). The build needs nothing new: `src/CMakeLists.txt`
+  adds `util/memory_governor.cpp`.
 - **Two things the build needed that the machine lacked:**
   - oneDNN 3.13 or newer, driven through its SYCL interface (`dnnl::sycl_interop`: the prefill trunk GEMMs run on
     oneDNN). The distro has 3.11.3 and the AUR nothing newer, so oneDNN 3.15.0's own SYCL build
@@ -616,11 +622,29 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
     installed) into `~/local/neo-26.44.40734.8/root`, builds it: `build.sh` puts a wrapper named `ocloc` first on
     `PATH`. The server then runs on the system runtime, the same 26.44 release. The failed log is kept as
     `logs/build-igc-2.44.5-failed.log` (602 s on battery, step 328 of 329).
-- **Programs:** `build/xenithium-server` (sha256 `c3c7e225143a` at v1.5.12, `c8a920b66493` at v1.5.11;
-  `bline-server` is the engine's other name for it)
-  and `build/xenithium-bench`. The server speaks `/v1/chat/completions`, `/v1/responses`, `/v1/messages` and
-  `/v1/completions`; `GET /health` is 200 when ready; `GET /metrics` carries per-request figures (the time to first
-  token, the time per output token, the drafts).
+- **Programs:** `build/xenithium-server` (sha256 `decad3090f02` at `324ca4f`, `c3c7e225143a` at v1.5.12,
+  `c8a920b66493` at v1.5.11; `bline-server` is the engine's other name for it; the binary names itself
+  `v1.5.13.2-5-g324ca4f`) and `build/xenithium-bench`. The server speaks `/v1/chat/completions`, `/v1/responses`,
+  `/v1/messages` and `/v1/completions`; `GET /health` is 200 when ready; `GET /metrics` carries per-request figures
+  (the time to first token, the time per output token, the drafts).
+- **v1.5.13 (`324ca4f`), what it changes here (2026-12-29):**
+  - The never-OOM governor, on by default (`XEN_NEVER_OOM=0` turns it off), states its thresholds at every start:
+    "YELLOW 1.50 GiB VRAM / 6.0 GiB RAM, ORANGE 1.00 / 4.0, RED 0.50 / 2.0, poll 250 ms". On the archs here it trims
+    prefix-cache snapshots, halves the prefill chunk and pauses new admission under pressure; the rest of its table is
+    hooks for later (`docs/v1.5.13.md`). At `run-bline-qwen38`'s defaults the server has 12.7 GiB of VRAM free at the
+    end of its warm-up and leaves the host 16.7 GiB: GREEN. A context that fills the card reads as permanent pressure
+    at the tag; the first commit after it scales the thresholds once, after the warm-up, to what the loaded server
+    has free, which is why the clone is five commits past the tag.
+  - `--prefill-gemm` defaults to `auto`: Qwen4's arch takes ESIMD on the 26.44 runtime, Qwen3.8's stays on oneDNN (the
+    one line by which `--help` differs from v1.5.12's; every flag the four launchers pass is as before). The ESIMD
+    prefill has not been run here: `run-bline` changes path with this build, and its figures in `benchmarks.md` are
+    v1.5.12's until it is measured again.
+  - A DSpine2 drafter is refused at the start with a message: none here is one (`DSpineDraftModel`, `DFlash2DraftModel`
+    against the two names it matches). Muse's lazy media store and the `reasoning_content` of chat replies are not
+    looked at here.
+  - Measured on the uncensored Qwen3.8 (`benchmarks.md`, "The uncensored pack on B-Line"): level with v1.5.12 on the
+    three prompts under both drafters, the vision check 6 of 6, the model load 42.4 s at the defaults against 51.7 s
+    on v1.5.12's start of the same unit that afternoon.
 - **Models** (`models.md`): `~/local/models/b-line/Qwen4-35B-A3B-B-Line-int4` (65 files, 42 GB) and
   `~/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line` (three folders, 138 files, 34 GB), each checked file by
   file against the Hub's own hashes. For Qwen3.8-27B: `~/local/models/b-line/Qwen3.8-27B-W4A16-AutoRound` (18
@@ -725,8 +749,9 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
 ### Stopping it
 
 One SIGTERM when idle: the server prints `server: stopped` and exits 0 (eight stops on Qwen4 and Muse on
-2026-12-27, eleven on Qwen3.8-27B that night, seven more on Muse-Glimmer-1.5-30B in the night of 2026-12-28 and
-fifteen on Inkling-2-Mini that day, all so); by its documentation it writes parked conversations first,
+2026-12-27, eleven on Qwen3.8-27B that night, seven more on Muse-Glimmer-1.5-30B in the night of 2026-12-28,
+fifteen on Inkling-2-Mini that day and three on the uncensored Qwen3.8 after 15:00 on 2026-12-29, the first through
+`stop-engine`, all so); by its documentation it writes parked conversations first,
 for at most 20 s. Its memory then sits in `GPUReclaim` (30-33 GiB after a Qwen4 start, 17-21 GiB after Muse), so
 drain the pool before the next large load. `~/local/bin/stop-engine` sends the signal, the pid from `engine-running`:
 the name is 16 characters, which `pgrep -x` and `pkill -x` cannot match (they warn and match nothing), so
