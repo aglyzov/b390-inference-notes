@@ -14,3 +14,7 @@ scripts/b390-port/logs/restore-tail-repro-*/
 !scripts/b390-bline/logs/build-igc-2.44.5-failed.log
 !scripts/b390-port/ctest/**/launcher_check.log
 !scripts/b390-port/ctest/pool/results.log
+
+# The PKGBUILDs under scripts/b390-bline/pacman/ are tracked; makepkg's downloads, src/ and pkg/ beside them are not.
+scripts/b390-bline/pacman/*/*
+!scripts/b390-bline/pacman/*/PKGBUILD

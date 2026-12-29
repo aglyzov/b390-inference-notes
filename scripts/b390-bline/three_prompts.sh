@@ -100,7 +100,7 @@ serve() {  # variant, launcher, environment..., --, server arguments...
   sleep 2
 }
 t0=$(date '+%F %T')
-server=$HOME/local/src/b-line/build/xenithium-server
+server=/usr/bin/xenithium-server   # the launchers' server: package b-line-ptl-h-git's since 2026-12-29 23:48
 echo "=== $(date '+%F %T'), $name: $server, sha256 $(sha256sum "$server" | cut -c1-12), port $port, variants $*; $(power)"
 export CONTEXT=${CONTEXT:-40960}   # B-Line's context (its launchers' default is the trained one since 2026-12-29)
 for variant in "$@"; do

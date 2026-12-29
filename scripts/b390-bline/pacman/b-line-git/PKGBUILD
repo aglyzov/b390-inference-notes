@@ -1,0 +1,86 @@
+# B-Line as a pacman package: the build of scripts/b390-bline/build.sh, from sources of its own, tracking upstream: each
+# makepkg builds the head of the default branch, so the file needs no editing per release; to build a tag instead, end
+# the source with #tag=v1.5.13.2. Local: makepkg -si in this directory, the engine stopped (memory.md, the pre-run
+# checklist's item 7). The launchers run the clone's build until they are pointed at /usr/bin/xenithium-server.
+# The device code is compiled ahead of time for one GPU family, so each family is its own package and an update rebuilds
+# the right one by itself: b-line-git for Battlemage (B580, B570, Pro B50/B60/B65/B70), upstream's cards and default;
+# b-line-ptl-h-git for the Arc B390 iGPU (the directory beside this one, this machine's). Keep the two in step.
+# oneDNN's SYCL build is the onednn-sycl-bin package (the directory beside this one), which takes onednn's place, so
+# every build links the one library; this one is pointed at it by its prefix, /usr (XEN_DNNL_ROOT in build()). The
+# device compiler of B-Line's own recipe is a source like the rest: ocloc 26.44 with IGC 2.43.9 (this machine's IGC
+# 2.44.5 crashes on one kernel for ptl-h), three of Intel's packages unpacked for the build, never installed.
+# shortcut: IGC 2.43.9 stays pinned while the engine follows git, bump it when a build breaks or upstream moves its
+# recipe (scripts/b70/get-neo-26.44.sh).
+pkgname=b-line-git
+pkgver=1.5.13.2.r5.g324ca4f9   # pkgver() sets it from git describe at each build
+pkgrel=1
+pkgdesc='SYCL/ESIMD inference engine for Intel Arc Battlemage GPUs (B580, B570, Pro B50/B60/B65/B70), tracking git'
+arch=('x86_64')
+url='https://github.com/nxtlvlyt/b-line'
+license=('Apache-2.0')
+depends=('glibc' 'gcc-libs' 'libgomp' 'level-zero-loader' 'intel-oneapi-compiler-dpcpp-cpp-runtime-libs'
+         'intel-oneapi-compiler-shared-runtime-libs' 'intel-compute-runtime' 'onednn-sycl-bin')
+makedepends=('git' 'intel-oneapi-dpcpp-cpp' 'cmake' 'ninja' 'patchelf' 'level-zero-headers')
+provides=('b-line')
+conflicts=('b-line')
+options=('!lto' '!strip')
+_device=bmg                  # the AOT target: Battlemage, upstream's default
+_igc=https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9
+_neo=https://github.com/intel/compute-runtime/releases/download/26.44.40734.8
+source=('git+https://github.com/nxtlvlyt/b-line.git'
+        "igc-core.deb::$_igc/intel-igc-core-2_2.43.9+23453_amd64.deb"
+        "igc-opencl.deb::$_igc/intel-igc-opencl-2_2.43.9+23453_amd64.deb"
+        "ocloc.deb::$_neo/intel-ocloc_26.44.40734.8-0_amd64.deb")
+sha256sums=('SKIP'
+            '552916f771d8ec69a04e88f7c5a760f29c9cb2302dbf721ebde2144eae94817f'
+            'aec09bf2e1f30f6bfb79597a42b3f7d9935c5835c5cfbf863f28ceff48fc88d6'
+            'fc73b67627c85682c2f9c47266f30fe20922801a65e62f863923af07fd67617e')
+
+pkgver() {
+  cd b-line
+  git describe --tags --long | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+prepare() {
+  local d
+  mkdir -p neo/root
+  for f in igc-core igc-opencl ocloc; do
+    d=$(mktemp -d)
+    bsdtar -xf "$srcdir/$f.deb" -C "$d"
+    bsdtar -xf "$d"/data.tar.* -C neo/root
+    rm -rf "$d"
+  done
+  rm -f control.tar.* data.tar.* debian-binary   # makepkg unpacks the .deb containers here too, into each other
+  # a wrapper named ocloc first on PATH: the 2.43.9 compiler with its own libraries (build.sh does the same)
+  mkdir -p bin
+  cat > bin/ocloc <<EOF
+#!/bin/sh
+export LD_LIBRARY_PATH="$srcdir/neo/root/usr/lib/x86_64-linux-gnu:$srcdir/neo/root/usr/local/lib:\${LD_LIBRARY_PATH:-}"
+exec "$srcdir/neo/root/usr/bin/ocloc-26.44.1" "\$@"
+EOF
+  chmod 0755 bin/ocloc
+}
+
+build() {
+  cd b-line
+  # Release with no distro flags: the build the notes measured (build.sh passes none)
+  unset CFLAGS CXXFLAGS LDFLAGS LTOFLAGS
+  # the prefix onednn-sycl-bin fills; upstream's CMake finds oneDNN through DNNLROOT, and with it unset it searches
+  # HINTS /lib and derives /lib/../include, which collapses to /include: nothing found, whichever oneDNN is installed
+  export PATH="$srcdir/bin:$PATH" XEN_DNNL_ROOT=/usr
+  source scripts/oneapi-env.sh
+  cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=icpx \
+        -DXENITHIUM_SYCL_DEVICE="$_device"
+  ninja -C build xenithium-server xenithium-bench
+}
+
+package() {
+  cd b-line
+  install -Dm755 build/xenithium-server build/xenithium-bench -t "$pkgdir/usr/bin"
+  install -Dm755 build/libxenithium_kernels_xl.so -t "$pkgdir/usr/lib/b-line"
+  # the kernel library sits in /usr/lib/b-line, outside the loader's path: the server finds it by rpath; a RUNPATH
+  # serves only the object's own dependencies, so the library carries it too for a sibling of its own
+  patchelf --set-rpath /usr/lib/b-line "$pkgdir/usr/bin/xenithium-server" \
+           "$pkgdir/usr/lib/b-line/libxenithium_kernels_xl.so"
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

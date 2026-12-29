@@ -591,19 +591,19 @@ waits for the engine itself.
 
 ## B-Line (SYCL engine with Arc B390 support, 2026-12-27)
 
-`nxtlvlyt/b-line`, v1.5.13.2 (upstream `main` of 2026-12-29; v1.5.12 until that afternoon), Apache-2.0: a C++20 / SYCL /
-ESIMD engine for Intel Arc B-series and Pro cards, a much
-changed fork of Niluthon's Xenithium (created 2026-12-04, a release most days). Its B390 support came in on
-2026-12-22 (PRs #84-#87 by `glorysdj`) and is described in its `docs/ptl-b390.md`. It reads its own safetensors
-packs, not GGUF: Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and others. It runs here on Qwen3.8-27B too since 2026-12-27,
-on a W4A16 AutoRound pack it serves (not on its B390 page: `run-bline-qwen38`). On Qwen4-35B-A3B it is far ahead of
-xpu-serve and XeMaya, and behind the port at everything measured in one period with its MTP head (its DBlaze-V4
-drafter, measured that evening, is ahead on prose alone) (`benchmarks.md`, "B-Line on the
-B390" and "The port against B-Line on Qwen4-35B-A3B"); on Qwen3.8-27B each leads on its own side (the same file,
-"The port against B-Line on Qwen3.8-27B"); on Muse-Glimmer-1.5-30B (2026-12-28) level plain and ahead with its
-DBlaze-P8 drafter, 34-59 % over the port's own drafter ("The port against B-Line on Muse-Glimmer-1.5-30B"); on
-Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the first token of a short prompt: plain
-24-37 %, with a drafter 18-83 %, long prompts 2.1-2.2 times ("The port against B-Line on Inkling-2-Mini").
+`nxtlvlyt/b-line`, v1.5.13.2 (upstream `main`: `67509ba1` as the package since 2026-12-30, `324ca4f` in the clone since
+2026-12-29; v1.5.12 until that afternoon), Apache-2.0: a C++20 / SYCL / ESIMD engine for Intel Arc B-series and Pro
+cards, a much changed fork of Niluthon's Xenithium (created 2026-12-04, a release most days). Its B390 support came in
+on 2026-12-22 (PRs #84-#87 by `glorysdj`) and is described in its `docs/ptl-b390.md`. It reads its own safetensors
+packs, not GGUF: Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and others. It runs here on Qwen3.8-27B too since 2026-12-27, on a
+W4A16 AutoRound pack it serves (not on its B390 page: `run-bline-qwen38`). On Qwen4-35B-A3B it is far ahead of xpu-serve
+and XeMaya, and behind the port at everything measured in one period with its MTP head (its DBlaze-V4 drafter, measured
+that evening, is ahead on prose alone) (`benchmarks.md`, "B-Line on the B390" and "The port against B-Line on
+Qwen4-35B-A3B"); on Qwen3.8-27B each leads on its own side (the same file, "The port against B-Line on Qwen3.8-27B"); on
+Muse-Glimmer-1.5-30B (2026-12-28) level plain and ahead with its DBlaze-P8 drafter, 34-59 % over the port's own drafter
+("The port against B-Line on Muse-Glimmer-1.5-30B"); on Inkling-2-Mini (2026-12-28, on battery) the port is ahead at
+everything but the first token of a short prompt: plain 24-37 %, with a drafter 18-83 %, long prompts 2.1-2.2 times
+("The port against B-Line on Inkling-2-Mini").
 
 - **Source and build:** `~/local/src/b-line`, a clone at upstream `main` of 2026-12-29 (`324ca4f`, detached: tag
   v1.5.13.2 and the five commits after it, the first the never-OOM governor's fix for a server that fills its card,
@@ -614,7 +614,37 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   with its build is 556 MB. From an empty build folder: 540 s on mains at `-j12`, 264 compiler warnings; v1.5.12
   over v1.5.11: 361 s on battery; `324ca4f` over v1.5.12: 300 s on mains at `-j12`, 119 steps, 259 warnings, the
   engine stopped for it (`memory.md`, the pre-run checklist's item 7). The build needs nothing new: `src/CMakeLists.txt`
-  adds `util/memory_governor.cpp`.
+  adds `util/memory_governor.cpp`. The package (the next bullet) has been five commits ahead of the clone since
+  2026-12-30; the clone is moved and rebuilt when its development copy is next needed.
+- **As pacman packages** (`scripts/b390-bline/pacman/`, 2026-12-29): `onednn-sycl-bin`, Intel's oneDNN 3.15 SYCL
+  release in place of Arch's `onednn`: it ships what that ships and provides its names, since it is the same library
+  with the GPU runtime added (the same soname, API and CPU engine, `DNNL_GPU_RUNTIME` SYCL against NONE, the CPU
+  threading OMP in both; a GCC-built inner product against Arch's build runs unchanged on it, checked both ways), so the
+  system holds one `libdnnl.so.3`; `b-line-git` for Battlemage and `b-line-ptl-h-git` for the B390, kept in step and
+  differing in name, description and the AOT device, each building upstream's head with its version from
+  `git describe`, pointed at the library by `XEN_DNNL_ROOT=/usr` (upstream's CMake searches `HINTS /lib` with `DNNLROOT`
+  unset and derives `/lib/../include`, which collapses to `/include`: nothing found on Arch, whichever oneDNN is
+  installed). The toolchain is in the repos (`intel-oneapi-dpcpp-cpp`, `intel-compute-runtime`); the 2.43.9 device
+  compiler is a source with checksums. Installed 2026-12-29 23:28:37 (`sudo pacman -U`; pacman removed `onednn`), from
+  the control build of `b-line-ptl-h-git`, which ran 18:41-18:53 on battery under `bwrap`, the package files mounted at
+  their paths and `patchelf` taken from the repos without root, from scratch in 512 s (330 steps, 264 warnings; the
+  clone's from-scratch build of v1.5.11 took 540 s on mains), against the first design, oneDNN under
+  `/opt/onednn-sycl` with its directory in the rpath: the installed server's rpath still names it (a directory that does
+  not exist, which the loader skips) until the next rebuild. The build against the drop-in ran 23:37-23:45 on
+  battery, 506 s, 330 steps, 264 warnings, `/usr/lib/libdnnl.so` by path, and came out as upstream's head: `main` had
+  moved to `67509ba1` (`v1.5.13.2-10`, five commits after `324ca4f`: Muse's attention and prefill, opt-in, WSL2
+  defaults, one file each under `arch/qwen38` and `kernels/attention`), so that package is
+  `b-line-ptl-h-git-1.5.13.2.r10.g67509ba1-1` with the rpath `/usr/lib/b-line`, not installed and not measured.
+  `/usr/bin/xenithium-server` of the installed r5 build ran 23:33-23:35 with the launcher's flags and nothing in its
+  environment: ready in 95 s on battery (the load 70.0 s), the library from `/usr/lib`, the kernel library from
+  `/usr/lib/b-line`, the same texts, no kernel fault line. The launchers exec it since 23:48:24, their line that put
+  the clone's oneDNN into `LD_LIBRARY_PATH` gone; checked with the sleep copies, eight refusals naming the engine.
+  Upgraded to `1.5.13.2.r10.g67509ba1-1` at 2026-12-30 00:29:51 (sha256 `3f6f10074f7b`, the rpath `/usr/lib/b-line`
+  alone): the unit on it since 00:47:05, ready in 96 s on battery (the load 69.1 s), `vision_check.py` 6 of 7, 6 of 7
+  and 7 of 7 in three runs (the thumbnails' digits: 8 of 15 read exactly that day over both builds, a leading 0 or 1
+  the usual confusion). Measured: `benchmarks.md`, "The
+  uncensored pack on B-Line" and "The new head". Here Arch's `onednn` is needed by `python-pytorch-opt-xpu` alone, by
+  name: its `libtorch_cpu` and `libtorch_xpu` carry their own oneDNN.
 - **Two things the build needed that the machine lacked:**
   - oneDNN 3.13 or newer, driven through its SYCL interface (`dnnl::sycl_interop`: the prefill trunk GEMMs run on
     oneDNN). The distro has 3.11.3 and the AUR nothing newer, so oneDNN 3.15.0's own SYCL build
@@ -633,7 +663,9 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   `c8a920b66493` at v1.5.11; `bline-server` is the engine's other name for it; the binary names itself
   `v1.5.13.2-5-g324ca4f`) and `build/xenithium-bench`. The server speaks `/v1/chat/completions`, `/v1/responses`,
   `/v1/messages` and `/v1/completions`; `GET /health` is 200 when ready; `GET /metrics` carries per-request figures
-  (the time to first token, the time per output token, the drafts).
+  (the time to first token, the time per output token, the drafts). The launchers run the package's
+  `/usr/bin/xenithium-server` since 2026-12-29 23:48 (the bullet below); this build is the development copy, which
+  `build.sh` uses; `three_prompts.sh` runs the launchers, so the package's since 2026-12-30.
 - **v1.5.13 (`324ca4f`), what it changes here (2026-12-29):**
   - The never-OOM governor, on by default (`XEN_NEVER_OOM=0` turns it off), states its thresholds at every start:
     "YELLOW 1.50 GiB VRAM / 6.0 GiB RAM, ORANGE 1.00 / 4.0, RED 0.50 / 2.0, poll 250 ms". On the archs here it trims
@@ -652,6 +684,13 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   - Measured on the uncensored Qwen3.8 (`benchmarks.md`, "The uncensored pack on B-Line"): level with v1.5.12 on the
     three prompts under both drafters, the vision check 6 of 6, the model load 42.4 s at the defaults against 51.7 s
     on v1.5.12's start of the same unit that afternoon.
+- **`67509ba1` (`v1.5.13.2-10`), what it changes here (2026-12-30):** the five commits after `324ca4f` are Muse's
+  (the int8 q.k attention for decode in long chats, `XEN_MUSE_DEC_ATTN=i8`; faster int8 prompt attention on one and two
+  cards; the prefill wave and bf16 prompt outputs, `XEN_MUSE_PF_WAVE`, `XEN_MUSE_PF_BF16`; opt-in TP2 prefill lanes on
+  host-staged cards: all opt-in), a WSL2 default (`XEN_GPU_SAMPLE` off, the prefix cache capped at 1 GiB) and one file
+  each under `arch/qwen38` and `kernels/attention`; `arch/qwen35`, which serves Qwen3.8 here, is not touched. Measured
+  level with `324ca4f` on battery, that build the control (`benchmarks.md`, "The new head"). The package built it
+  2026-12-29 23:37-23:45; the clone is not moved to it yet.
 - **Models** (`models.md`): `~/local/models/b-line/Qwen4-35B-A3B-B-Line-int4` (65 files, 42 GB) and
   `~/local/models/b-line/Muse-Glimmer-1.5-30B-B-Line` (three folders, 138 files, 34 GB), each checked file by
   file against the Hub's own hashes. For Qwen3.8-27B: `~/local/models/b-line/Qwen3.8-27B-W4A16-AutoRound` (18
