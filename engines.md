@@ -616,9 +616,10 @@ everything but the first token of a short prompt: plain 24-37 %, with a drafter 
   needs nothing new: `src/CMakeLists.txt` adds `util/memory_governor.cpp`. **The clone was removed on 2026-12-30
   01:05**, at the user's word, the package (the next bullet) being the served build since 2026-12-29 23:48 and five
   commits ahead of the clone's: nothing ran from it (no mapped or open file, no link in `~/local/bin`), and it held no
-  change, stash or commit upstream lacks. `build.sh` stays as the recipe for a development copy (clone upstream into
-  `~/local/src/b-line` first, then `get_device_compiler.sh` for the compiler; its oneDNN is the system's since);
-  `bench_quick.sh` runs the package's `/usr/bin/xenithium-bench` since.
+  change, stash or commit upstream lacks. `build.sh` and `get_device_compiler.sh`, which made that build and its
+  compiler, went the same day: nothing was left for them to build, and the PKGBUILD (the next bullet) is the same
+  build from sources of its own. A development build is that PKGBUILD with its `source` pointed at a local clone
+  (`git+file:///home/smart/local/src/b-line`). `bench_quick.sh` runs the package's `/usr/bin/xenithium-bench` since.
 - **As pacman packages** (`scripts/b390-bline/pacman/`, 2026-12-29): `onednn-sycl-bin`, Intel's oneDNN 3.15 SYCL
   release in place of Arch's `onednn`: it ships what that ships and provides its names, since it is the same library
   with the GPU runtime added (the same soname, API and CPU engine, `DNNL_GPU_RUNTIME` SYCL against NONE, the CPU
@@ -654,25 +655,25 @@ everything but the first token of a short prompt: plain 24-37 %, with a drafter 
     (`onednn-v3.15-sycl-linux-x64.tar.gz`, 27 MB, checked against its sha256 file) was unpacked in
     `~/local/dnnl/onednn-v3.15-sycl-linux-x64/`: `XEN_DNNL_ROOT` pointed the build at it, and the launchers until
     2026-12-29 23:48 put its `lib/` first in `LD_LIBRARY_PATH`, since the distro's library carries the same name. The
-    reference (`-omp`) build has no SYCL side and does not do. The package's `onednn-sycl-bin` (the next bullet) is
-    the same library at `/usr` since 2026-12-29 23:28, so `~/local/dnnl` (110 MB) went with the clone.
+    reference (`-omp`) build has no SYCL side and does not do. The package's `onednn-sycl-bin` (the "As pacman
+    packages" bullet above) is the same library at `/usr` since 2026-12-29 23:28, so `~/local/dnnl` (110 MB) went
+    with the clone.
   - the device compiler the engine's own build recipe uses. The system's IGC 2.44.5 (through `ocloc`) crashes at
     the server's link on one kernel for `ptl-h` (`SdpaGateKE`: "LLVM ERROR: VISA builder API call failed"); the
     bench program links. IGC 2.43.9 with `ocloc` 26.44.40734.8, unpacked from Intel's four packages
     (`get_device_compiler.sh`: 103 MB of downloads, 353 MB unpacked, the checksums of B-Line's own script, nothing
-    installed) into `~/local/neo-26.44.40734.8/root`, built it: `build.sh` puts a wrapper named `ocloc` first on
+    installed) into `~/local/neo-26.44.40734.8/root`, built it: `build.sh` put a wrapper named `ocloc` first on
     `PATH`. The server then runs on the system runtime, the same 26.44 release. The package takes the same compiler
-    as its own checksummed sources, so that folder (458 MB) went too; `get_device_compiler.sh` fetches it again for
-    a development copy. The failed log is kept as
+    as its own checksummed sources, so that folder (458 MB) went too, and so did both scripts. The failed log is kept as
     `logs/build-igc-2.44.5-failed.log` (602 s on battery, step 328 of 329).
-- **Programs:** the package's `/usr/bin/xenithium-server` and `/usr/bin/xenithium-bench` (the bullet below); the
-  clone's `build/xenithium-server` until 2026-12-30 (sha256 `decad3090f02` at `324ca4f`, `c3c7e225143a` at v1.5.12,
-  `c8a920b66493` at v1.5.11; `bline-server` is the engine's other name for it; the binary names itself
-  `v1.5.13.2-5-g324ca4f`) and `build/xenithium-bench`. The server speaks `/v1/chat/completions`, `/v1/responses`,
-  `/v1/messages` and `/v1/completions`; `GET /health` is 200 when ready; `GET /metrics` carries per-request figures
-  (the time to first token, the time per output token, the drafts). The launchers run the package's
-  `/usr/bin/xenithium-server` since 2026-12-29 23:48 (the bullet below), `three_prompts.sh` runs the launchers (so the
-  package's since 2026-12-30) and `bench_quick.sh` its `xenithium-bench`.
+- **Programs:** the package's `/usr/bin/xenithium-server` and `/usr/bin/xenithium-bench` (the "As pacman packages"
+  bullet above); the clone's `build/xenithium-server` until 2026-12-30 (sha256 `decad3090f02` at `324ca4f`,
+  `c3c7e225143a` at v1.5.12, `c8a920b66493` at v1.5.11; `bline-server` is the engine's other name for it; the binary
+  names itself `v1.5.13.2-5-g324ca4f`) and `build/xenithium-bench`. The server speaks `/v1/chat/completions`,
+  `/v1/responses`, `/v1/messages` and `/v1/completions`; `GET /health` is 200 when ready; `GET /metrics` carries
+  per-request figures (the time to first token, the time per output token, the drafts). The launchers run the
+  package's `/usr/bin/xenithium-server` since 2026-12-29 23:48 (that bullet), `three_prompts.sh` runs the launchers
+  (so the package's since 2026-12-30) and `bench_quick.sh` its `xenithium-bench`.
 - **v1.5.13 (`324ca4f`), what it changes here (2026-12-29):**
   - The never-OOM governor, on by default (`XEN_NEVER_OOM=0` turns it off), states its thresholds at every start:
     "YELLOW 1.50 GiB VRAM / 6.0 GiB RAM, ORANGE 1.00 / 4.0, RED 0.50 / 2.0, poll 250 ms". On the archs here it trims

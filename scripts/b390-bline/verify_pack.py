@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 
 
@@ -20,7 +21,8 @@ def main():
     rev = 'main'
     if '@' in repo:
         repo, rev = repo.split('@', 1)
-    url = 'https://huggingface.co/api/models/{}/tree/{}?recursive=true'.format(repo, rev)
+    url = 'https://huggingface.co/api/models/{}/tree/{}?recursive=true'.format(
+        repo, urllib.parse.quote(rev, safe=''))
     with urllib.request.urlopen(url, timeout=120) as r:
         tree = json.load(r)
     bad = n = 0

@@ -1,4 +1,4 @@
-# B-Line as a pacman package: the build of scripts/b390-bline/build.sh, from sources of its own, tracking upstream: each
+# B-Line as a pacman package: the build of scripts/b390-bline/build.sh (removed 2026-12-30), from sources of its own, tracking upstream: each
 # makepkg builds the head of the default branch, so the file needs no editing per release; to build a tag instead, end
 # the source with #tag=v1.5.13.2. Local: makepkg -si in this directory, the engine stopped (memory.md, the pre-run
 # checklist's item 7). The launchers run the clone's build until they are pointed at /usr/bin/xenithium-server.
@@ -51,7 +51,7 @@ prepare() {
     rm -rf "$d"
   done
   rm -f control.tar.* data.tar.* debian-binary   # makepkg unpacks the .deb containers here too, into each other
-  # a wrapper named ocloc first on PATH: the 2.43.9 compiler with its own libraries (build.sh does the same)
+  # a wrapper named ocloc first on PATH: the 2.43.9 compiler with its own libraries
   mkdir -p bin
   cat > bin/ocloc <<EOF
 #!/bin/sh
@@ -63,7 +63,7 @@ EOF
 
 build() {
   cd b-line
-  # Release with no distro flags: the build the notes measured (build.sh passes none)
+  # Release with no distro flags: the build the notes measured
   unset CFLAGS CXXFLAGS LDFLAGS LTOFLAGS
   # the prefix onednn-sycl-bin fills; upstream's CMake finds oneDNN through DNNLROOT, and with it unset it searches
   # HINTS /lib and derives /lib/../include, which collapses to /include: nothing found, whichever oneDNN is installed
