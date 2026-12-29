@@ -360,7 +360,10 @@ also reads, is not here (`models.md`).
   SHA-256. A Hugging Face cache layout of 8 KB per repository at `~/local/models/hf-cache/` points at them:
   the engine looks a repo id and a drafter up under `HF_HOME`, and the launcher sets
   `HF_HOME=~/local/models/hf-cache`. With the drafter there, `--spec auto` uses it.
-- **Launcher:** `~/local/bin/run-b70-qwen38`. Defaults since 2026-12-28: `CTX=150016`, `MAX_VRAM_GB=48`, prefix
+- **Launcher:** `~/local/bin/run-b70-qwen38`. The uncensored compressed-tensors pack of `models.md` since 2026-12-29
+  (`~/local/models/b-line/Qwen3.8-27B-Uncensored-W4A16-AutoRound/`, 18 GiB, read as it is: its layout converted
+  exactly to the engine's GPTQ layout at load; `MODEL=` the export above, the default until then; `benchmarks.md`,
+  "The uncensored pack on the port"). Defaults since 2026-12-28: `CTX=150016`, `MAX_VRAM_GB=48`, prefix
   cache 4 GiB (`CTX=65536`, no cap and the cache on `auto` until that day), port 8093 on
   127.0.0.1, `SPEC=auto` (the DFlash 2 drafter, up to 7 drafts; `mtp` is the model's own head, up to 3;
   `off`), bf16 KV cache, one request at a time, and `--vision on` since 2026-12-29 ("Images" below). Overrides: `CTX`
@@ -437,7 +440,11 @@ also reads, is not here (`models.md`).
   thumbnail is misread the same way by every model here (`0115` as `9115`, `1907` as `1987`) and by B-Line ("Images"
   under B-Line), and only Inkling, which keeps the page's pixels, reads the `9074` page that Qwen4 and Muse read as
   `9874`. Muse encodes 152 tokens in 0.48 s and the page in 3.7 s, Inkling 78 in 25 ms and the page in 0.37 s. The
-  tool's exit was 1 on 11 of the 12 runs: a digits check under its 2-of-3 bar, or the repeat's both-exact.
+  tool's exit was 1 on 11 of the 12 runs: a digits check under its 2-of-3 bar, or the repeat's both-exact. On
+  2026-12-29 15:53-15:58, mains, once on each Qwen3.8-27B pack through `run-b70-qwen38`: 5 of 6 on both, digits 2 of 3
+  on both (the uncensored pack `0728` as `9728`, its two-image check `6303` as `6383`; the stock export `8688` as
+  `9688`, its repeat `0226` as `9226`), the page, the grid and the text right on both (`benchmarks.md`, "The
+  uncensored pack on the port").
 - **It raises its own victim score** (since 2026-12-28, every launcher of either engine): `oom_score_adj` 1000, so
   that if the machine runs out of memory the kernel kills the engine first and not the desktop (`memory.md`).
 - **It does not drain the GPU's pool before starting** (since 2026-12-25): the engine counts the pool

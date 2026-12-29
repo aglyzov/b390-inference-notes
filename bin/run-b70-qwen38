@@ -2,9 +2,14 @@
 # Launch intel-arc-inference-server (b70-serve) on Qwen3.8-27B: OpenAI- and
 # Anthropic-compatible APIs, with the model's own MTP head or its DFlash 2
 # drafter.
-# The model is the project's own W4A16 GPTQ export (20 GB of safetensors,
-# not a GGUF), shared under ~/local/models. The engine is the B390 port on
-# branch b390-port of ~/local/src/intel-arc-inference-server, built for this
+# The pack is the uncensored one since 2026-12-29: noon-at-cgn/Qwen3.8-27B-Uncensored-W4A16-AutoRound
+# (18 GiB of safetensors, not a GGUF), orcarouter's refusal-removed build in dbirks' compressed-tensors
+# pack-quantized int4 scheme (groups of 128, symmetric), which the engine converts exactly to its GPTQ
+# layout at load (400 linears); B-Line serves the same folder (~/local/inference/models.md).
+# MODEL=<folder> names another pack: the stock urakozz/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ, the
+# project's own W4A16 GPTQ export (20 GB), for Qwen's own weights. The DFlash 2 drafter is still the one
+# made from the stock model; every draft is verified, so the answers are the pack's.
+# The engine is the B390 port on branch b390-port of ~/local/src/intel-arc-inference-server, built for this
 # GPU (~/local/inference/port-b390-notes.md).
 # Memory: the engine holds whatever the host has available when it starts -
 # nothing is kept back - within MAX_VRAM_GB if set, which bounds the video
@@ -55,7 +60,7 @@
 # A second signal ends it at once without freeing the GPU's memory.
 set -euo pipefail
 
-MODEL="${MODEL:-$HOME/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ}"
+MODEL="${MODEL:-$HOME/local/models/b-line/Qwen3.8-27B-Uncensored-W4A16-AutoRound}"
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-150016}"
 MAX_VRAM_GB="${MAX_VRAM_GB-48}"   # - not :-: MAX_VRAM_GB= (empty) stays empty, no cap

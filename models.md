@@ -158,6 +158,9 @@ against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, t
   also carries `preprocessor_config.json`, which dbirks' lacks. `run-bline-qwen38`'s default pack since 2026-12-29
   (the stock one by `MODEL=`); loaded that day on B-Line with both drafters, its vision check passed and three probes
   put to it (`benchmarks.md`, "The uncensored pack on B-Line"); `download.log` in it is `fetch_pack.sh`'s output.
+  `run-b70-qwen38`'s default since the same day: the port reads the pack as it is, its loader converting it exactly to
+  the engine's GPTQ layout at load (400 linears), the stock g64 export by `MODEL=` (`benchmarks.md`, "The uncensored
+  pack on the port").
 - `~/local/models/b-line/Qwen3.8-27B-DSpine-b16/` (`tencent/Qwen3.8-27B-DSpine-b16` at `1167cb08`, Apache-2.0: 5
   files, 3.77 GiB; 5 of 5 match). Tencent's DSpine block drafter for the model (5 layers, 16-token blocks, BF16,
   which the engine quantises to int4 at load), the drafter B-Line's own settings name for it. The port runs its W4A16
