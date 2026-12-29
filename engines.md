@@ -456,6 +456,14 @@ one. A stop while idle left no kernel GPU fault line in 12 of 12 tries. One stop
 test script's mistake) and left none either; 13 GPU tests passed right after it. Eight starts were cut short
 a few seconds into loading by a check whose reader left early: no fault line, 8 GPU tests passed right after.
 
+Since 2026-12-29 `~/local/bin/stop-engine` does it. It waits until the kernel's per-process GPU cycle counters for
+the engine (`/proc/<pid>/fdinfo`, the way `stop-xpu-serve` did) have been still for 2 s, sends the one SIGTERM, waits
+for `engine-running` to stop naming it and counts the kernel's fault lines. `--status` only reports; `--force` skips the
+wait (the server cancels its own requests); with two engines running it refuses until one is named. An engine still
+busy after 15 minutes, or not gone 120 s after the signal, is left running with exit 1: never a second signal. Tested
+against copies of `sleep` named like an engine (the same seven cases each time the launchers are checked); its first
+stop of a real engine is the user's.
+
 Stopped through a launcher, the signal goes to `systemd-inhibit`, which ends first (the launcher's exit status
 143) while `b70-serve` shuts down a few seconds later: on 2026-12-27 it was gone within 3 s of the signal on
 Qwen4-35B-A3B. A script that starts the next server at once is refused ("another engine is running") unless it
@@ -713,7 +721,9 @@ One SIGTERM when idle: the server prints `server: stopped` and exits 0 (eight st
 2026-12-27, eleven on Qwen3.8-27B that night, seven more on Muse-Glimmer-1.5-30B in the night of 2026-12-28 and
 fifteen on Inkling-2-Mini that day, all so); by its documentation it writes parked conversations first,
 for at most 20 s. Its memory then sits in `GPUReclaim` (30-33 GiB after a Qwen4 start, 17-21 GiB after Muse), so
-drain the pool before the next large load.
+drain the pool before the next large load. `~/local/bin/stop-engine` sends the signal, the pid from `engine-running`:
+the name is 16 characters, which `pgrep -x` and `pkill -x` cannot match (they warn and match nothing), so
+`pkill -TERM -x xenithium-server` would do nothing.
 
 ### Memory rule on a B390
 

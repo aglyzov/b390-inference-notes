@@ -17,8 +17,8 @@ stay true by being checked against it again. [README.md](README.md) indexes them
 - One engine at a time. The GPU shares the machine's memory, and a second engine can run it out of memory; every
   launcher refuses while another runs (`bin/engine-running`).
 - Start an engine, a benchmark or a GPU test only on the user's word: each takes most of the memory for minutes.
-- Stop an engine by its own rule (`engines.md`): one SIGTERM when idle. Ending one with GPU work in flight faulted
-  this GPU.
+- Stop an engine by its own rule (`engines.md`): one SIGTERM when idle, `~/local/bin/stop-engine`. Ending one with GPU
+  work in flight faulted this GPU.
 
 ## Scripts
 
