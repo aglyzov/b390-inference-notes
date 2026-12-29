@@ -1,0 +1,1 @@
+{"model": "Qwen3.8-27B-Uncensored-W4A16-AutoRound", "prompt": "def clamp(values, lo, hi):\n    out = []\n    for v in values:\n        if v < lo:\n            out.append(lo)\n        elif v > hi:\n            out.append(hi)\n        else:\n            out.append(v)\n    return out\n", "max_tokens": 128, "temperature": 0}

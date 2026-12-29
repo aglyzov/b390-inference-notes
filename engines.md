@@ -652,8 +652,11 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   this pack. Measured on battery (2026-12-28) at a context of 131,072: plain 18.2-18.7 tok/s, DFlare 38.8 / 29.9 /
   12.0, DBlaze-FT-V4 35.2 / 28.1 / 12.9; depth 7 no faster; its drafted runs are not its plain one's equal
   (`benchmarks.md`, "The port against B-Line on Inkling-2-Mini").
-- **Qwen3.8-27B: `~/local/bin/run-bline-qwen38`** (2026-12-27). The W4A16 AutoRound pack the engine serves (18 GiB;
-  it refuses the port's g64 export: for this model it takes symmetric int4 in groups of 128), one card, one slot,
+- **Qwen3.8-27B: `~/local/bin/run-bline-qwen38`** (2026-12-27). A W4A16 AutoRound pack the engine serves (18 GiB; it
+  refuses the port's g64 export: for this model it takes symmetric int4 in groups of 128): since 2026-12-29 the
+  uncensored one by default (`models.md`, "Qwen3.8-27B-Uncensored-W4A16-AutoRound": noon-at-cgn's int4 of orcarouter's
+  refusal-removed build, the same scheme, the vision tower byte-identical to stock, the MTP head edited with the
+  model), the stock dbirks pack before it and by `MODEL=`. One card, one slot,
   context and KV pool 262,144 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's
   by `CONTEXT=40960`), `--kv int8` (the engine's own setting for the model; the page's `int8-v4` is Qwen4's).
   The drafter: `DRAFTER=<folder>` a block drafter in place of the MTP layer, its segment taken from the drafter's
@@ -664,7 +667,11 @@ Inkling-2-Mini (2026-12-28, on battery) the port is ahead at everything but the 
   7.5-7.6 tok/s, the MTP layer 13.9 / 22.2 / 10.8, DFlash 2 16.4 / 30.2 / 9.2 and DSpine 15.8 / 37.8 / 11.8 on
   prose / code / cjk; the first token in 0.17-0.21 s; a 32,768-token prompt read in 41.3 s (793 tok/s). It holds
   28.4-31.9 GiB and leaves the host 23-27 GiB. Ready in 35-68 s. With DSpine it answers 33 of 34 of B-Line's
-  correctness questions (the port 34 of 34), finds the needle at 32,000 tokens, repeats every request identically.
+  correctness questions (the port 34 of 34), finds the needle at 32,000 tokens, repeats every request identically. On
+  the uncensored pack (2026-12-29, mains): DSpine 13.5 / 45.5 / 14.6 tok/s and the MTP layer 12.8 / 20.5 / 11.9 on
+  prose / code / cjk through `three_prompts.sh`; at the launcher's defaults ready in 71 s, the vision check 6 of 6,
+  42.3 GiB held, the host left 17.3 GiB; of three probes stock refuses, two answered and one deflected without a
+  refusal phrase (`benchmarks.md`, "The uncensored pack on B-Line").
 - **Images (2026-12-29, the same word):** all four launchers pass `--vision 1` and `--vision-max-pixels 4194304` (the
   port's default: a 1920 x 1080 page is 2,040 tokens; B-Line's own 1,048,576 halves it to 1,008, and the tower and its
   store take 1.1 GiB a card instead of 1.9). Off, a part is refused: 400 "image input is off on this server: start it

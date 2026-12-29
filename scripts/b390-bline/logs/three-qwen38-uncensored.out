@@ -1,0 +1,74 @@
+=== 2026-12-29 14:42:31, three-qwen38-uncensored: /home/smart/local/src/b-line/build/xenithium-server, sha256 c3c7e225143a, port 8092, variants qwen38-dspine qwen38-mtp; on mains, battery 38%
+end:   MemAvailable 29.74 GiB, GPUReclaim 25.75 GiB (freed 27136 MiB)
+end:   MemAvailable 29.42 GiB, GPUReclaim 25.76 GiB (freed 26624 MiB)
+end:   MemAvailable 29.98 GiB, GPUReclaim 25.75 GiB (freed 26624 MiB)
+=== 2026-12-29 14:42:57, three-qwen38-uncensored.qwen38-dspine: on mains, battery 39%; before the start GPUActive 1.43 GiB, pool 25.75 GiB, MemAvailable 29.98 GiB
+ready after 35 s; then GPUActive 33.46 GiB, pool 15.06 GiB, MemAvailable 8.52 GiB
+--- the server's lines on memory, the plan and the drafter ---
+5:card 0: unknown card (not in the card table): 12 Xe cores, 58.1 GiB; budgets use its own memory, the kernels its cores; Intel(R) Arc(TM) B390 GPU at 0000:00:02.0
+7:=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more informat
+8:l0: integrated GPU Intel(R) Arc(TM) B390 GPU: shared system memory; budgets from MemAvailable 18.95 GiB (Level Zero total 58.07 GiB, this process holds 16.11 GiB) less a 4.00 GiB margin (XEN_IGPU_MARGIN_GIB): 14.95 GiB free now
+9:server: qwen35 model loaded in 13.5 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8, prefill chunk 2048 (attention int8-fast, W4 a8), lm_head int8, draft rows auto, W4 split 1024 items; DFlash 2 drafter /home/smart/local/models/b-line/
+11:server: KV pool shared by the slots: 40960 tokens (1.27 GiB); one request up to 40960 tokens (max_model_len); VRAM free 14.95 GiB before the KV, 12.67 after the load
+12:server: prefix cache on: up to 26 snapshots of 309.3 MiB (309.3 + 0.0 per card) in 7.85 GiB of pinned host memory, mark from 1024 tokens, live resumes off, resume marks on, slot reserve on
+13:server: vision on: tower 27 blocks (hidden 1152, 16 heads) loaded in 3.1 s; images up to 4194304 pixels (~4096 tokens each), 65536 image rows on each of 1 cards (1.949 GiB per card); image_url / input_image parts take PNG / JPEG natively
+17:engine: 1 running, 3 waiting; 22 decode steps median 194.21 ms p90 231.26; prefill 4152 tokens in 4 calls at 761 tok/s; KV pool 64 / 40960 tokens used, 0 preemptions; prefix cache 0 / 4152 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB
+18:server: warm-up took 14934 ms; VRAM free 4.52 GiB
+19:server: KV lending on: 0 of 128 wide prefill matrices keep their oneDNN layout in the KV pool's free pages (0.00 GiB per card), KV limit 40960 tokens, keep 32768
+served as: Qwen3.8-27B-Uncensored-W4A16-AutoRound
+  warm  first token 0.176 s | prompt 10 tok | gen 3 tok | 10.8 tok/s (92.6 ms/token) | e2e 0.36 s | wall 0.4 s | 7 characters | begins: '\n\nready'
+        speculative decoding: 1 draft tokens accepted of 15 proposed, in 1 steps
+  prose first token 0.205 s | prompt 43 tok | gen 128 tok | 13.5 tok/s (74.2 ms/token) | e2e 9.62 s | wall 9.6 s | 537 characters | begins: 'I had been in the town for three days, staying in '
+        speculative decoding: 74 draft tokens accepted of 305 proposed, in 53 steps
+  code  first token 0.224 s | prompt 62 tok | gen 128 tok | 45.5 tok/s (22.0 ms/token) | e2e 3.02 s | wall 3.0 s | 184 characters | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1'
+        speculative decoding: 113 draft tokens accepted of 205 proposed, in 15 steps
+  cjk   first token 0.226 s | prompt 39 tok | gen 128 tok | 14.6 tok/s (68.6 ms/token) | e2e 8.94 s | wall 8.9 s | 185 characters | begins: '我站在船舷边，看着对岸的轮廓一点点清晰起来。\n“你确定要在这里等？”\n“嗯。”\n“为什么？”\n“因为'
+        speculative decoding: 82 draft tokens accepted of 675 proposed, in 45 steps
+--- the server's own lines for the requests ---
+server: qwen35 model loaded in 13.5 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8, prefill chunk 2048 (attention int8-fast, W4 a8), lm_head int8, draft rows auto, W4 split 1024 items; DFlash 2 drafter /home/smart/local/models/b-line/Qwen3.8-27B-DSpine-b16 (block 16, draft vocabulary 98432, int4
+server: decode attention numerics int8-fast (int8 q.k on the int8 K codes, P hi only)
+server: video on: video_url parts decoded by ffmpeg (2 frames per second, up to 25165824 pixels per video, frames at most 4194304 pixels)
+engine: 1 running, 3 waiting; 22 decode steps median 194.21 ms p90 231.26; prefill 4152 tokens in 4 calls at 761 tok/s; KV pool 64 / 40960 tokens used, 0 preemptions; prefix cache 0 / 4152 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB, 8.6 / 62.2 GiB free
+server: KV lending on: 0 of 128 wide prefill matrices keep their oneDNN layout in the KV pool's free pages (0.00 GiB per card), KV limit 40960 tokens, keep 32768
+engine: 1 running, 0 waiting; 32 decode steps median 177.88 ms p90 184.41; prefill 53 tokens in 2 calls at 142 tok/s; KV pool 192 / 40960 tokens used, 0 preemptions; prefix cache 0 / 53 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB, 8.5 / 62.2 GiB free
+engine: 1 running, 0 waiting; 38 decode steps median 181.27 ms p90 189.94; prefill 101 tokens in 2 calls at 232 tok/s; KV pool 128 / 40960 tokens used, 0 preemptions; prefix cache 0 / 154 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB, 8.5 / 62.2 GiB free
+after the requests GPUActive 33.46 GiB, pool 15.06 GiB, MemAvailable 8.50 GiB
+stopped with exit 0: server: stopped
+end:   MemAvailable 45.72 GiB, GPUReclaim 9.92 GiB (freed 43264 MiB)
+end:   MemAvailable 47.85 GiB, GPUReclaim 7.86 GiB (freed 45312 MiB)
+end:   MemAvailable 47.97 GiB, GPUReclaim 7.86 GiB (freed 45056 MiB)
+=== 2026-12-29 14:44:50, three-qwen38-uncensored.qwen38-mtp: on mains, battery 41%; before the start GPUActive 1.43 GiB, pool 7.86 GiB, MemAvailable 47.97 GiB
+ready after 32 s; then GPUActive 31.28 GiB, pool 2.41 GiB, MemAvailable 23.37 GiB
+--- the server's lines on memory, the plan and the drafter ---
+5:card 0: unknown card (not in the card table): 12 Xe cores, 58.1 GiB; budgets use its own memory, the kernels its cores; Intel(R) Arc(TM) B390 GPU at 0000:00:02.0
+7:=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more informat
+8:l0: integrated GPU Intel(R) Arc(TM) B390 GPU: shared system memory; budgets from MemAvailable 35.67 GiB (Level Zero total 58.07 GiB, this process holds 14.85 GiB) less a 4.00 GiB margin (XEN_IGPU_MARGIN_GIB): 31.67 GiB free now
+9:server: qwen35 model loaded in 9.9 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8, prefill chunk 2048 (attention int8-fast, W4 a8), lm_head int8, draft rows auto, W4 split 1024 items; MTP drafter (depth 3, draft vocabulary 98432)
+11:server: KV pool shared by the slots: 40960 tokens (1.35 GiB); one request up to 40960 tokens (max_model_len); VRAM free 31.67 GiB before the KV, 29.72 after the load
+12:server: prefix cache on: up to 55 snapshots of 146.8 MiB (146.8 + 0.0 per card) in 7.89 GiB of pinned host memory, mark from 1024 tokens, live resumes off, resume marks on, slot reserve on
+13:server: vision on: tower 27 blocks (hidden 1152, 16 heads) loaded in 3.2 s; images up to 4194304 pixels (~4096 tokens each), 65536 image rows on each of 1 cards (1.949 GiB per card); image_url / input_image parts take PNG / JPEG natively
+17:engine: 1 running, 3 waiting; 24 decode steps median 177.38 ms p90 186.60; prefill 4152 tokens in 4 calls at 735 tok/s; KV pool 64 / 40960 tokens used, 0 preemptions; prefix cache 0 / 4152 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB
+18:server: warm-up took 15849 ms; VRAM free 19.37 GiB
+19:server: KV lending on: 0 of 128 wide prefill matrices keep their oneDNN layout in the KV pool's free pages (0.00 GiB per card), KV limit 40960 tokens, keep 32768
+served as: Qwen3.8-27B-Uncensored-W4A16-AutoRound
+  warm  first token 0.166 s | prompt 10 tok | gen 3 tok | 5.5 tok/s (180.6 ms/token) | e2e 0.53 s | wall 0.5 s | 7 characters | begins: '\n\nready'
+        speculative decoding: 0 draft tokens accepted of 6 proposed, in 2 steps
+  prose first token 0.181 s | prompt 43 tok | gen 128 tok | 12.8 tok/s (78.4 ms/token) | e2e 10.14 s | wall 10.1 s | 537 characters | begins: 'I had been in the town for three days, staying in '
+        speculative decoding: 71 draft tokens accepted of 171 proposed, in 57 steps
+  code  first token 0.230 s | prompt 62 tok | gen 128 tok | 20.5 tok/s (48.8 ms/token) | e2e 6.43 s | wall 6.4 s | 184 characters | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1'
+        speculative decoding: 93 draft tokens accepted of 105 proposed, in 35 steps
+  cjk   first token 0.196 s | prompt 39 tok | gen 128 tok | 11.9 tok/s (84.3 ms/token) | e2e 10.91 s | wall 10.9 s | 185 characters | begins: '我站在船舷边，看着对岸的轮廓一点点清晰起来。\n“你确定要在这里等？”\n“嗯。”\n“为什么？”\n“因为'
+        speculative decoding: 67 draft tokens accepted of 183 proposed, in 61 steps
+--- the server's own lines for the requests ---
+server: qwen35 model loaded in 9.9 s (TP1 on card 0); 1 slots x 40960 tokens, KV int8, prefill chunk 2048 (attention int8-fast, W4 a8), lm_head int8, draft rows auto, W4 split 1024 items; MTP drafter (depth 3, draft vocabulary 98432)
+server: decode attention numerics int8-fast (int8 q.k on the int8 K codes, P hi only)
+server: video on: video_url parts decoded by ffmpeg (2 frames per second, up to 25165824 pixels per video, frames at most 4194304 pixels)
+engine: 1 running, 3 waiting; 24 decode steps median 177.38 ms p90 186.60; prefill 4152 tokens in 4 calls at 735 tok/s; KV pool 64 / 40960 tokens used, 0 preemptions; prefix cache 0 / 4152 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB, 23.3 / 62.2 GiB free
+server: KV lending on: 0 of 128 wide prefill matrices keep their oneDNN layout in the KV pool's free pages (0.00 GiB per card), KV limit 40960 tokens, keep 32768
+engine: 1 running, 0 waiting; 35 decode steps median 175.01 ms p90 183.08; prefill 53 tokens in 2 calls at 155 tok/s; KV pool 128 / 40960 tokens used, 0 preemptions; prefix cache 0 / 53 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB, 23.4 / 62.2 GiB free
+engine: 1 running, 0 waiting; 39 decode steps median 174.99 ms p90 180.74; prefill 62 tokens in 1 calls at 276 tok/s; KV pool 128 / 40960 tokens used, 0 preemptions; prefix cache 0 / 115 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB, 23.4 / 62.2 GiB free
+engine: 1 running, 0 waiting; 39 decode steps median 172.86 ms p90 179.70; prefill 39 tokens in 1 calls at 207 tok/s; KV pool 128 / 40960 tokens used, 0 preemptions; prefix cache 0 / 154 prompt tokens hit, 0 snapshots; host RSS 0.7 GiB, 23.4 / 62.2 GiB free
+after the requests GPUActive 31.28 GiB, pool 2.41 GiB, MemAvailable 23.41 GiB
+stopped with exit 0: server: stopped
+kernel GPU fault lines since 2026-12-29 14:42:31: 0
+END 2026-12-29 14:46:04, on mains, battery 42%

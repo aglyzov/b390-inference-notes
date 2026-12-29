@@ -6,7 +6,8 @@ Last updated: 2026-12-29.
 > model only they read (`Qwen3.8-27B-GGUF/`, `Qwen4-35B-A3B-GGUF/`, `gemma-4-26B-A4B-it-qat-GGUF/`,
 > `Qwen3.8-27B-DFlash2-q4/`), their pack cache (`~/.cache/xpu-serve`, 106 GiB) and `~/.inferzero` (18 GiB). What
 > remains is what the port and B-Line read. The GGUF sections and the pack cache section below are history, and the
-> scripts they name went too; `~/local/models` is about 228G now.
+> scripts they name went too; `~/local/models` is about 248G now (228G until the uncensored Qwen3.8-27B pack of
+> 2026-12-29).
 
 ## Qwen3.8-27B
 
@@ -142,6 +143,21 @@ against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, t
   symmetric; `lm_head`, the `in_proj_a` / `in_proj_b` matrices and the vision tower unquantised; the model's own MTP
   layer in the checkpoint (`mtp.*`), which B-Line serves as its MTP drafter. The engine refuses the port's export of
   the same model (above): for this model it takes groups of 128 only, and that one has 64.
+- `~/local/models/b-line/Qwen3.8-27B-Uncensored-W4A16-AutoRound/`
+  (`noon-at-cgn/Qwen3.8-27B-Uncensored-W4A16-AutoRound` at `5ad55247`, Apache-2.0: 19 files, 18.12 GiB of shards,
+  19G by `du`; 19 of 19 match; installed 2026-12-29). The pack above's scheme (its `model.safetensors.index.json` is
+  byte-identical to dbirks': the same 1,999 tensors in the same shards), quantised from
+  `orcarouter/Qwen3.8-27B-Uncensored` instead of Qwen's weights: a build that removes one refusal direction (Arditi)
+  from the base model's 131 residual writers, MTP head included, and the independent audit's pick for this model
+  (abliterlitics.dev/models/qwen38-27b, 2026-09-06). Read from the shards' headers against the dbirks pack
+  (2026-12-29): the 333 `model.visual.*` tensors are BF16 and byte-identical to the stock pack's; the 15 `mtp.*`
+  tensors are BF16, and only `mtp.layers.0.self_attn.o_proj.weight` and `mtp.layers.0.mlp.down_proj.weight` differ
+  from stock; `embed_tokens.weight` differs; all 400 packed projections (`weight_packed` I32, `weight_scale` F16) were
+  quantised anew, so their codes differ from stock's everywhere, the edited `o_proj`, `linear_attn.out_proj` and
+  `mlp.down_proj` included. `chat_template.jinja` and `processor_config.json` are byte-identical to dbirks'; the folder
+  also carries `preprocessor_config.json`, which dbirks' lacks. `run-bline-qwen38`'s default pack since 2026-12-29
+  (the stock one by `MODEL=`); loaded that day on B-Line with both drafters, its vision check passed and three probes
+  put to it (`benchmarks.md`, "The uncensored pack on B-Line"); `download.log` in it is `fetch_pack.sh`'s output.
 - `~/local/models/b-line/Qwen3.8-27B-DSpine-b16/` (`tencent/Qwen3.8-27B-DSpine-b16` at `1167cb08`, Apache-2.0: 5
   files, 3.77 GiB; 5 of 5 match). Tencent's DSpine block drafter for the model (5 layers, 16-token blocks, BF16,
   which the engine quantises to int4 at load), the drafter B-Line's own settings name for it. The port runs its W4A16
@@ -154,9 +170,10 @@ against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, t
   `df489fe2`, its fourth folder: 3 files, 2.0 GB; 11 of 11 match; installed 2026-12-29 for `--vision 1`): the Q8-g128
   vision tower (`muse_vision_q8g128.safetensors`, 2,054,033,408 B, and `vision_config.json`), found beside the model
   folder (`~/local/inference/engines.md`, "Images" under B-Line).
-- 119 GB in all by `du` (117 GB before the two `Vision-Q8` folders, 77 GB before Qwen3.8-27B's and Inkling's); 537 GB
-  were free on `/home` on 2026-12-28 evening, after the GGUFs were removed. Qwen3.8-27B has no pack of B-Line's own and
-  is not on the engine's B390 page; it runs here on the AutoRound pack above.
+- 137 GB in all by `du` (119 GB before the uncensored Qwen3.8-27B pack of 2026-12-29, 117 GB before the two `Vision-Q8`
+  folders, 77 GB before Qwen3.8-27B's and Inkling's); 519 GB were free on `/home` on 2026-12-29 after that install,
+  537 GB on 2026-12-28 evening, after the GGUFs were removed. Qwen3.8-27B has no pack of B-Line's own and is not on the
+  engine's B390 page; it runs here on the AutoRound packs above.
 
 ## Gemma 4 26B-A4B IT QAT (installed 2026-12-24, removed 2026-12-28: history)
 
