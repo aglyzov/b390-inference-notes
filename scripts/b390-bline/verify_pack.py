@@ -6,7 +6,7 @@ with the tree's size and must hash to what the tree states: the sha256 of an LFS
 git blob id of a plain file. This needs nothing from the pack itself, so it also works where the pack ships no
 SHA256SUMS, and it covers every file, readmes included.
 Exit 0 when every file matches, 1 otherwise; each mismatch is printed.
-usage: verify_pack.py REPO_ID DEST_DIR [FOLDER...]
+usage: verify_pack.py REPO_ID[@REVISION] DEST_DIR [FOLDER...]
 """
 import hashlib
 import json
@@ -17,7 +17,10 @@ import urllib.request
 
 def main():
     repo, dest, folders = sys.argv[1], sys.argv[2], set(sys.argv[3:])
-    url = 'https://huggingface.co/api/models/{}/tree/main?recursive=true'.format(repo)
+    rev = 'main'
+    if '@' in repo:
+        repo, rev = repo.split('@', 1)
+    url = 'https://huggingface.co/api/models/{}/tree/{}?recursive=true'.format(repo, rev)
     with urllib.request.urlopen(url, timeout=120) as r:
         tree = json.load(r)
     bad = n = 0
@@ -54,7 +57,7 @@ def main():
         if not ok:
             print('MISMATCH', p)
             bad += 1
-    print('{}: {} of {} files match the Hub\'s hashes{}'.format(repo, n - bad, n, '' if not bad else '; {} DO NOT'.format(bad)))
+    print('{}@{}: {} of {} files match the Hub\'s hashes{}'.format(repo, rev, n - bad, n, '' if not bad else '; {} DO NOT'.format(bad)))
     return 1 if bad else 0
 
 

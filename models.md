@@ -101,7 +101,8 @@ the W4A16 GPTQ export, kept), B-Line second, on its own 42 GB int4 pack (`~/loca
 ## B-Line's packs (installed 2026-12-27/28)
 
 B-Line reads its own safetensors packs, not GGUF (`engines.md`, "B-Line"). All were fetched with
-`~/local/inference/scripts/b390-bline/fetch_pack.sh` (curl alone, four files at a time) and checked file by file
+`~/local/inference/scripts/b390-bline/fetch_pack.sh` (curl alone, four files at a time; since 2026-12-30 it and
+`verify_pack.py` take `REPO_ID@REVISION`, a commit hash for a pack these notes record) and checked file by file
 against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, the git blob id of each small one):
 65 of 65, 138 of 138, 18 of 18 and 5 of 5 match.
 
@@ -158,12 +159,18 @@ against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, t
   also carries `preprocessor_config.json`, which dbirks' lacks. `run-bline-qwen38`'s default pack since 2026-12-29
   (the stock one by `MODEL=`); loaded that day on B-Line with both drafters, its vision check passed and three probes
   put to it (`benchmarks.md`, "The uncensored pack on B-Line"); `download.log` in it is `fetch_pack.sh`'s output.
+  `~/local/inference/scripts/b390-bline/fetch_uncensored_qwen38.sh` fetches this pack and the drafter below at the
+  revisions recorded here into the launcher's two folders (run 2026-12-30 against the files in place: 19 of 19 and
+  5 of 5 match again, nothing fetched).
   `run-b70-qwen38`'s default since the same day: the port reads the pack as it is, its loader converting it exactly to
   the engine's GPTQ layout at load (400 linears), the stock g64 export by `MODEL=` (`benchmarks.md`, "The uncensored
   pack on the port").
 - `~/local/models/b-line/Qwen3.8-27B-DSpine-b16/` (`tencent/Qwen3.8-27B-DSpine-b16` at `1167cb08`, Apache-2.0: 5
   files, 3.77 GiB; 5 of 5 match). Tencent's DSpine block drafter for the model (5 layers, 16-token blocks, BF16,
-  which the engine quantises to int4 at load), the drafter B-Line's own settings name for it. The port runs its W4A16
+  which the engine quantises to int4 at load), the drafter B-Line's own settings name for it ("the fastest setup we
+  know", `docs/qwen38-27b/recommended-settings.md`) and the best here: against z-lab's DFlash 2 on the stock pack
+  15.8 / 37.8 / 11.8 against 16.4 / 30.2 / 9.2 tok/s on prose / code / cjk (`benchmarks.md`, "Decode"), ahead on
+  code and cjk, 4 % behind on prose. The port runs its W4A16
   g64 export, `~/local/models/Qwen3.8-27B-DSpine-b16-W4A16-g64-AutoRound/` (2026-12-25).
 - `~/local/models/b-line/B-Line-Mini-Inkling-2-Mini/Vision-Q8/` (the Inkling repository at `4cf2f582`: 5 files,
   317 MB; 12 of 12 of the root's and its files match; installed 2026-12-29 for `--vision 1`): B-Line's shared Q8-g128
