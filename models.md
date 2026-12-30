@@ -1,13 +1,62 @@
 # Models and storage on this machine
 
-Last updated: 2026-12-29.
+Last updated: 2026-12-30.
 
 > **2026-12-28: the GGUFs are gone.** xpu-serve, inferzero and XeMaya were removed at the user's request with every
 > model only they read (`Qwen3.8-27B-GGUF/`, `Qwen4-35B-A3B-GGUF/`, `gemma-4-26B-A4B-it-qat-GGUF/`,
 > `Qwen3.8-27B-DFlash2-q4/`), their pack cache (`~/.cache/xpu-serve`, 106 GiB) and `~/.inferzero` (18 GiB). What
 > remains is what the port and B-Line read. The GGUF sections and the pack cache section below are history, and the
-> scripts they name went too; `~/local/models` is about 248G now (228G until the uncensored Qwen3.8-27B pack of
-> 2026-12-29).
+> scripts they name went too; `~/local/models` was about 248G until 2026-12-30 16:40, when every model moved to the
+> store (next section): it is 212 KB of links and the cache layout now.
+
+## The store `/opt/ml-models` (every model since 2026-12-30 16:40)
+
+Every model both engines read is in `/opt/ml-models/` (`smart:ml-models`, `2775`; the group holds `smart` and `senya`,
+and the files there are world-readable): the eight B-Line packs since 12:15 ("B-Line's packs") and, since 16:40, the
+fifteen directories of the port: `Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ` (20.05 GB) with its DFlash 2 and DSpine
+exports, `Qwen4-35B-A3B-W4A16-g64-AutoRound-GPTQ` (43.27 GB) with its two drafters and the `for-b70-serve` copy,
+`Muse-Glimmer-1.5-30B-INT4` (16.05 GB) with its assistant, `Inkling-2-Mini` (20.19 GB) with both DFlash 2 drafters,
+`d1-2B`, `d1-Omni-2B` and `tokenizer-only`: 115.9 GB, 303 files. `/home` and `/opt` are two subvolumes of one btrfs,
+where a rename is refused (`Invalid cross-device link`), so each directory went by reflink (`cp -a --reflink=always
+--no-preserve=ownership`: the same data, no second copy; 32 s in all), every file verified by sha256 against an
+inventory taken before anything moved (`scripts/models-store/inventory-20261230-before.tsv`), the original removed and
+a link left at its path. `~/local/models/<name>` is a link to `/opt/ml-models/<name>` for every one of them, so the
+launchers, the chains and the 240 places that name the old paths find their files unchanged; the HF cache layout's
+fifteen `snapshots/<revision>` links point at the store (the z-lab DFlash 2 one had been dangling since the 12:15 move,
+and four of the day's tests aborted on it, "snapshot incomplete (no config.json)").
+
+**Nothing is stored twice** (`model_dedupe.py` over the inventory; `inventory-20261230-after.tsv` is the proof: no file
+of 1 MB or more shares its bytes with another path except as one inode). Fifteen paths whose bytes were in more than
+one directory are one inode by hard link, 10.76 GB fewer: the tokenizers too (Qwen3.8's, 20 MB, at three paths;
+Muse's, 28 MB, at three; Inkling's, 26 MB, and its `tiktoken`; Qwen4's `tokenizer-compat`, 13 MB, at three), each kept
+where the pack that had it was:
+
+| the file | kept in | linked from |
+|---|---|---|
+| Qwen3.8-27B `model-00007-of-00007.safetensors`, 2,543 MB | the uncensored pack | the stock pack, the port's export |
+| Qwen3.8-27B `model-00006-of-00007.safetensors`, 2,543 MB | the stock pack | the port's export |
+| Qwen3.8-27B `model_extra_tensors.safetensors`, 849 MB | the stock pack | the port's export |
+| Qwen3.8-27B `model-00005-of-00007.safetensors`, 699 MB | the uncensored pack | the stock pack |
+| Qwen4-35B-A3B DBlaze-V4 `model.safetensors`, 790 MB | `Qwen4-35B-A3B-B-Line-DBlaze-V4` | the `for-b70-serve` copy |
+| Inkling-2-Mini's MTP head, 636 MB | B-Line's Inkling pack, as `mtp/dflare.safetensors` | the port's release |
+
+Files under 1 MB are left as files: a config edited in one model must not change another. What stays in more than one
+form is not the same bytes: Qwen3.8-27B as the port's GPTQ export (the tests' snapshot: 85 family tests and the golden
+ids), B-Line's stock pack (`run-bline-qwen38`'s `MODEL=` for Qwen's own weights) and the uncensored pack (served);
+Inkling's and Qwen4's DFlash 2 as the BF16 releases and as the W4A16 exports, both named by tests.
+
+`scripts/b390_test_models_dl.sh` downloads into the store since then and makes the `~/local/models/<name>` link. The
+store lies in the root subvolume, which snapper snapshots (`/.snapshots`, the `root` config, an hourly cleanup timer),
+until it is a subvolume of its own: `scripts/models-store/make_subvolume.sh` makes it one (decided 2026-12-30; three
+`sudo` commands are the user's: create `/opt/ml-models.new`, swap, remove the old; the script copies by reflink with
+the hard links kept, verifies every file, mode, group and link group against a fresh inventory before the swap, and
+the links after; its dry run and its copy-and-verify half were exercised the same day, 624 of 624 files), and from
+the first snapshot after it on, snapshots of `/` leave the store out. Until then `df` gained about 5 GiB when the
+links were made, the four replaced copies that had been the port's, while the six
+store originals they point at (6.68 GB) did not come back at once; a snapshot taken before the links holds them until
+the cleanup drops it (not looked into: listing the snapshots wants root). `/home` has no snapper config, so the port's
+old copies are gone. `scripts/models-store/` holds the four tools: the inventory, the duplicates report, the move, the
+dedupe.
 
 ## Qwen3.8-27B
 
@@ -108,8 +157,9 @@ against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, t
 
 **Where they live since 2026-12-30 12:15:** the eight folders in the store `/opt/ml-models/` (`smart:ml-models`,
 `2775`; the group `ml-models`, GID 945, holds `smart` and `senya`), moved from `~/local/models/b-line/` and
-`~/local/models/Qwen3.8-27B-DFlash2` as a rename on the one filesystem (143 GB, instant); the paths below are links
-there since (`~/local/models/b-line/<name>`, DFlash 2 under `b-line/` as well, where `bench_quick.sh` expects it), so
+`~/local/models/Qwen3.8-27B-DFlash2` in 143 GB, instantly (a reflink: `/home` and `/opt` are two subvolumes, which a
+rename cannot cross; "The store", above); the paths below are links there since
+(`~/local/models/b-line/<name>`, DFlash 2 under `b-line/` as well, where `bench_quick.sh` expects it), so
 every launcher, chain and the fetch recipe find their files unchanged. The package's service reaches them through its
 own links, `/var/lib/xenithium/<name>` (`engines.md`, "The service in the package").
 

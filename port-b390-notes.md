@@ -35,6 +35,12 @@ Started 2026-12-24. The summary for the knowledge base is in `engines.md`, secti
   - A Hugging Face cache layout of 8 KB per repository at `~/local/models/hf-cache/` points at them (`refs/main`
     names the revision, `snapshots/<revision>` is a symlink). `HF_HOME=~/local/models/hf-cache` is what the launcher
     and the tests use; nothing is in `~/.cache`. With the drafter there `--spec auto` takes it.
+  - Since 2026-12-30 16:40 every model is in the store `/opt/ml-models`, and each `~/local/models/<name>` above is a
+    link to it; the cache layout's fifteen snapshot links point at the store (`models.md`, "The store"). Nothing is
+    stored twice: fifteen paths whose bytes were in two directories are one inode, 10.76 GB fewer. The z-lab DFlash 2
+    link had been dangling since the store's first move that morning, and `family_start_qwen38_1_1_test`,
+    `family_copy_drafts_qwen38_1_1_test` and both `family_copy_points_qwen38_1_*_test` aborted on it at 16:0x
+    ("snapshot incomplete (no config.json)") until it was repointed.
 - Tools written for the port, in `/tmp/opencode` (tmpfs; copies, as they were, in
   `~/local/inference/scripts/b390-port/`, whose paths still point at `/tmp/opencode`): `ze_probe.cc` (Level Zero device facts),
   `ze_load.cc`, `ze_census.cc` (load every binary, print kernel properties), `ze_allocprobe.cc`, `ze_poolprobe.cc`

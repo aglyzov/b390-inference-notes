@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Download the models intel-arc-inference-server's tests name and this machine lacks, at the revision the tests
-# pin (for a model a test names by repo id alone: main's revision of 2026-12-25), into ~/local/models/<name>/, and
+# pin (for a model a test names by repo id alone: main's revision of 2026-12-25), into the store /opt/ml-models/<name>/
+# (since 2026-12-30; ~/local/models/<name> a link to it, made here when it is not there), and
 # link each into the Hugging Face cache as the two models already there are: refs/main holds the revision,
 # snapshots/<revision> is a link to the directory. A file is accepted only when its byte size and hash equal the
 # Hub's listing of that revision (SHA-256 for an LFS file, the git blob id for any other). Resumable: rerun it to
 # continue a partial download. Each model's log is download.log in its directory.
 #   Usage: b390_test_models_dl.sh [--dry-run] [<name> ...]      no name: every row of b390_test_models.tsv
 set -uo pipefail
-MODELS="$HOME/local/models"; HUB="$MODELS/hf-cache/hub"
+MODELS="$HOME/local/models"; STORE=/opt/ml-models; HUB="$MODELS/hf-cache/hub"
 TABLE="$(dirname "$(readlink -f "$0")")/b390_test_models.tsv"
 DRY=; [ "${1:-}" = --dry-run ] && { DRY=1; shift; }
 mapfile -t ROWS < <(grep -v -E '^(#|$)' "$TABLE" | awk -F'|' -v sel=" $* " '{n = $3; sub(".*/", "", n)} sel == "  " || index(sel, " " n " ")')
@@ -66,13 +67,14 @@ dl_file() {  # directory, repo, revision, name, bytes, kind, hash, name as a URL
 fail=0; grand=0
 for row in "${ROWS[@]}"; do
   IFS='|' read -r repo rev dir want <<< "$row"
-  base="$MODELS/$dir"; name=${dir##*/}
+  base="$STORE/$dir"; name=${dir##*/}
   manifest=$(listing "$repo" "$rev" "$want" 2>&1) || { echo "FAILED: $name: no listing from the Hub ($repo): ${manifest##*$'\n'}"; fail=1; continue; }
   total=$(awk -F'\t' '{s += $2} END {print s + 0}' <<< "$manifest")
   echo "$name: $repo at ${rev:0:8}, $(wc -l <<< "$manifest") files, $(( total / 1048576 )) MiB"
   grand=$(( grand + total ))
   if [ -n "$DRY" ]; then awk -F'\t' '{printf "   %12d  %s\n", $2, $1}' <<< "$manifest" | head -6; continue; fi
   mkdir -p "$base"
+  [ -e "$MODELS/$dir" ] || ln -s "$base" "$MODELS/$dir"   # the old path, which the launchers and chains name
   (
     echo "$(date '+%F %T') === $repo at $rev: $(wc -l <<< "$manifest") files, $total bytes ==="
     bad=0
