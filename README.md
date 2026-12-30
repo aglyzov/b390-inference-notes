@@ -1,7 +1,7 @@
 # Intel Arc B390 local inference notes
 
 Working notes from installing, tuning, and benchmarking local LLM inference on this machine.
-Last updated: 2026-12-29.
+Last updated: 2026-12-30.
 
 ## Machine and stack
 
@@ -127,6 +127,7 @@ faulted this GPU (kernel page fault, engine reset), so stop each engine by its o
 - [port-b390-notes.md](port-b390-notes.md) — the intel-arc-inference-server port: where it is, its three commits (and the eight they replace, kept as a branch until 2026-12-28) and what each decides, what is verified, what is still open, its figures on the newer models
 - [benchmarks.md](benchmarks.md) — measured results of the port and B-Line on four models, then the xpu-serve, inferzero and XeMaya results (history), the Gemma 4 vs Qwen4 same-text comparison, upstream B390 reference numbers; `scripts/b390-bline/prompts/` and `scripts/` hold the benchmark inputs
 - [memory.md](memory.md) — UMA accounting, `GPUActive`/`GPUReclaim`, what the reclaimable pool does to a new load (measured), the port's memory rule, B-Line's memory rule, the three times the machine ran out of memory, the drain tool, the status tool; the inferzero budget formula is history
+- [image-generation.md](image-generation.md) — image generation as of 2026-12-30, research only: the hyped local image models, the tools (sd.cpp, OpenVINO GenAI, SD.Next, AI Playground, Forge Neo, ComfyUI with Omni, xpu-fast-ops, ComfyUI-GGUF-XPU) and their Intel Arc paths, native engines with no Python (ncnn, OpenCL with Intel kernels, OpenVINO from C++, Rust, Zig) and what the B390's Vulkan driver offers them, the optimizations that matter on Arc, other people's measurements on the B390 iGPU, what is installed here, the next steps; nothing installed or run
 
 ## Relevant scripts and files
 
