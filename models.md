@@ -47,16 +47,18 @@ Inkling's and Qwen4's DFlash 2 as the BF16 releases and as the W4A16 exports, bo
 
 `scripts/b390_test_models_dl.sh` downloads into the store since then and makes the `~/local/models/<name>` link. The
 store lies in the root subvolume, which snapper snapshots (`/.snapshots`, the `root` config, an hourly cleanup timer),
-until it is a subvolume of its own: `scripts/models-store/make_subvolume.sh` makes it one (decided 2026-12-30; three
-`sudo` commands are the user's: create `/opt/ml-models.new`, swap, remove the old; the script copies by reflink with
-the hard links kept, verifies every file, mode, group and link group against a fresh inventory before the swap, and
-the links after; its dry run and its copy-and-verify half were exercised the same day, 624 of 624 files), and from
-the first snapshot after it on, snapshots of `/` leave the store out. Until then `df` gained about 5 GiB when the
-links were made, the four replaced copies that had been the port's, while the six
-store originals they point at (6.68 GB) did not come back at once; a snapshot taken before the links holds them until
-the cleanup drops it (not looked into: listing the snapshots wants root). `/home` has no snapper config, so the port's
-old copies are gone. `scripts/models-store/` holds the four tools: the inventory, the duplicates report, the move, the
-dedupe.
+until 2026-12-31 01:32-01:36, when it became a subvolume of its own (`scripts/models-store/make_subvolume.sh`, run
+by the user: the tree copied by reflink with the hard links kept, every file, mode, group and link group verified
+against a fresh inventory before the swap, 624 of 624, and the 46 links that name the store after; a dry run and the
+copy-and-verify half had been exercised the day before), so from the next snapshot on, snapshots of `/` leave the
+store out. That run lost the root's setgid bit (inode 256, `smart:ml-models`, but `775`: `cp -a` re-applies the
+source root's mode as the copying user, and the kernel silently drops setgid for a caller outside the file's group):
+`sudo chmod 2775 /opt/ml-models` restores it, and the script sets the mode after its copy since. Before the
+subvolume, `df` gained about 5 GiB when the links were made, the four replaced copies that had been the port's,
+while the six store originals they point at (6.68 GB) did not come back at once: a snapshot taken before the links
+holds them until the cleanup drops it (not looked into: listing the snapshots wants root). `/home` has no snapper
+config, so the port's old copies are gone. `scripts/models-store/` holds the four tools: the inventory, the duplicates
+report, the move, the dedupe.
 
 ## Qwen3.8-27B
 
