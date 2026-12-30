@@ -725,8 +725,10 @@ long prompts 2.1-2.2 times ("The port against B-Line on Inkling-2-Mini").
   %, the drafts the same on prose and cjk (the same text, greedy), code 14 % under on one pass of 18 steps.
   `vision_check.py --url http://127.0.0.1:8092 --repeat 3`: 5 of 6 checks (text, digits, grid, big and repeat pass;
   two images in one request: shown 7723,7900, answered "7723, 7999", the thumbnails' digits again; the script has six
-  checks, and the "6 of 7" recorded for 00:47 does not match its count). Not yet: `bench_quick.sh`'s quick suite
-  (15-25 min), Muse on the skip-tail.
+  checks, and the "6 of 7" recorded for 00:47 does not match its count). The quick suite 12:43-13:19 (2143 s, 0 failed
+  requests, decode and concurrency on battery, prefill and deep-decode on mains; `benchmarks.md`, "The package's unit
+  on `2bd7693f`"): decode 27.1 tok/s the benchmark mix, 22.4 the agentic mix, 4.62 tokens a step; the first quick
+  suite on this model. Not yet: Muse on the skip-tail.
 - **Two things the clone's build needed that the machine lacked (both gone since 2026-12-30):**
   - oneDNN 3.13 or newer, driven through its SYCL interface (`dnnl::sycl_interop`: the prefill trunk GEMMs run on
     oneDNN). The distro has 3.11.3 and the AUR nothing newer, so oneDNN 3.15.0's own SYCL build

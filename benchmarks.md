@@ -760,6 +760,37 @@ flags by hand.
   72 s (its MTP), the control 76 s and 58 s; first token 0.23 s. No kernel fault line.
 - Through the unit on `67509ba1` (00:47, battery): prose 10.9 tok/s at the launcher's defaults, the same text.
 
+### The package's unit on `2bd7693f`: the quick suite (2026-12-30 12:43-13:19)
+
+`xenithium-bench run --suite quick` as a plain client of `xenithium-server@qwen38-27b-dspine` (the uncensored pack with
+DSpine b16, the profile's context 262,144; `bench-runs/20261230-124321-qwen38-dspine-unit-r14`,
+`logs/bench-qwen38-dspine-unit-r14.out`): 2143 s, 0 failed requests; decode and concurrency on battery (36 % down to
+24 %), prefill and deep-decode on mains, the adapter gone in during the run. The first quick suite on this model (the
+12-28 run of the variant was a custom suite at 40,960), so the baseline for later builds rather than a comparison.
+Sampled: T 0.70, top-p 0.95, top-k 20.
+
+| category | decode tok/s | first token ms, median / max | tokens a step | step ms, median / max |
+|---|---:|---:|---:|---:|
+| chat | 14.6 | 329 / 348 | 3.12 | 200 / 209 |
+| code | 25.1 | 329 / 440 | 5.31 | 208 / 209 |
+| reasoning | 21.6 | 303 / 383 | 4.62 | 210 / 214 |
+| math | 31.7 | 324 / 360 | 6.52 | 209 / 221 |
+| prose | 14.8 | 321 / 336 | 3.10 | 208 / 210 |
+| json | 42.2 | 347 / 372 | 8.33 | 198 / 210 |
+| edit | 33.9 | 352 / 467 | 6.76 | 191 / 203 |
+| summary | 33.5 | 397 / 457 | 6.45 | 199 / 211 |
+| benchmark mix | 27.1 | - | - | - |
+| agentic mix | 22.4 | - | - | - |
+
+- 4.62 tokens a speculative step over 4568 steps; the prefix cache served 0 of 8645 prompt tokens (it is defeated).
+- Concurrent streams, closed loop, sampled: 1 / 4 / 8 streams at 18.9 / 27.5 / 29.4 tok/s a stream and 19.5 / 23.5 /
+  25.7 tok/s in all, the first token 0.3 s / 42.6 s / 54.5 s at the median (one slot: the others wait); 4.47 tokens a
+  step over 5198 steps.
+- Prefill with the cache defeated: 764 / 771 / 719 tok/s at 2,062 / 8,010 / 31,290 tokens of code, the first token in
+  2.7 s / 10.4 s / 43.5 s; the engine's own line at the start of the day, 693 tok/s over 4152 tokens in 4 calls.
+- Decode at depth 32,000, the document sent once: the first token in 42.0 s, then 18.1 tok/s; sent again, 0.96 s with
+  30,720 of 62,586 prompt tokens from the cache.
+
 ### The uncensored pack on the port (2026-12-29, mains)
 
 The same pack through `run-b70-qwen38` at its defaults (`CTX=150016`, `MAX_VRAM_GB=48`, `--spec auto`: the DFlash 2

@@ -1,0 +1,57 @@
+=== 2026-12-30 12:43:20, qwen38-dspine-unit-r14: the package's unit xenithium-server@qwen38-27b-dspine (2bd7693f, the uncensored pack, context 262144) as the server, xenithium-bench as a plain client; on battery, battery 36%
+xenithium-bench: http://127.0.0.1:8092/v1, model Qwen3.8-27B-Uncensored-W4A16-AutoRound, context 262144, KV pool 262144; suite quick (4 scenarios) -> bench-runs/20261230-124321-qwen38-dspine-unit-r14
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics yes
+  runs on: 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. decode: pass 1 of 1 done
+
+== Single-stream decode by category (sampled)   [decode: 968 s, 56 requests]
+  category       decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)
+  chat           14.6          329 / 348               3.12        200 / 209
+  code           25.1          329 / 440               5.31        208 / 209
+  reasoning      21.6          303 / 383               4.62        210 / 214
+  math           31.7          324 / 360               6.52        209 / 221
+  prose          14.8          321 / 336               3.10        208 / 210
+  json           42.2          347 / 372               8.33        198 / 210
+  edit           33.9          352 / 467               6.76        191 / 203
+  summary        33.5          397 / 457               6.45        199 / 211
+  benchmark mix  27.1          -                       -           -
+  agentic mix    22.4          -                       -           -
+  note: the benchmark mix is the weighted mean of the categories' median rates
+  note: the agentic mix is the rate its mix of tokens comes out at (a weighted harmonic mean)
+  note: server: 4.62 tokens per speculative step over 4568 steps
+  note: server: its prefix cache served 0 of 8645 prompt tokens
+  .. concurrency: 1 streams done
+  .. concurrency: 4 streams done
+  .. concurrency: 8 streams done
+
+== Concurrent streams (closed loop, sampled)   [concurrency: 1020 s, 64 requests]
+  streams  decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)  total tok/s
+  1        18.9          308 / 439               3.81        200 / 209                     19.5
+  4        27.5          42,637 / 140,979        5.04        179 / 199                     23.5
+  8        29.4          54,523 / 111,638        5.66        182 / 216                     25.7
+  note: server: 4.47 tokens per speculative step over 5198 steps
+  note: server: its prefix cache served 0 of 9600 prompt tokens
+  .. calibrated code text: 2.97 characters per token
+  .. prefill: code at 2,000 tokens done
+  .. prefill: code at 8,000 tokens done
+  .. prefill: code at 32,000 tokens done
+
+== Prompt processing by depth (prefix cache defeated)   [prefill: 68 s, 3 requests]
+  kind  depth   prompt tokens  TTFT ms  prefill tok/s
+  code  2,000   2,062          2,700    764
+  code  8,000   8,010          10,389   771
+  code  32,000  31,290         43,493   719
+  note: server: 16.00 tokens per speculative step over 3 steps
+  note: server: its prefix cache served 0 of 49441 prompt tokens
+  .. deep-decode: 32,000 tokens done
+
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 87 s, 2 requests]
+  depth   prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000  31,293         42,001        18.1          3.87        211            955          30,720
+  note: server: 3.89 tokens per speculative step over 205 steps
+  note: server: its prefix cache served 30720 of 62586 prompt tokens
+
+xenithium-bench: done in 2143 s, 0 failed request(s); run bench-runs/20261230-124321-qwen38-dspine-unit-r14
+xenithium-bench exit 0 after 2143 s; on mains, battery 26%
