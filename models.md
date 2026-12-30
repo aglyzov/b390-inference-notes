@@ -53,7 +53,8 @@ against a fresh inventory before the swap, 624 of 624, and the 46 links that nam
 copy-and-verify half had been exercised the day before), so from the next snapshot on, snapshots of `/` leave the
 store out. That run lost the root's setgid bit (inode 256, `smart:ml-models`, but `775`: `cp -a` re-applies the
 source root's mode as the copying user, and the kernel silently drops setgid for a caller outside the file's group):
-`sudo chmod 2775 /opt/ml-models` restores it, and the script sets the mode after its copy since. Before the
+You restored it at 01:39 (`sudo chmod 2775`; read at 01:5x: `2775`, and a file dropped in by a session outside the
+group gets `smart:ml-models` again), and the script sets the mode after its copy since. Before the
 subvolume, `df` gained about 5 GiB when the links were made, the four replaced copies that had been the port's,
 while the six store originals they point at (6.68 GB) did not come back at once: a snapshot taken before the links
 holds them until the cleanup drops it (not looked into: listing the snapshots wants root). `/home` has no snapper
