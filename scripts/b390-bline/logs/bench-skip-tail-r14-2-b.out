@@ -1,0 +1,36 @@
+xenithium-bench: http://127.0.0.1:8092/v1, model Muse-Glimmer-1.5-30B-B-Line-W4-g32, context 40960, KV pool 40960; suite custom (3 scenarios) -> /home/smart/local/inference/scripts/b390-bline/bench-runs/20261230-142411-skip-tail-r14-2-b
+  extensions: ignore_eos yes, top_k yes, thinking switch yes, usage in the stream yes, /metrics yes
+  runs on: 1x Intel Arc B390 GPU, 61 GB; TP 1
+  method v1: open tasks and tasks on given input, a unique first line per request, decode weighed by the benchmark and agentic mixes; long prompts from the engine corpus
+  replies of the sampled scenarios: natural length
+  .. calibrated code text: 3.30 characters per token
+  .. prefill: code at 2,000 tokens done
+  .. prefill: code at 8,000 tokens done
+  .. prefill: code at 32,000 tokens done
+
+== Prompt processing by depth (prefix cache defeated)   [prefill: 120 s, 6 requests]
+  kind  depth   prompt tokens  TTFT ms  prefill tok/s
+  code  2,000   2,108          2,678    790
+  code  8,000   8,000          9,497    842
+  code  32,000  31,042         40,839   760
+  note: skipped (past the endpoint's context of 40,960 tokens): 64,000, 128,000, 250,000
+  note: server: 2.73 tokens per speculative step over 33 steps
+  note: server: its prefix cache served 0 of 89929 prompt tokens
+  .. deep-decode: 32,000 tokens done
+
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 103 s, 3 requests]
+  depth   prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000  32,340         42,722        20.6          4.04        193            434          32,256
+  note: skipped (past the endpoint's context of 40,960 tokens): 109,000, 250,000
+  note: server: 3.94 tokens per speculative step over 304 steps
+  note: server: its prefix cache served 64512 of 97020 prompt tokens
+  .. needle: 32,000 tokens done
+
+== A fact stated once in a long document (found = 1)   [needle: 44 s, 1 requests]
+  depth   found  prompt tokens  TTFT ms  prefill tok/s
+  32,000  1/1    32,369         42,225   767
+  note: skipped (past the endpoint's context of 40,960 tokens): 128,000, 250,000
+  note: server: 5.12 tokens per speculative step over 8 steps
+  note: server: its prefix cache served 0 of 32369 prompt tokens
+
+xenithium-bench: done in 266 s, 0 failed request(s); run /home/smart/local/inference/scripts/b390-bline/bench-runs/20261230-142411-skip-tail-r14-2-b

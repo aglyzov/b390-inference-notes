@@ -1002,6 +1002,58 @@ SETTINGS='default;B70_DFLASH_TREE=off' systemd-inhibit --what=idle --mode=block 
   --unit=cmp-muse-sweep -p OOMPolicy=kill -- bash ~/local/inference/scripts/b390-bline/sweep_port_muse.sh
 ```
 
+## Muse on B-Line's `2bd7693f`: the skip-tail (2026-12-30 14:04-14:28, mains)
+
+The four commits `2bd7693f` carries after `67509ba1` are all Muse (`engines.md`, the `2bd7693f` bullet). #191 packs the
+lane-exchange kernels and #192 prefetches over them: two- and four-card paths, nothing runs here. #189 lets steps
+of two to eight sequences verify draft trees (`XEN_MUSE_TREE_SEQS`, `XEN_MUSE_WIDE_FROM`, opt-in): with `--slots 1`, the
+launcher's and the profile's, no step has a second sequence. What reaches this card is #193, on by default: a prompt
+call that more prompt follows stops the last layer at its K / V and leaves out its attention, its MLP and the head
+(`XEN_MUSE_PF_SKIP_TAIL=0` runs everything). A call is 1,024 rows here (the server's status line, 8,192 tokens in 8
+calls): a 2,000-token prompt is three calls, a 32,000-token one thirty-one, and only each prompt's last call runs the
+tail. The drafter taps layers 1, 13, 25, 37 and 49 of 52 (DBlaze-P8's `target_layer_ids`), never the last one, which
+would have switched the skip off by itself.
+
+`scripts/b390-bline/muse_skip_tail.sh`, run twice (`skip-tail-r14` 14:04-14:15, `skip-tail-r14-2` 14:17-14:28):
+`run-bline-muse`'s server (the W4-g32 pack, the log's `QAT g256 pack active (full=1, head=1, onednn=1)`, DBlaze-P8,
+context 40,960) once at the defaults (a) and once with `XEN_MUSE_PF_SKIP_TAIL=0` (b), on mains at 84-93 %. Neither
+`run-bline-muse` nor the shipped profile sets the variable: both run the a configuration by the engine's default, and
+nothing was added to either for it. Each server:
+one raw prompt, the first 36 KiB of `engines.md` (11,768 tokens, 12 calls), continued greedily for 64 tokens through
+`/v1/completions`; then `xenithium-bench --scenario prefill,deep-decode,needle`. First token in ms, each cell the two
+passes:
+
+| prompt | a, the skip on | b, the skip off | sooner on a |
+|---|---:|---:|---:|
+| 2,000 tokens of code | 2,521 / 2,501 | 2,769 / 2,678 | 248 / 177 ms (9.0 % / 6.6 %) |
+| 8,000 | 9,205 / 9,216 | 9,388 / 9,497 | 183 / 281 ms (2.0 % / 3.0 %) |
+| 32,000 | 39,933 / 38,961 | 40,819 / 40,839 | 886 / 1,878 ms (2.2 % / 4.6 %) |
+| the deep-decode document, 32,000, cold | 42,296 / 42,082 | 42,558 / 42,722 | 262 / 640 ms (0.6 % / 1.5 %) |
+| the needle's document, 32,000 | 41,026 / 41,003 | 41,671 / 42,225 | 645 / 1,222 ms (1.6 % / 2.9 %) |
+
+- **The bits are the same:** both passes end "the two continuations: identical, 131 characters"
+  (`logs/skip-tail-r14{,-2}.{a,b}.long.answer.json`: the table's next two rows); the needle is found 1/1 at 32,000 on
+  all four servers; decode at 32K depth 19.9 / 19.4 tok/s on a against 19.8 / 20.6 on b (sampled, inside the spread),
+  3.85-4.04 tokens a step; no kernel line.
+- **The first token comes sooner on every prompt:** 0.2 s on the short ones, 0.3-1.9 s on the 32,000-token ones. The a
+  servers repeat to within 2.5 % (2,501-2,521, 9,205-9,216, 41,003-41,026 ms); the three 32,000-token documents of one
+  length save 0.3-0.6, 0.6-1.2 and 0.9-1.9 s, so the saving is read per prompt, not per skipped call.
+- **The 2,000-token row is not a ramp:** the prompt is the first prefill after a decode phase on a fresh server, 2.5 s
+  long, but its gain held in both passes (9.0 %, 6.6 %) while the 8,000-token one's is 2-3 %.
+- Ready in 18-49 s; GPUActive 21.7 GiB with the drafter and the vision tower, 33.8-34.6 GiB left to the host. The
+  nearest earlier rows are another build and day (v1.5.11, 2026-12-27, the quick suite on `muse-dblaze`): prefill
+  860 / 874 / 763 tok/s at 2K / 8K / 32K, the cold 32K first token 42.4 s; today in tok/s, on 836-842 / 869 / 777-797,
+  off 763-790 / 842-853 / 760-761.
+
+### Reproduce
+
+```sh
+# the server at the defaults, then with XEN_MUSE_PF_SKIP_TAIL=0: one long greedy continuation each, compared; the
+# prefill, deep-decode and needle scenarios on each
+systemd-inhibit --what=idle --mode=block -- systemd-run --user --scope -p OOMPolicy=kill -- \
+  ~/local/inference/scripts/b390-bline/muse_skip_tail.sh NAME
+```
+
 ## The port against B-Line on Inkling-2-Mini (2026-12-28, battery)
 
 One period, on battery throughout (10:50-12:07, 87-47 %), the machine quiet, the pool drained before every start of
@@ -1361,6 +1413,10 @@ systemd-inhibit --what=idle --mode=block -- systemd-run --user --scope -p OOMPol
 # B-Line's own quick suite against one server the script starts and stops (SCENARIOS=prefill,deep-decode: those only)
 systemd-inhibit --what=idle --mode=block -- systemd-run --user --scope -p OOMPolicy=kill -- \
   ~/local/inference/scripts/b390-bline/bench_quick.sh qwen4-mtp
+
+# Muse on the skip-tail: the server at the defaults and with XEN_MUSE_PF_SKIP_TAIL=0, the bits compared
+systemd-inhibit --what=idle --mode=block -- systemd-run --user --scope -p OOMPolicy=kill -- \
+  ~/local/inference/scripts/b390-bline/muse_skip_tail.sh NAME
 
 # the port against B-Line on Qwen4-35B-A3B in one period, each step in a unit of its own, then the tables
 for step in port bline portserve bline2; do

@@ -95,6 +95,9 @@ Last updated: 2026-12-29.
     of 6 for the port. It holds 17-19 GiB; the port 21-23 GiB, and 37 after a long prompt.
   - On its own quick suite and the raw golden texts (2026-12-27, mains): 43 tok/s on the benchmark mix with the
     drafter, 7.3-7.6 plain; the drafter's gain depends on the text (2.1x prose, 4.2x code, 1.3x cjk).
+  - On `2bd7693f` the skip-tail is on by default (2026-12-30, mains): the same 64 greedy tokens after an 11,768-token
+    prompt with it skipped and run, and the first token 7-9 % sooner at 2,000 tokens, 2-3 % at 8,000, 0.6-4.6 % at
+    32,000 (`benchmarks.md`, "Muse on B-Line's `2bd7693f`: the skip-tail").
 - **The port on Qwen3.8-27B: `~/local/bin/run-b70-qwen38`** (intel-arc-inference-server, the B390 port)
   - Reads the uncensored compressed-tensors pack since 2026-12-29 (`MODEL=` the project's own GPTQ export, 20 GB),
     not the GGUFs; drafts with its DFlash 2 drafter (up to 7).

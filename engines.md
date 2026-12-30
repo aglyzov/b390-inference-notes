@@ -728,7 +728,18 @@ long prompts 2.1-2.2 times ("The port against B-Line on Inkling-2-Mini").
   checks, and the "6 of 7" recorded for 00:47 does not match its count). The quick suite 12:43-13:19 (2143 s, 0 failed
   requests, decode and concurrency on battery, prefill and deep-decode on mains; `benchmarks.md`, "The package's unit
   on `2bd7693f`"): decode 27.1 tok/s the benchmark mix, 22.4 the agentic mix, 4.62 tokens a step; the first quick
-  suite on this model. Not yet: Muse on the skip-tail.
+  suite on this model. Muse on the skip-tail 14:04-14:28, twice (`benchmarks.md`, "Muse on B-Line's `2bd7693f`: the
+  skip-tail"): the same 64 greedy tokens after an 11,768-token prompt with the tail skipped and run, the needle found
+  both ways, the first token 7-9 % sooner at 2,000 tokens, 2-3 % at 8,000 and 0.6-4.6 % at 32,000; #191 and #192 are
+  two- and four-card paths and #189 needs a second sequence, none of the three visible at `--slots 1`.
+- **The Muse profile needs no QAT key (2026-12-30 14:04, read in the source and in the launcher's log):** no shipped
+  profile sets an `XEN_MUSE_*` variable, while `run-bline-muse` exports four (`XEN_MUSE_QAT_FULL`, `_HEAD`,
+  `_ONEDNN` as 1, `_DIR`). `resolve_muse_qat_policy` (`src/arch/muse/config.cpp`) finds `../QAT-g256/qat` beside the
+  model folder, which `/var/lib/xenithium/Muse-Glimmer-1.5-30B-B-Line/W4-g32` has, and switches `full`, `onednn` and
+  `head` (with `head.bin` there) on unless each is set to `0`: the launcher's exports restate the engine's defaults,
+  and its server's line reads `muse: QAT g256 pack active (.../QAT-g256/qat, full=1, head=1, onednn=1)`. The resolver
+  reads no other key, so the unit's line should read the same; the Muse profile has not been started through the unit
+  yet. `profiles_vs_launchers.sh` compares the flags, not the environment.
 - **Two things the clone's build needed that the machine lacked (both gone since 2026-12-30):**
   - oneDNN 3.13 or newer, driven through its SYCL interface (`dnnl::sycl_interop`: the prefill trunk GEMMs run on
     oneDNN). The distro has 3.11.3 and the AUR nothing newer, so oneDNN 3.15.0's own SYCL build
