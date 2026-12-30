@@ -354,7 +354,8 @@ not here (`models.md`).
   `-DB70_OCLOC_DEVICE=ptl-h`. Rust is needed for the tokenizer (installed from Arch's `rust`). The commits, and what
   each one is needed for: `port-b390-notes.md`. Until the third rebase (2026-12-27) the base was `5941441`. Since
   2026-12-30 the clone is on `b390-port-2.0`, the same three commits on 2.0.0's `cdf51dee` (`99fd2ef4`,
-  `bf356b6f`, `f691637b`; `port-b390-notes.md`, "The fourth rebase"); `b390-port` keeps 1.15.0's.
+  `bf356b6f`, `f691637b`) and the golden test's line (`65eeef9a`), on the fork under that name; `b390-port`
+  keeps 1.15.0's (`port-b390-notes.md`, "The fourth rebase").
 - **Programs:** `build/src/cli/b70-decode` (greedy from token ids, `--bench`, `--profile`) and
   `build/src/cli/b70-serve` (OpenAI- and Anthropic-compatible APIs, `--port 8000` by default).
 - **Models:** the project's Qwen3.8-27B export in `~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/`

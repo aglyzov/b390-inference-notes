@@ -20,7 +20,8 @@ Started 2026-12-24. The summary for the knowledge base is in `engines.md`, secti
   reflog entries and objects that carried the old address: the clone holds `b390-port` and `main` only. The
   sections below name those branches in the present tense of their day; the hashes are the record.
 - On 2.0.0, since 2026-12-30: the clone is on `b390-port-2.0`, the same three commits (`99fd2ef4`, `bf356b6f`,
-  `f691637b`) on upstream `cdf51dee` ("The fourth rebase", below); `b390-port` keeps 1.15.0's. Built as below.
+  `f691637b`) on upstream `cdf51dee` and `65eeef9a`, the golden test's line ("The fourth rebase", below); on the
+  fork as `b390-port-2.0` since 18:35 on your word, `b390-port` keeping 1.15.0's there. Built as below.
 - Build: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DB70_OCLOC_DEVICE=ptl-h`
   (the tree wants `/usr/local/bin/g++-16.2` unless a compiler is named), then `ninja -C build -k 0`.
   Re-run the `cmake` line with `HF_HOME=$HOME/local/models/hf-cache` in the environment once the model is there: the
@@ -660,7 +661,8 @@ its only path). The binaries are still `b70-serve`, `b70-decode`, `b70-visiond` 
   `golden_server_test` passes with the port's caps (the server `25.8 GB, of the host's memory, by the VRAM limit`,
   `max_len: auto -> 88064`; the decoder 21.5 GB; prose and code with prompt ids identical and 32/32 generated ids
   identical), once its decoder line lost `--prefill`, which 2.0.0's `b70-decode` refuses: upstream's slip, in
-  `tests/server/golden_server_test.cc` on their tip (left uncommitted in the clone). Four had aborted on the dangling
+  `tests/server/golden_server_test.cc` on their tip (on this branch as `65eeef9a`, so the test runs). Four had aborted
+on the dangling
   z-lab link ("Where", above). The one failure is `family_copy_drafts_qwen38_2_1_test` (urakozz's DFlash 2 W4A16
   export, the launcher's default drafter), the same on three runs and with `--tied-drafts`: "G: request 0's 7 drafts
   at position 78, alone: 6 of 8 ids; id 6: 469 and 1118". The 127 generated ids are the same in every run (drafting is
