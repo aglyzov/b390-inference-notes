@@ -1,0 +1,41 @@
+=== 2026-12-30 17:11:42: b390-port-2.0 at f691637b; on mains, battery 100%; before it MemAvailable 53.4, pool 1.1 GiB; drafter /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/ ===
+--- pass 1: plain ---
+plain_prose_1: exit 0 after 78 s; 
+plain_code_1: exit 0 after 57 s; 
+plain_cjk_1: exit 0 after 62 s; 
+--- pass 1: the MTP head ---
+mtp_prose_1: exit 0 after 58 s; 
+mtp_code_1: exit 0 after 57 s; 
+mtp_cjk_1: exit 0 after 29 s; 
+--- pass 1: the DFlash 2 drafter ---
+dflash_prose_1: exit 0 after 83 s; 
+dflash_code_1: exit 0 after 52 s; 
+dflash_cjk_1: exit 0 after 26 s; 
+--- pass 2: plain ---
+plain_prose_2: exit 0 after 54 s; 
+plain_code_2: exit 0 after 93 s; 
+plain_cjk_2: exit 0 after 98 s; 
+--- pass 2: the MTP head ---
+mtp_prose_2: exit 0 after 66 s; 
+mtp_code_2: exit 0 after 85 s; 
+mtp_cjk_2: exit 0 after 30 s; 
+--- pass 2: the DFlash 2 drafter ---
+dflash_prose_2: exit 0 after 22 s; 
+dflash_code_2: exit 0 after 27 s; 
+dflash_cjk_2: exit 0 after 73 s; 
+--- the greedy ids with a drafter against the plain run's, pass by pass ---
+pass 1 prose mtp: identical
+pass 1 prose dflash: identical
+pass 1 code mtp: identical
+pass 1 code dflash: identical
+pass 1 cjk mtp: identical
+pass 1 cjk dflash: identical
+pass 2 prose mtp: identical
+pass 2 prose dflash: identical
+pass 2 code mtp: identical
+pass 2 code dflash: identical
+pass 2 cjk mtp: identical
+pass 2 cjk dflash: identical
+after it MemAvailable 51.9, pool 3.0 GiB
+kernel GPU fault lines in the last 60 minutes: 0
+END 17:29:13

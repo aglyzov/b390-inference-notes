@@ -2,25 +2,31 @@
 # Launch intel-arc-inference-server (b70-serve) on Qwen3.8-27B: OpenAI- and
 # Anthropic-compatible APIs, with the model's own MTP head or its DFlash 2
 # drafter.
-# The pack is the uncensored one since 2026-12-29: noon-at-cgn/Qwen3.8-27B-Uncensored-W4A16-AutoRound
-# (18 GiB of safetensors, not a GGUF), orcarouter's refusal-removed build in dbirks' compressed-tensors
-# pack-quantized int4 scheme (groups of 128, symmetric), which the engine converts exactly to its GPTQ
-# layout at load (400 linears); B-Line serves the same folder (~/local/inference/models.md).
-# MODEL=<folder> names another pack: the stock urakozz/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ, the
-# project's own W4A16 GPTQ export (20 GB), for Qwen's own weights. The DFlash 2 drafter is still the one
-# made from the stock model; every draft is verified, so the answers are the pack's.
-# The engine is the B390 port on branch b390-port of ~/local/src/intel-arc-inference-server, built for this
-# GPU (~/local/inference/port-b390-notes.md).
+# The default model is the stock urakozz/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ, the project's own W4A16
+# GPTQ export (20 GB, Qwen's own weights), since 2026-12-30: the engine is on 2.0.0 then, whose loader
+# refuses compressed-tensors packs by name. MODEL=<folder> names another: from 2026-12-29 to that day the
+# default was noon-at-cgn/Qwen3.8-27B-Uncensored-W4A16-AutoRound (18 GiB of safetensors, not a GGUF),
+# orcarouter's refusal-removed build in dbirks' compressed-tensors pack-quantized int4 scheme (groups of
+# 128, symmetric), which the 1.15.0 engine converted exactly to its GPTQ layout at load (400 linears) and
+# B-Line serves from the same folder (~/local/inference/models.md): name it with MODEL= on a 1.15.0 build.
+# The DFlash 2 drafter is the one made from the stock model; every draft is verified, so the answers are
+# the model's.
+# The engine is the B390 port of ~/local/src/intel-arc-inference-server on branch b390-port-2.0 (2.0.0,
+# since 2026-12-30; b390-port keeps 1.15.0), built for this GPU (~/local/inference/port-b390-notes.md).
 # Memory: the engine holds whatever the host has available when it starts -
 # nothing is kept back - within MAX_VRAM_GB if set, which bounds the video
 # memory it holds (on this GPU that is the host's RAM): weights, KV cache,
 # prompt-pass buffers and the prefix cache alike. It does not bound the
 # rest of the server's RAM (tokenizer, load buffers).
 # The prefix cache is sized last, from what the buffers leave.
-# The defaults are CTX=150016, MAX_VRAM_GB=48 and PREFIX=4 (since 2026-12-28):
-# the server holds about 46 GiB (45.2 GB on the card, a 4.3 GB prefix cache) and
-# leaves the host about 9 GiB (memory.md, the port's memory rule). Until that
-# day the defaults were CTX=65536 with no limit and the cache on auto: about
+# The defaults are CTX=150016, MAX_VRAM_GB=40 and PREFIX=4: on 2.0.0 (2026-12-30)
+# the planner spends what the cap leaves on prefill scratch, and 48 left the host
+# 5.30 GiB with the server idle (51.5 GB held by the limit, 16.35 GB of it
+# scratch; ~/local/inference/scripts/b390-port/ctest/v2/launcher_check.out), so the
+# cap came to 40 that day. On 1.15.0 the cap was 48 from 2026-12-28 to that day:
+# the server held about 46 GiB (45.2 GB on the card, a 4.3 GB prefix cache) and
+# left the host about 9 GiB (memory.md, the port's memory rule). Until 2026-12-28
+# the defaults were CTX=65536 with no limit and the cache on auto: about
 # 50 GiB of GPUActive, the host left about 8 GiB.
 # --vision on (since 2026-12-29): the checkpoint's own vision tower on card 0 (1.25 GB,
 # loaded in 3.3 s), so a chat request may carry images; its bytes come out of what the
@@ -42,7 +48,7 @@
 # start.
 # Environment overrides:
 #   CTX (default 150016, a multiple of 256; "auto" = the largest that fits, up to 262144),
-#   MAX_VRAM_GB (default 48; MAX_VRAM_GB= empty: no limit, not advised; the engine's --max-vram-gb, also
+#   MAX_VRAM_GB (default 40; MAX_VRAM_GB= empty: no limit, not advised; the engine's --max-vram-gb, also
 #     reachable as B70_MAX_VRAM_GB or as an extra argument), PORT (default
 #     8093), HOST (default 127.0.0.1), SPEC (default auto: the DFlash 2
 #     drafter is used when its files are in ~/local/models/hf-cache, else
@@ -60,10 +66,10 @@
 # A second signal ends it at once without freeing the GPU's memory.
 set -euo pipefail
 
-MODEL="${MODEL:-$HOME/local/models/b-line/Qwen3.8-27B-Uncensored-W4A16-AutoRound}"
+MODEL="${MODEL:-$HOME/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ}"   # the uncensored pack: MODEL= on 1.15.0
 ENGINE="${ENGINE:-$HOME/local/src/intel-arc-inference-server/build/src/cli/b70-serve}"
 CTX="${CTX:-150016}"
-MAX_VRAM_GB="${MAX_VRAM_GB-48}"   # - not :-: MAX_VRAM_GB= (empty) stays empty, no cap
+MAX_VRAM_GB="${MAX_VRAM_GB-40}"   # - not :-: MAX_VRAM_GB= (empty) stays empty, no cap
 PORT="${PORT:-8093}"   # 8080 until 2026-12-28: another program holds that port for good on this machine
 HOST="${HOST:-127.0.0.1}"
 SPEC="${SPEC:-auto}"

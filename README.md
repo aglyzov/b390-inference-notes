@@ -15,8 +15,9 @@ Last updated: 2026-12-29.
   `vm.swappiness=150`
 - **oneAPI:** wrapper loads `/opt/intel/oneapi/setvars.sh`
 - **Engines, the two kept on this machine:**
-  - intel-arc-inference-server 1.15.0 (1.13.0 as it came), ported to the B390 ("the port"): source and build in
-    `~/local/src/intel-arc-inference-server/` (branch `b390-port`), launchers `~/local/bin/run-b70-qwen38`,
+  - intel-arc-inference-server 2.0.0 (1.13.0 as it came; 1.15.0 from 2026-12-27 to 2026-12-30), ported to the B390
+    ("the port"): source and build in `~/local/src/intel-arc-inference-server/` (branch `b390-port-2.0`; `b390-port`
+    keeps 1.15.0), launchers `~/local/bin/run-b70-qwen38`,
     `~/local/bin/run-b70-qwen4`, `~/local/bin/run-b70-muse` and `~/local/bin/run-b70-inkling`
   - B-Line v1.5.13.2 as the package `b-line-ptl-h-git` since 2026-12-29 (`/usr/bin/xenithium-server`, built from
      upstream `main`: `engines.md`, "As pacman packages"; the clone `~/local/src/b-line/` removed 2026-12-30);
@@ -99,16 +100,18 @@ Last updated: 2026-12-29.
     prompt with it skipped and run, and the first token 7-9 % sooner at 2,000 tokens, 2-3 % at 8,000, 0.6-4.6 % at
     32,000 (`benchmarks.md`, "Muse on B-Line's `2bd7693f`: the skip-tail").
 - **The port on Qwen3.8-27B: `~/local/bin/run-b70-qwen38`** (intel-arc-inference-server, the B390 port)
-  - Reads the uncensored compressed-tensors pack since 2026-12-29 (`MODEL=` the project's own GPTQ export, 20 GB),
-    not the GGUFs; drafts with its DFlash 2 drafter (up to 7).
+  - Reads the project's own GPTQ export (20 GB) since 2026-12-30, 2.0.0's loader refusing compressed-tensors packs;
+    the uncensored pack it read from 2026-12-29 is `MODEL=` on a 1.15.0 build (`engines.md`, the port's launcher
+    and "On 2.0.0"); drafts with its DFlash 2 drafter (up to 7).
   - History, against xpu-serve on the same natural text (2026-12-24, both on battery within five minutes; that
     engine is removed): drafted decoding was faster on the port (13.0 against 9.0 tok/s on a 43-token prompt, 16.5
     against 12.1 on 665); reading a 512-token prompt was xpu-serve's (408–419 against 230 tok/s) and the port's from
     2,048 on: 1.1–1.8× in bf16 and 2.8–2.9× with `PREFILL=l0-int8` (1,079 against 374 tok/s at 2,048).
     `PREFILL=l0-int8` takes about 24 GB more memory: pair it with `MAX_VRAM_GB`.
   - It takes whatever RAM the host has available and keeps nothing back: with its defaults until 2026-12-28
-    (64k context, no cap) the host was left about 8 GiB; since then the launcher defaults to `CTX=150016`,
-    `MAX_VRAM_GB=48` and `PREFIX=4`, which leaves about 9 GiB (`memory.md`). No kernel limit on GPU memory
+    (64k context, no cap) the host was left about 8 GiB; since then the launcher defaults to `CTX=150016` and
+    `PREFIX=4`, with `MAX_VRAM_GB=48` to 2026-12-30 (about 9 GiB left) and 40 since, on 2.0.0 (9.3 GiB;
+    `memory.md`). No kernel limit on GPU memory
     is in force on this machine.
   - It needs no drain of the GPU's pool before starting (the engine counts it). Stop it with one Ctrl-C or SIGTERM.
 - **Gemma 4 26B-A4B ran on xpu-serve only: gone with it** (2026-12-28). Its measurements are in `benchmarks.md`.

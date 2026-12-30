@@ -341,17 +341,20 @@ CachyOS Linux machine; use XeMaya for the Maya quantisations instead.
 ## intel-arc-inference-server (B390 port, 2026-12-24)
 
 A from-scratch C++ LLM server with hand-written Level Zero kernels (OpenCL C compiled ahead of time with
-`ocloc`), by Jürgen Kozyrev. v1.13.0 when it came here, 1.15.0 since 2026-12-27; AGPL-3.0-only or commercial. It
-reads its own GPTQ safetensors exports, not GGUF. As shipped it refuses the B390: a device-id table, binaries
-for one die, and a memory plan for a card with VRAM of its own. It runs here on a branch of three commits over
-1.15.0 (eight until the re-cut of 2026-12-25), built for this die. It reads, of the models on this machine,
-Qwen3.8-27B, Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini and the two d1 releases; Qwen3.8-Flash-Next, which it
-also reads, is not here (`models.md`).
+`ocloc`), by Jürgen Kozyrev. v1.13.0 when it came here, 1.15.0 from 2026-12-27, 2.0.0 since 2026-12-30 on its own
+branch; AGPL-3.0-only or commercial. It reads its own GPTQ safetensors exports, not GGUF. As shipped it refuses the
+B390: a device-id table, binaries for one die, and a memory plan for a card with VRAM of its own. It runs here on a
+branch of three commits: over 1.15.0 until 2026-12-30 (`b390-port`, eight commits until the re-cut of 2026-12-25),
+and over 2.0.0 since (`b390-port-2.0`), built for this die. It reads, of the models on this machine, Qwen3.8-27B,
+Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini and the two d1 releases; Qwen3.8-Flash-Next, which it also reads, is
+not here (`models.md`).
 
 - **Source and build:** `~/local/src/intel-arc-inference-server`, branch `b390-port` on upstream `87409661`
   (on the fork `aglyzov/intel-arc-inference-server` since 2026-12-26, not on upstream), built with
   `-DB70_OCLOC_DEVICE=ptl-h`. Rust is needed for the tokenizer (installed from Arch's `rust`). The commits, and what
-  each one is needed for: `port-b390-notes.md`. Until the third rebase (2026-12-27) the base was `5941441`.
+  each one is needed for: `port-b390-notes.md`. Until the third rebase (2026-12-27) the base was `5941441`. Since
+  2026-12-30 the clone is on `b390-port-2.0`, the same three commits on 2.0.0's `cdf51dee` (`99fd2ef4`,
+  `bf356b6f`, `f691637b`; `port-b390-notes.md`, "The fourth rebase"); `b390-port` keeps 1.15.0's.
 - **Programs:** `build/src/cli/b70-decode` (greedy from token ids, `--bench`, `--profile`) and
   `build/src/cli/b70-serve` (OpenAI- and Anthropic-compatible APIs, `--port 8000` by default).
 - **Models:** the project's Qwen3.8-27B export in `~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/`
@@ -363,7 +366,14 @@ also reads, is not here (`models.md`).
 - **Launcher:** `~/local/bin/run-b70-qwen38`. The uncensored compressed-tensors pack of `models.md` since 2026-12-29
   (`~/local/models/b-line/Qwen3.8-27B-Uncensored-W4A16-AutoRound/`, 18 GiB, read as it is: its layout converted
   exactly to the engine's GPTQ layout at load; `MODEL=` the export above, the default until then; `benchmarks.md`,
-  "The uncensored pack on the port"). Defaults since 2026-12-28: `CTX=150016`, `MAX_VRAM_GB=48`, prefix
+  "The uncensored pack on the port"). **On 2.0.0 the pack does not load:** its loader refuses compressed-tensors
+  checkpoints by name (`docs/02-formats.md`), so since 2026-12-30, at your word, the launcher's default is the
+  export, and the pack is `MODEL=` on a 1.15.0 build; no converter from the pack exists (`port-b390-notes.md`,
+  "The fourth rebase"). The cap came to 40 the same day: on 2.0.0 the planner spends what the cap leaves on
+  prefill scratch, and 48 held 51.5 GB by the limit and left the host 5.30 GiB with the server idle (16.35 GB of
+  it scratch; `scripts/b390-port/ctest/v2/launcher_check.out`), while 40 holds 42.9 GB and leaves 9.31 GiB, ready
+  in 15 s (`launcher_check_40.out`; `memory.md`, the checklist's item 4). Defaults: `CTX=150016` since
+  2026-12-28, `MAX_VRAM_GB=40` since 2026-12-30 (48 from 2026-12-28), prefix
   cache 4 GiB (`CTX=65536`, no cap and the cache on `auto` until that day), port 8093 on
   127.0.0.1, `SPEC=auto` (the DFlash 2 drafter, up to 7 drafts; `mtp` is the model's own head, up to 3;
   `off`), bf16 KV cache, one request at a time, and `--vision on` since 2026-12-29 ("Images" below). Overrides: `CTX`
@@ -378,6 +388,12 @@ also reads, is not here (`models.md`).
   B-Line's server, and B-Line's four looked for nothing). Another DFlash 2 or DSpine drafter by folder, as extra arguments:
   `--spec dflash --draft-model <folder>`, e.g. urakozz's W4A16 export of Tencent's DSpine b16 under
   `~/local/models/` (up to 15 drafts).
+- **On 2.0.0 (2026-12-30, mains):** the host tests 406 of 406; the model-free GPU tests 212 of 221 (the nine:
+  seven Mistral 5 without the model, `wait_rounds_test` as at 1.15.0, `prompt_order_test` upstream's stale golden
+  ids); Qwen3.8's own one-card tests 18 of 19 (`family_copy_drafts_qwen38_2_1_test`: the drafter's draft tree
+  differs at one place alone against among others, the generated ids the same); by `--ids` plain 6.9-7.2 tok/s as
+  at 1.15.0 and the drafted runs 5-28 % under it, the prompt pass 400-591 tokens/s in bf16 and 905-1,079 in int8
+  (`benchmarks.md`, "The port on 2.0.0 on this B390"); the fault shape of `memory.md`'s 01:30 entry holds.
 - **Qwen4-35B-A3B: `~/local/bin/run-b70-qwen4`** (2026-12-27). The project's W4A16 GPTQ export (41 GB with its 21 GB
   n-gram table, read from the drive as each step needs it), `--parallel 1`, context 262,144 by default (`CTX=auto` for
   the largest that fits), `MAX_VRAM_GB=36` and `PREFIX=4` by default since 2026-12-29 (before: no cap, the cache on
@@ -532,9 +548,9 @@ waits for the engine itself.
   the buffers leave. The card line then ends `…, 32.2 GB, of the host's memory, by the VRAM limit`.
 - With the server idle: the launcher's defaults until 2026-12-28 (64k context, no limit) left the host **7.8 GiB**
   (`GPUActive` 49.9 GiB, the host left 7.9 GiB at 23:32 that day, the cache on `auto`); `MAX_VRAM_GB=30` leaves
-  24.3 GiB; `MAX_VRAM_GB=40` at 16k leaves 19.4 GiB. The defaults since that evening (150,016 context,
-  `MAX_VRAM_GB=48`, `PREFIX=4`) hold 45.2 GB on the card and a 4.3 GB prefix cache: `GPUActive` 48.4 GiB, the host
-  left 9.4 GiB (`memory.md`, the plan's line).
+  24.3 GiB; `MAX_VRAM_GB=40` at 16k leaves 19.4 GiB. The defaults of that evening (150,016 context,
+  `MAX_VRAM_GB=48`, the cap until 2026-12-30, `PREFIX=4`) hold 45.2 GB on the card and a 4.3 GB prefix cache:
+  `GPUActive` 48.4 GiB, the host left 9.4 GiB (`memory.md`, the plan's line).
 - The prefix cache keeps 8 GiB for the server and the OS and takes the rest of what the buffers leave: 11 GiB
   at an 8k context, 8 GiB at 64k, nothing under a 30 GiB limit at 64k. A cached 665-token prompt gives its
   first token in 14 ms against 3.8–4.9 s.

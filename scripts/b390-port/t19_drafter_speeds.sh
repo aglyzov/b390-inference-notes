@@ -4,7 +4,7 @@
 # For mains: the page's other figures are measured there. Logs in ctest/pool/t19/. Run it in the background.
 set -uo pipefail
 cd "$HOME/local/src/intel-arc-inference-server" || exit 2
-O=$HOME/local/inference/scripts/b390-port/ctest/pool/t19; mkdir -p "$O"
+O=${O:-$HOME/local/inference/scripts/b390-port/ctest/pool/t19}; mkdir -p "$O"   # O=: another tree's logs
 export HF_HOME=$HOME/local/models/hf-cache
 snap=$(grep -E '^B70_TEST_SNAPSHOT' build/CMakeCache.txt | cut -d= -f2-)
 draft=$(ls -d "$HF_HOME"/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/*/ | head -1)
@@ -23,11 +23,11 @@ run() {
 echo "=== $(date '+%F %T'): $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD); $(cat /sys/class/power_supply/AC/online | sed 's/1/on mains/;s/0/on battery/'), battery $(cat /sys/class/power_supply/BAT0/capacity)%; before it $(mem); drafter $draft ==="
 for pass in $(seq 1 "$PASSES"); do
   echo "--- pass $pass: plain ---"
-  for p in prose code cjk; do run "plain_${p}_$pass" --ids "tests/golden/prompts/$p.ids" --n "$N" --prefill; done
+  for p in prose code cjk; do run "plain_${p}_$pass" --ids "tests/golden/prompts/$p.ids" --n "$N"; done
   echo "--- pass $pass: the MTP head ---"
-  for p in prose code cjk; do run "mtp_${p}_$pass" --ids "tests/golden/prompts/$p.ids" --n "$N" --prefill --spec mtp; done
+  for p in prose code cjk; do run "mtp_${p}_$pass" --ids "tests/golden/prompts/$p.ids" --n "$N" --spec mtp; done
   echo "--- pass $pass: the DFlash 2 drafter ---"
-  for p in prose code cjk; do run "dflash_${p}_$pass" --ids "tests/golden/prompts/$p.ids" --n "$N" --prefill --spec dflash --draft-model "$draft"; done
+  for p in prose code cjk; do run "dflash_${p}_$pass" --ids "tests/golden/prompts/$p.ids" --n "$N" --spec dflash --draft-model "$draft"; done
 done
 echo "--- the greedy ids with a drafter against the plain run's, pass by pass ---"
 for pass in $(seq 1 "$PASSES"); do

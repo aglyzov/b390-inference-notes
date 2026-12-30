@@ -1,0 +1,15 @@
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 42.9 GB, of the host's memory, by the VRAM limit, GuC interface 1.46.0
+note: Intel Arc B390 support is experimental
+parallel: auto -> 1 (one card visible)
+card memory: the weights without the driver's compression (they are quantised and do not shrink, and a step reads them faster so), all other memory with it
+load: Qwen3.8-27B from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/snapshots/84575a18f209992ef96d819b31f924b489e3d55d/: 1251 tensors, 18.1 GB, 1 card, 5.5 s
+  checks 0.5 s; read 4.1 s (4.4 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.6 s; together 4.1 s
+  card 0    17174147072 B: 2-bit head 0.36 GB, bf16 0.06 GB, int4 12.92 GB, int8 1.27 GB, rows 2.56 GB; host 0 B
+  skipped   333 tensors: the image tower (model.visual.*)
+  skipped   15 tensors: the drafting head, which nothing here drafts with (mtp.*)
+load: DSpine drafter from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DSpine-b16-W4A16-g64-AutoRound/snapshots/45de92f402ec9576dc085fb8196c0881191b4c3d/: 103 tensors, 1.8 GB, 1 card, 0.6 s
+  checks 0.0 s; read 0.4 s (4.9 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.1 s; together 0.4 s
+  card 0    1764023296 B: bf16 0.08 GB, int4 0.92 GB, rows 0.76 GB; host 0 B
+Qwen3.8-27B, card 0 of 1: weights 17.174 GB, kv 1.074 GB, state 0.285 GB, scratch 16.247 GB, max_len 16384
+drafts: DSpine, up to 15 a round, /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DSpine-b16-W4A16-g64-AutoRound/snapshots/45de92f402ec9576dc085fb8196c0881191b4c3d/; copies of the text's own ids beside them
+--ids: 38 prompt ids in 236.6 ms, 127 ids behind the first, 11.59 t/s, 70 rounds, 1.81 ids a round, 57 of 587 drafts kept

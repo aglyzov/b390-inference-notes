@@ -1,0 +1,15 @@
+=== 2026-12-30 16:50:16, on mains, battery 100%: b390-port-2.0 at f691637b, tree changes 1 ===
+before: MemAvailable 53.74 GiB, MemFree 1.05, GPUActive 1.90, pool 0.21, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 17999, thp-fallback 162637, kswapd-scanned 343434038, blocks8-9-10 143 51 0
+golden_server_test: exit 0 after 96 s; 1/1 Test #282: golden_server_test ...............   Passed   96.49 sec
+  after it: MemAvailable 28.02 GiB, MemFree 27.68, GPUActive 1.68, pool 26.22, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 19618, thp-fallback 189093, kswapd-scanned 358192938, blocks8-9-10 1358 5563 1661
+family_start_qwen38_1_1_test: exit 0 after 11 s; 1/1 Test #581: family_start_qwen38_1_1_test .....   Passed   11.15 sec
+  after it: MemAvailable 26.71 GiB, MemFree 26.29, GPUActive 1.70, pool 26.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 19618, thp-fallback 189093, kswapd-scanned 358192938, blocks8-9-10 1324 5194 1504
+family_copy_drafts_qwen38_1_1_test: exit 0 after 185 s; 1/1 Test #590: family_copy_drafts_qwen38_1_1_test ...   Passed  184.25 sec
+  after it: MemAvailable 23.76 GiB, MemFree 23.13, GPUActive 1.69, pool 30.49, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 19620, thp-fallback 189093, kswapd-scanned 358199085, blocks8-9-10 1325 2306 2137
+family_copy_drafts_qwen38_2_1_test: exit 8 after 151 s; 1/1 Test #591: family_copy_drafts_qwen38_2_1_test ...***Failed  151.55 sec
+  after it: MemAvailable 26.38 GiB, MemFree 25.53, GPUActive 1.67, pool 28.02, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 19623, thp-fallback 189113, kswapd-scanned 358227216, blocks8-9-10 1329 2677 2582
+family_copy_points_qwen38_1_l0_test: exit 0 after 47 s; 1/1 Test #593: family_copy_points_qwen38_1_l0_test ...   Passed   46.46 sec
+  after it: MemAvailable 48.70 GiB, MemFree 47.80, GPUActive 1.67, pool 5.67, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 19624, thp-fallback 189113, kswapd-scanned 358233106, blocks8-9-10 1359 4183 7473
+family_copy_points_qwen38_1_int8_test: exit 0 after 79 s; 1/1 Test #599: family_copy_points_qwen38_1_int8_test ...   Passed   79.13 sec
+  after it: MemAvailable 28.04 GiB, MemFree 27.82, GPUActive 1.67, pool 26.43, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 19835, thp-fallback 191593, kswapd-scanned 358445715, blocks8-9-10 1159 3059 3076
+END 2026-12-30 16:59:46, battery 100%

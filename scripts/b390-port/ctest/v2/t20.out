@@ -1,0 +1,25 @@
+=== 2026-12-30 17:04:08: b390-port-2.0 at f691637b; before it MemAvailable 37.6, pool 16.5 GiB ===
+=== 17:07:51, bf16: exit 0 after 223 s; after it MemAvailable 53.4, pool 1.0 GiB; on mains, battery 100% ===
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 58.2 GB, of the host's memory, GuC interface 1.46.0
+=== 17:11:08, int8: exit 0 after 197 s; after it MemAvailable 38.3, pool 16.3 GiB; on mains, battery 100% ===
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 58.4 GB, of the host's memory, GuC interface 1.46.0
+=== 17:11:42, ids: exit 0 after 34 s; after it MemAvailable 53.4, pool 1.1 GiB; on mains, battery 100% ===
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 58.5 GB, of the host's memory, GuC interface 1.46.0
+--- bf16, the rows on stdout ---
+| b70-decode unknown | 512 | 256 | 6.25 | 160.12 |
+| b70-decode unknown l0 pp | 512 | 512 | 2408.2 | 212.60 |
+| b70-decode unknown | 2048 | 256 | 6.16 | 162.27 |
+| b70-decode unknown l0 pp | 2048 | 2048 | 5322.6 | 384.78 |
+| b70-decode unknown | 4096 | 256 | 6.13 | 163.19 |
+| b70-decode unknown l0 pp | 4096 | 4096 | 6591.6 | 621.40 |
+--- int8, the rows on stdout ---
+| b70-decode unknown int8-kv | 512 | 256 | 6.18 | 161.76 |
+| b70-decode unknown int8-kv l0-int8 pp | 512 | 512 | 763.8 | 670.37 |
+| b70-decode unknown int8-kv | 2048 | 256 | 6.52 | 153.40 |
+| b70-decode unknown int8-kv l0-int8 pp | 2048 | 2048 | 2177.4 | 940.58 |
+| b70-decode unknown int8-kv | 4096 | 256 | 6.65 | 150.42 |
+| b70-decode unknown int8-kv l0-int8 pp | 4096 | 4096 | 4259.5 | 961.60 |
+--- ids ---
+ids on stdout: 128
+kernel GPU fault lines in the last 30 minutes: 0
+END 17:11:42

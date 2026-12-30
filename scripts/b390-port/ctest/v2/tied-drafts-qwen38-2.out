@@ -1,0 +1,46 @@
+load: Qwen3.8-27B from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/snapshots/84575a18f209992ef96d819b31f924b489e3d55d/: 1251 tensors, 18.1 GB, 1 card, 5.3 s
+  checks 0.5 s; read 4.1 s (4.4 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.8 s; together 4.1 s
+  card 0    17171329024 B: 2-bit head 0.36 GB, bf16 0.06 GB, int4 12.92 GB, int8 1.27 GB, rows 2.55 GB; host 0 B
+  skipped   333 tensors: the image tower (model.visual.*)
+  skipped   15 tensors: the drafting head, which nothing here drafts with (mtp.*)
+load: DFlash 2 drafter from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/: 128 tensors, 1.2 GB, 1 card, 0.8 s
+  checks 0.1 s; read 0.3 s (3.8 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.0 s; together 0.3 s
+  card 0    1210004480 B: int4 0.95 GB, rows 0.26 GB; host 0 B
+drafter, card 0: 1652852768 bytes, 0 more in the start's plan
+Qwen3.8-27B: 1 card, 8 requests of 5242 positions, bf16 K/V, the lossless prompt pass, drafter DFlash 2
+A: 3113 7810 279 1118 479 654 8980 1000 381 1142 440 279 1834 725 2213 13 3113 11292 279 4220 6092 1000 381 33206 11 321 279 72103 1000 381 264 1925 314 11639 321 11051 321 3117 13 271 3850 506 37119 424 557 1066 2919 321 3000 321 279 21388 314 11679 13 271 40 14217 383 279 172113 440 821 5888 303 821 28224 321 14936 279 49813 6601 680 13 1049 557 279 1118 314 279 1834 11 279 799 421 3738 279 3988 78903 310 279 48331 13 353 995 4284 424 264 7493 2942 13 353 6661 279 1560 424 6316 506 279 10463 314 279 72103 11 279 1560 279 14829 69755 948 424 10255 279 1428 11 279 1560 279 
+A: the first prompt in two calls                           16 of 16 ids
+A: read again in another request's pages: state alike, K/V alike
+E: a row of each request, 2 requests to all                35 rows, 0 with another id at the top, 0 of them wrong
+E: 1 rows, 1..1 requests                                   4 of 4 rows
+E: 2 rows dealt, 1..1 requests                             8 of 8 rows
+E: 3 rows dealt, 1..1 requests                             12 of 12 rows
+E: 4 rows dealt, 1..1 requests                             16 of 16 rows
+E: 5 rows dealt, 1..1 requests                             20 of 20 rows
+E: 6 rows dealt, 1..1 requests                             24 of 24 rows
+E: 7 rows dealt, 1..1 requests                             28 of 28 rows
+E: 8 rows dealt, 1..1 requests                             32 of 32 rows
+E: 2 rows, 2..2 requests                                   8 of 8 rows
+E: 3 rows, 2..3 requests                                   12 of 12 rows
+E: 4 rows, 2..4 requests                                   16 of 16 rows
+E: 5 rows, 2..5 requests                                   20 of 20 rows
+E: 6 rows, 2..6 requests                                   24 of 24 rows
+E: 7 rows, 2..7 requests                                   28 of 28 rows
+E: 8 rows, 2..8 requests                                   32 of 32 rows
+E: 16 rows, 2..8 requests                                  64 of 64 rows
+E: 32 rows, 2..8 requests                                  96 of 96 rows
+E: one row at a time behind them                           4 of 4 ids
+E: one row at a time behind them                           4 of 4 ids
+E: one row at a time behind them                           4 of 4 ids
+E: one row at a time behind them                           4 of 4 ids
+E: one row at a time behind them                           4 of 4 ids
+E: one row at a time behind them                           4 of 4 ids
+E: one row at a time behind them                           4 of 4 ids
+E: one row at a time behind them                           4 of 4 ids
+F: card 0: 24.519 GB planned and 30.834 GB left for weights in a second form, 38.947 GB by the share's own count, 38.947 GB taken
+G: one request with its drafter                            127 ids each, 1.61 of 7.0 drafts kept a round, 0 of 49 drafts held against those alone
+G: the same from the chat in host memory                   127 ids each, 1.61 of 7.0 drafts kept a round, 49 of 49 drafts held against those alone
+G: one request, 3 drafts a round                           127 ids each, 1.33 of 3.0 drafts kept a round, 0 of 55 drafts held against those alone
+G: one request, 1 drafts a round                           127 ids each, 0.63 of 1.0 drafts kept a round, 0 of 78 drafts held against those alone
+G: request 0's 7 drafts at position 78, alone              6 of 8 ids
+  id 6: 469 and 1118

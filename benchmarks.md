@@ -857,6 +857,64 @@ systemd-run --user --scope -p OOMPolicy=kill -- bash ~/local/inference/scripts/b
 python3 ~/local/src/intel-arc-inference-server/tools/bench/vision_check.py --url http://127.0.0.1:8093
 ```
 
+## The port on 2.0.0 on this B390 (2026-12-30, mains)
+
+The branch `b390-port-2.0` (`f691637b`: 2.0.0's `cdf51dee` with the port's three commits; `port-b390-notes.md`, "The
+fourth rebase"), by `b70-decode` on the Qwen3.8-27B GPTQ export, the same prompts and flags as the 1.15.0 rows it is
+read against (`t19_drafter_speeds.sh`, `t20_speeds.sh`; the logs under `scripts/b390-port/ctest/v2/`). Two passes
+each; the drafter's ids are the plain run's in every comparison (twelve for DFlash 2 and the MTP head, six for DSpine).
+`--ids`, 128 ids, tokens/s:
+
+| | prose | code | cjk | 1.15.0 on `87409661` |
+|---|---:|---:|---:|---|
+| plain | 7.1 / 7.1 | 7.0 / 7.0 | 6.9 / 7.2 | 6.5-7.2 |
+| the MTP head | 9.5 / 10.0 | 15.5 / 16.0 | 9.3 / 9.5 | 11.4 / 19.2 / 9.9 |
+| DFlash 2, K 7 | 14.9 / 14.9 | 33.1 / 29.6 | 8.9 / 8.6 | 17.5 / 41.2 / 8.6 |
+| DSpine b16, K 15 | 13.3 / 13.2 | 48.4 / 48.8 | 11.5 / 11.6 | 14.5 / 49.6 / 12.0 |
+
+Drafts kept: DFlash 2 72 of 212 on prose, 106 of 133 on code, 36 of 336 on cjk; DSpine 67 of 518, 115 of 200, 58 of
+599. Plain is what it was; the drafted runs are 5-18 % (the head) and 9-28 % (DFlash 2) under 1.15.0's on prose and
+code, level on cjk and with DSpine. 2.0.0 verifies Qwen3.8's drafts as one chain on every die (`port-b390-notes.md`,
+"The fourth rebase": the `_TREE` kernels its lists name are built nowhere).
+
+The prompt pass by `--bench --prefill-length 2000,8000,32000 --max-len 40000 --max-vram-gb 40`, tokens/s (1.15.0 by
+`compare_port.sh` on `87409661`):
+
+| | 2,000 | 8,000 | 32,000 |
+|---|---:|---:|---:|
+| bf16 (`l0`) | 400 | 591 | 523 |
+| int8 (`l0-int8`, int8 KV) | 905 | 1,079 | 955 |
+| 1.15.0, bf16 | 430 | 679 | 604 |
+| 1.15.0, int8 | 1,012 | 1,065 | 981 |
+
+In milliseconds: bf16 5,002 / 13,537 / 61,234, int8 2,210 / 7,411 / 33,497. At 4,096 (the first `t20` run, a fresh
+process a row): bf16 621, int8 962 tokens/s (672 and 1,080 at 1.15.0); its 512 and 2,048 rows carry the first prompt's
+kernel builds and are left out.
+
+What the server did the same day: ready in 66 s under `MAX_VRAM_GB=48` with the GPTQ export, the planner holding 51.5 GB
+by the limit (16.35 GB of it prefill scratch) and leaving the host 5.30 GiB idle; the fault shape of `memory.md`'s 01:30
+entry answered with no fault line ("restore restart 4096 of 8940", 12 s). Not measured on 2.0.0: the server's speeds
+through the HTTP API, the other three models, and the comparison with B-Line (which stands as measured at 1.15.0).
+
+### Reproduce
+
+```sh
+# the model-free GPU tests, one to a unit (the list: every test not labelled host whose command names no snapshot)
+OUT=~/local/inference/scripts/b390-port/ctest/v2 BUDGET=5400 TIMEOUT=900 systemd-inhibit --what=idle --mode=block -- \
+  bash ~/local/inference/scripts/b390-port/pool_gpu.sh \
+  $(cat ~/local/inference/scripts/b390-port/ctest/v2/model-free.txt)
+# the speeds by --ids and the prompt pass at the default lengths
+O=~/local/inference/scripts/b390-port/ctest/v2/t19 systemd-inhibit --what=idle --mode=block -- \
+  bash ~/local/inference/scripts/b390-port/t19_drafter_speeds.sh
+O=~/local/inference/scripts/b390-port/ctest/v2/t20 systemd-inhibit --what=idle --mode=block -- \
+  bash ~/local/inference/scripts/b390-port/t20_speeds.sh
+# the launcher as OpenCode starts it (with the model 2.0.0 loads), then the fault shape through it
+MODEL=~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ OUT=~/local/inference/scripts/b390-port/ctest/v2 \
+  systemd-inhibit --what=idle --mode=block -- bash ~/local/inference/scripts/b390-port/b390_launcher_check.sh
+MODEL=~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ OUT=~/local/inference/scripts/b390-port/ctest/v2 \
+  systemd-inhibit --what=idle --mode=block -- bash ~/local/inference/scripts/b390-port/restore_tail_served.sh
+```
+
 ## The port against B-Line on Muse-Glimmer-1.5-30B (2026-12-28, mains)
 
 One period, on mains throughout (02:44-03:38, 100-99 %), a fullscreen game that had been running closed before it

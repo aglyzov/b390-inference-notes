@@ -19,6 +19,8 @@ Started 2026-12-24. The summary for the knowledge base is in `engines.md`, secti
   `b390-port-before-rebase3` (`8034cf79`). All seven were removed on 2026-12-28 on your word, and with them the
   reflog entries and objects that carried the old address: the clone holds `b390-port` and `main` only. The
   sections below name those branches in the present tense of their day; the hashes are the record.
+- On 2.0.0, since 2026-12-30: the clone is on `b390-port-2.0`, the same three commits (`99fd2ef4`, `bf356b6f`,
+  `f691637b`) on upstream `cdf51dee` ("The fourth rebase", below); `b390-port` keeps 1.15.0's. Built as below.
 - Build: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DB70_OCLOC_DEVICE=ptl-h`
   (the tree wants `/usr/local/bin/g++-16.2` unless a compiler is named), then `ninja -C build -k 0`.
   Re-run the `cmake` line with `HF_HOME=$HOME/local/models/hf-cache` in the environment once the model is there: the
@@ -599,6 +601,89 @@ skips, as that commit says; `d5dc858e` builds (187 s), 348, the gate's test and 
 in the CI build `prefix_server_test` failed once there, in a case that paces a mock engine by the clock
 (`prefix_server_test.cc:269`, `again.cached != 12u`), 1 of 12 runs, the suite passing again as a whole: upstream's,
 untouched by the branch.
+
+## The fourth rebase, onto 2.0.0 (2026-12-30)
+
+Your word "the intel-arc-inference-server upstream had a huge update. inspect the changes, see if B390 is supported now
+and if not figure out how to add support, rebuild our binary". Upstream's `main` had moved by two commits since the
+port's base: `eec43643`, the tag `v2.0.0` (03:04 +0100; 2,352 files, +168,260/-244,775), and `cdf51dee` (04:18, the
+host tests). One engine now (`src/mqb`, "Modular Query Blocks"): a model is a plug-in under `src/model/` (qwen38, qwen4,
+muse15, inkling2, flash_next, mistral5, d1, qwen_vision), and serving, scheduling, prompts, drafts, the KV page pool and
+the cards are shared; several requests at once share KV pages (`--max-num-seqs`); the prefix cache gives pieces back
+under host pressure (`PrefixCache::ease`) and is sized after the load for every model; `mlock` and the HostLocked kind
+are gone from `l0::Mem`; `--layers` and `--spec-fixed-k` are gone, and `b70-decode`'s `--prefill` (the prompt pass is
+its only path). The binaries are still `b70-serve`, `b70-decode`, `b70-visiond` and `b70-lookup`, the variables `B70_*`.
+
+- **The B390 is still refused** (read at `cdf51dee`): `kCardModels` has no `0xB080`, `runs_build` checks the D270
+  alone, and `Context::memory_bytes()` is `device_memory(dev_)`.
+- **The branch is `b390-port-2.0`**, the same three commits on `cdf51dee`: `99fd2ef4` the limit, `bf356b6f` the gate,
+  `f691637b` the pool (30 files, +634/-68). `b390-port` stays at `d5dc858e` on `87409661`, on the fork as it was. The
+  rebase ran in a scratch worktree with rerere off per command and every conflict resolved by a script
+  (`rebase2_resolve1.py`, `rebase2_resolve2.py` in `/tmp/opencode`): 33 blocks in 14 files, and three files the base
+  had and 2.0.0 deleted. Three slips of the resolver, each caught by reading the patch back or by the configure (a
+  comment's duplicated half-line, a test block left twice, a first character eaten from every side taken), were put
+  right inside the commits they belonged to.
+- **Kept as they were:** the card table and the usage sentences, `runs_build` for the `ptl-h` build and
+  `Module::load`'s check for every card, `plannable_memory` against `MemAvailable` and the pool, the limit, the
+  hardware tests.
+- **Re-homed, where 2.0.0 moved the code:** the prefix cache's fitting under the limit (`cli::serve::prefix_cache` in
+  `cli/serve_memory.cc`, 2.0.0's one place for every model; was `make_prefix_alloc` in `b70_serve.cc`); the help texts
+  (`cli/serve_flags.h`, `cli/decode_flags.h`: the `Flags` structs left the two programs); the `ptl-h` GRF rule for the
+  requant binary (`kernels/linear/CMakeLists.txt`, the renamed `linear_prompt_int8_requant_L${L}`; was
+  `kernels/prefill/CMakeLists.txt`); `scratch_reserve_test`'s "large" kernel, renamed `linear_prompt_int8`.
+- **Superseded by 2.0.0, and dropped from the patch:** `l0::held_memory()` (`Context::held_bytes()` counts `Mem` of
+  kind Device and `ZeVm`'s objects since 2.0.0; `plannable_memory_test` asks it); `meminfo_kib` keeps one user, the
+  plan's reader; `mlock`, `lock_host_memory` and the HostLocked kind (gone upstream); `MuseEngine::prepare_prefill`
+  (the file is gone; `MqbServed::warm()` runs the prompt pass once at load, before the cache is sized).
+- **The tap staging is upstream's design now:** `TappedPrompts::Facts::past` (src/mqb/speculation/tapped_rows.h)
+  sizes every staging with rows behind the last: 255 for Qwen3.8 (`kProjectPad`, "a wide projection reads its rows
+  padded to 256"), 256 for Qwen4, `kRows - 1` for Inkling, 0 for Muse. PR #46 (`db951f14`) has nothing left to carry
+  and conflicts with the new tree; you closed it as obsolete the same day. The 1.15.0 form, uncommitted on
+  `b390-port` until then, is parked as the branch `b390-port-tap-staging` (`b71c7143`, local): five files, ten lines.
+- **The build** (`cmake` into the old `build/`, then `ninja -C build -k 0`, on mains, 15:11-15:20): 9,896 steps, exit
+  0, 522 s; 8,468 kernels for `ptl-h` in `build/kernel_manifest.txt`. The compiler's log has a spill line in 519 kernel
+  builds (a line per attempt, retries included; not the census of loaded binaries); `prefill_scratch_test` passes on
+  this build, so no prompt-pass kernel's final binary has scratch, the requant binary with the GRF rule among them.
+- **Host tests:** 406 of 406, 15 skipped (Mistral 5's, tekken, Flash-Next's and Mistral's plans, the
+  `family_kernels_short` of models not here), 187 s.
+- **Model-free GPU tests** (`ctest/v2/model-free.txt`: every test not labelled host whose command names no snapshot,
+  the port's six first; `OUT=scripts/b390-port/ctest/v2 bash pool_gpu.sh`, 15:43-16:00, on mains,
+  `ctest/v2/free-suite.out`): 212 passed, 9 failed, none skipped, no kernel fault line; in the rerun that followed the
+  lowest `MemAvailable` was 6.83 GiB (a family copy with its drafter takes 38.9 GB on the card), the memory stall never
+  above 0. The nine: seven Mistral 5 tests naming `mistralai/NemoChonk-Nano-95B-A7B-Preview`, which is not here
+  (0.00 s each); `wait_rounds_test`, as at 1.15.0; and `prompt_order_test`, upstream's: 2.0.0 changed
+  `tests/golden/edit-copy/rename-64k.json` (`scheduler.cc` became `mqb_scheduler.cc`) and not `rename-64k.ids`
+  (2026-12-23), so "edit-copy/rename-64k: 65551 ids, the set's 65518; first difference at id 955" on every run
+  (three); a mock server and the tokenizer, no card.
+- **Qwen3.8-27B's own tests on one card** (2.0.0's `family_*` suite, 18 tests, and `golden_server_test`;
+  `ctest/v2/qwen38-one-card.txt`; `qwen38-suite.out` 16:00-16:26, then `qwen38-rerun.out` 16:46-16:59): 18 of 19 pass.
+  `golden_server_test` passes with the port's caps (the server `25.8 GB, of the host's memory, by the VRAM limit`,
+  `max_len: auto -> 88064`; the decoder 21.5 GB; prose and code with prompt ids identical and 32/32 generated ids
+  identical), once its decoder line lost `--prefill`, which 2.0.0's `b70-decode` refuses: upstream's slip, in
+  `tests/server/golden_server_test.cc` on their tip (left uncommitted in the clone). Four had aborted on the dangling
+  z-lab link ("Where", above). The one failure is `family_copy_drafts_qwen38_2_1_test` (urakozz's DFlash 2 W4A16
+  export, the launcher's default drafter), the same on three runs and with `--tied-drafts`: "G: request 0's 7 drafts
+  at position 78, alone: 6 of 8 ids; id 6: 469 and 1118". The 127 generated ids are the same in every run (drafting is
+  lossless); what differs is the drafter's own draft tree at one place between its one-request list and its lists among
+  others, and the alone id is not a branch of the tree offered among others. All three drafters keep 1.2-1.6 of 7 drafts
+  a round on that test's text. New in 2.0.0; whether a B70 passes it is not known here.
+- **The speeds:** `benchmarks.md`, "The port on 2.0.0 on this B390". Two facts of 2.0.0 on this die beyond them: the
+  planner spends what the limit leaves on prefill scratch (16.35 GB under `MAX_VRAM_GB=48`, and the host had 5.30 GiB
+  with the server idle, `ctest/v2/launcher_check.out`); and "draft trees are on in the model's settings, but this build
+  has no kernels that verify them here": `rows_tree_names` (src/model/qwen38/tp_names.cc) names four `_TREE` kernels
+  that no CMake rule of 2.0.0 builds (none in the manifest, on any die), so Qwen3.8's drafts are verified as one chain.
+- **The launcher:** 2.0.0's loader refuses compressed-tensors checkpoints by name (docs/02-formats.md: "refused by
+  name at load"; 1.15.0's converted them in memory), so `run-b70-qwen38`'s default, the uncensored pack, does not load
+  on this branch ("an llm-compressor (compressed-tensors) checkpoint, which the engine does not load"). With `MODEL=`
+  the GPTQ export the launcher passes its check (ready in 66 s, one request, one SIGTERM in 3 s) and the fault shape
+  holds (`restore_tail_served.sh`, new: A of 9,240 ids in 17 s, A2 of 8,940 ids with "restore restart 4096 of 8940" in
+  12 s, no fault line). Not built: a converter from compressed-tensors to the GPTQ g64 layout.
+- **Your decisions that day:** the launcher's default is the GPTQ export from now on ("let's use the default GPTQ
+  quant for now"; the pack by `MODEL=` on 1.15.0), its cap 40 ("let's lower the limit"), PR #46 closed as obsolete,
+  and the store to be a subvolume of its own (`scripts/models-store/make_subvolume.sh`; `models.md`, "The store").
+  The launcher with its new defaults, 18:10 (`ctest/v2/launcher_check_40.out`): ready in 15 s, 42.9 GB held by the
+  limit (11.63 GB of it prefill scratch), the host left 9.31 GiB idle against 5.30 at 48, one request, one SIGTERM
+  in 4 s, no fault line. Its refusal path again with a copy of `sleep` named `b70-serve`: exit 1 at once.
 
 ## Two of upstream's GPU tests fail on a B390 at 1.15.0 (2026-12-27)
 

@@ -1,0 +1,15 @@
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 58.2 GB, of the host's memory, GuC interface 1.46.0
+note: Intel Arc B390 support is experimental
+parallel: auto -> 1 (one card visible)
+card memory: the weights without the driver's compression (they are quantised and do not shrink, and a step reads them faster so), all other memory with it
+load: Qwen3.8-27B from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/snapshots/84575a18f209992ef96d819b31f924b489e3d55d/: 1251 tensors, 18.1 GB, 1 card, 38.3 s
+  checks 0.5 s; read 4.2 s (4.3 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.6 s; together 4.2 s
+  card 0    17174147072 B: 2-bit head 0.36 GB, bf16 0.06 GB, int4 12.92 GB, int8 1.27 GB, rows 2.56 GB; host 0 B
+  skipped   333 tensors: the image tower (model.visual.*)
+  skipped   15 tensors: the drafting head, which nothing here drafts with (mtp.*)
+load: DFlash 2 drafter from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/: 128 tensors, 1.2 GB, 1 card, 2.0 s
+  checks 0.0 s; read 0.3 s (3.8 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.0 s; together 0.3 s
+  card 0    1210004480 B: int4 0.95 GB, rows 0.26 GB; host 0 B
+Qwen3.8-27B, card 0 of 1: weights 17.174 GB, kv 1.074 GB, state 0.285 GB, scratch 16.136 GB, max_len 16384
+drafts: DFlash 2, up to 7 a round, /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/; copies of the text's own ids beside them
+--ids: 42 prompt ids in 246.0 ms, 127 ids behind the first, 14.87 t/s, 57 rounds, 2.23 ids a round, 72 of 212 drafts kept

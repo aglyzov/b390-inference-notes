@@ -1,0 +1,6 @@
+| b70-decode unknown int8-kv | 512 | 256 | 6.18 | 161.76 |
+| b70-decode unknown int8-kv l0-int8 pp | 512 | 512 | 763.8 | 670.37 |
+| b70-decode unknown int8-kv | 2048 | 256 | 6.52 | 153.40 |
+| b70-decode unknown int8-kv l0-int8 pp | 2048 | 2048 | 2177.4 | 940.58 |
+| b70-decode unknown int8-kv | 4096 | 256 | 6.65 | 150.42 |
+| b70-decode unknown int8-kv l0-int8 pp | 4096 | 4096 | 4259.5 | 961.60 |

@@ -399,8 +399,9 @@ Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b3
     `bench_quick.sh`, `ties_bline.sh`) raises its own `oom_score_adj` to 1000 before the engine starts: unprivileged,
     kept across `exec`, so the kernel takes the engine first. `systemd-run --scope` has no such property; it is done in
     the process.
-  - Every port launcher starts with a cap and `PREFIX=4`: `run-b70-qwen38` (`MAX_VRAM_GB=48`) since the evening of
-    2026-12-28, and since 2026-12-29 `run-b70-inkling` with 40, `run-b70-qwen4` and `run-b70-muse` with 36. Until
+  - Every port launcher starts with a cap and `PREFIX=4`: `run-b70-qwen38` (`MAX_VRAM_GB=48` since the evening of
+    2026-12-28, 40 since 2026-12-30), and since 2026-12-29 `run-b70-inkling` with 40, `run-b70-qwen4` and
+    `run-b70-muse` with 36. Until
     2026-12-28 only `run-b70-inkling` had one (D6: the others none) and `run-b70-muse` left the host 9 GiB that way:
     the raised score is what stood between them and a repeat, and the engine's `auto` sizing of the prefix cache is
     not to be trusted uncapped on a machine with a desktop on it.
@@ -505,7 +506,10 @@ Inferzero Linux-iGPU budget estimate
    stops early, run it again. The port needs no drain: its engine counts the pool.
 4. Give the port's server a cap (`MAX_VRAM_GB`) wherever the model is large or the context long. Every port launcher
    has one by default since 2026-12-29 (`PREFIX=4` too); an uncapped start, with the context or the prefix cache left
-   to `auto`, has twice run this machine out of memory (`memory.md`, the two OOMs).
+   to `auto`, has twice run this machine out of memory (`memory.md`, the two OOMs). On 2.0.0 the planner spends what
+   the cap leaves on prefill scratch: `MAX_VRAM_GB=48` held 51.5 GB and left the host 5.30 GiB with the server idle
+   (2026-12-30 17:31, `scripts/b390-port/ctest/v2/launcher_check.out`); the launcher's default is 40 since that
+   day: 42.9 GB held and 9.31 GiB left idle (18:10, `launcher_check_40.out`; `engines.md`, the port's "On 2.0.0").
 5. Stop an engine by its own rule (`engines.md`, "Stopping it"): one SIGTERM when idle, never a kill while its GPU
    work is in flight.
 6. After stopping tests, rerun `gpu-mem-status` to observe residual `GPUActive`/`GPUReclaim`.

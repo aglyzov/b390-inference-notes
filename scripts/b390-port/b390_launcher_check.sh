@@ -4,11 +4,11 @@
 # the host has left; send one request; stop the server with one SIGTERM.
 # A functional check: no timings. Run it in the background: it lives until the server has stopped.
 set -uo pipefail
-OUT=$HOME/local/inference/scripts/b390-port/ctest/pool
+OUT=${OUT:-$HOME/local/inference/scripts/b390-port/ctest/pool}   # OUT=: another tree's logs
 LOG=$OUT/launcher_check.log; rm -f "$LOG"
 PORT=${PORT:-8093}   # 8080 until 2026-12-28: the launchers' default moved, that port being taken for good here
 t0=$(date '+%F %T')
-echo "=== $t0, $(cat /sys/class/power_supply/AC/online | sed 's/1/on mains/;s/0/on battery/'), battery $(cat /sys/class/power_supply/BAT0/capacity)%; before: $(awk '/^MemAvailable:/ { printf "%.2f GiB available", $2 / 1048576 } /^GPUReclaim:/ { printf ", %.2f GiB in the pool", $2 / 1048576 }' /proc/meminfo); PORT=$PORT MAX_VRAM_GB=${MAX_VRAM_GB-48} CTX=${CTX:-150016} ==="
+echo "=== $t0, $(cat /sys/class/power_supply/AC/online | sed 's/1/on mains/;s/0/on battery/'), battery $(cat /sys/class/power_supply/BAT0/capacity)%; before: $(awk '/^MemAvailable:/ { printf "%.2f GiB available", $2 / 1048576 } /^GPUReclaim:/ { printf ", %.2f GiB in the pool", $2 / 1048576 }' /proc/meminfo); PORT=$PORT MAX_VRAM_GB=${MAX_VRAM_GB-unset} CTX=${CTX-unset} MODEL=${MODEL:+$(basename "$MODEL")} (unset: the launcher's defaults) ==="
 systemd-run --user --scope --quiet --unit=b390-launcher-check -p OOMPolicy=kill \
     /home/smart/local/bin/run-b70-qwen38 "$@" > "$LOG" 2>&1 < /dev/null &
 launcher=$!

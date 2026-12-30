@@ -1,0 +1,41 @@
+=== 2026-12-30 16:01:14, on mains, battery 100%: b390-port-2.0 at f691637b, tree changes 0 ===
+before: MemAvailable 44.84 GiB, MemFree 18.47, GPUActive 1.68, pool 9.62, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 10669, thp-fallback 155972, kswapd-scanned 96070269, blocks8-9-10 1609 1676 2198
+golden_server_test: exit 8 after 32 s; 1/1 Test #282: golden_server_test ...............***Failed   31.84 sec
+  after it: MemAvailable 30.90 GiB, MemFree 6.72, GPUActive 1.69, pool 23.51, stall avg10=0.09, servers 0, decoders 0, kswapd-runs 10782, thp-fallback 156638, kswapd-scanned 97100838, blocks8-9-10 215 99 212
+family_start_qwen38_1_1_test: exit 8 after 0 s; 1/1 Test #581: family_start_qwen38_1_1_test .....Subprocess aborted***Exception:   0.08 sec
+  after it: MemAvailable 30.89 GiB, MemFree 6.69, GPUActive 1.69, pool 23.51, stall avg10=0.09, servers 0, decoders 0, kswapd-runs 10782, thp-fallback 156638, kswapd-scanned 97100838, blocks8-9-10 215 97 212
+family_start_qwen38_2_1_test: exit 0 after 10 s; 1/1 Test #582: family_start_qwen38_2_1_test .....   Passed    9.91 sec
+  after it: MemAvailable 40.27 GiB, MemFree 16.13, GPUActive 1.67, pool 13.17, stall avg10=0.03, servers 0, decoders 0, kswapd-runs 10786, thp-fallback 157535, kswapd-scanned 97189481, blocks8-9-10 426 1042 1724
+family_start_qwen38_3_1_test: exit 0 after 10 s; 1/1 Test #583: family_start_qwen38_3_1_test .....   Passed    9.67 sec
+  after it: MemAvailable 39.71 GiB, MemFree 15.55, GPUActive 1.66, pool 13.17, stall avg10=0.01, servers 0, decoders 0, kswapd-runs 10786, thp-fallback 157535, kswapd-scanned 97189481, blocks8-9-10 495 790 1625
+family_drafts_qwen38_1_test: exit 0 after 0 s; 1/1 Test #589: family_drafts_qwen38_1_test ......***Skipped   0.01 sec
+  after it: MemAvailable 39.71 GiB, MemFree 15.54, GPUActive 1.66, pool 13.17, stall avg10=0.01, servers 0, decoders 0, kswapd-runs 10786, thp-fallback 157535, kswapd-scanned 97189481, blocks8-9-10 495 790 1625
+family_copy_drafts_qwen38_1_1_test: exit 8 after 0 s; 1/1 Test #590: family_copy_drafts_qwen38_1_1_test ...Subprocess aborted***Exception:   0.08 sec
+  after it: MemAvailable 39.72 GiB, MemFree 15.54, GPUActive 1.66, pool 13.17, stall avg10=0.01, servers 0, decoders 0, kswapd-runs 10786, thp-fallback 157535, kswapd-scanned 97189481, blocks8-9-10 495 790 1625
+family_copy_drafts_qwen38_2_1_test: exit 8 after 168 s; 1/1 Test #591: family_copy_drafts_qwen38_2_1_test ...***Failed  168.23 sec
+  after it: MemAvailable 38.09 GiB, MemFree 37.67, GPUActive 1.65, pool 16.21, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11414, thp-fallback 158877, kswapd-scanned 103890311, blocks8-9-10 877 476 5435
+family_copy_drafts_qwen38_3_1_test: exit 0 after 218 s; 1/1 Test #592: family_copy_drafts_qwen38_3_1_test ...   Passed  217.81 sec
+  after it: MemAvailable 44.86 GiB, MemFree 44.47, GPUActive 1.65, pool 9.46, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1044 3889 5813
+family_copy_points_qwen38_1_l0_test: exit 8 after 0 s; 1/1 Test #593: family_copy_points_qwen38_1_l0_test ...Subprocess aborted***Exception:   0.08 sec
+  after it: MemAvailable 44.86 GiB, MemFree 44.45, GPUActive 1.65, pool 9.46, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1044 3886 5816
+family_copy_qwen38_1_l0_test: exit 0 after 194 s; 1/1 Test #594: family_copy_qwen38_1_l0_test .....   Passed  193.80 sec
+  after it: MemAvailable 33.01 GiB, MemFree 32.31, GPUActive 1.65, pool 21.29, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1049 3082 3178
+family_copy_free_qwen38_1_l0_test: exit 0 after 219 s; 1/1 Test #595: family_copy_free_qwen38_1_l0_test ...   Passed  218.89 sec
+  after it: MemAvailable 47.06 GiB, MemFree 46.24, GPUActive 1.65, pool 7.27, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1044 3117 6759
+family_judge_qwen38_1_l0_test: exit 0 after 0 s; 1/1 Test #596: family_judge_qwen38_1_l0_test ....***Skipped   0.01 sec
+  after it: MemAvailable 47.06 GiB, MemFree 46.23, GPUActive 1.65, pool 7.27, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1045 3119 6759
+family_judge_qwen38_1_kv8_test: exit 0 after 0 s; 1/1 Test #597: family_judge_qwen38_1_kv8_test ...***Skipped   0.00 sec
+  after it: MemAvailable 47.08 GiB, MemFree 46.24, GPUActive 1.65, pool 7.27, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1045 3119 6759
+family_media_qwen38_1_l0_test: exit 0 after 133 s; 1/1 Test #598: family_media_qwen38_1_l0_test ....   Passed  133.13 sec
+  after it: MemAvailable 32.67 GiB, MemFree 31.93, GPUActive 1.67, pool 21.26, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1040 4140 3788
+family_copy_points_qwen38_1_int8_test: exit 8 after 1 s; 1/1 Test #599: family_copy_points_qwen38_1_int8_test ...Subprocess aborted***Exception:   0.10 sec
+  after it: MemAvailable 44.80 GiB, MemFree 43.92, GPUActive 1.67, pool 9.50, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 11642, thp-fallback 159693, kswapd-scanned 104035132, blocks8-9-10 1040 4138 5981
+family_copy_qwen38_1_int8_test: exit 0 after 223 s; 1/1 Test #600: family_copy_qwen38_1_int8_test ...   Passed  223.01 sec
+  after it: MemAvailable 33.20 GiB, MemFree 32.78, GPUActive 1.74, pool 20.97, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 12583, thp-fallback 160733, kswapd-scanned 104676274, blocks8-9-10 1096 800 5933
+family_copy_free_qwen38_1_int8_test: exit 0 after 208 s; 1/1 Test #601: family_copy_free_qwen38_1_int8_test ...   Passed  208.37 sec
+  after it: MemAvailable 30.81 GiB, MemFree 30.50, GPUActive 1.66, pool 23.91, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 13055, thp-fallback 161726, kswapd-scanned 104967245, blocks8-9-10 1384 786 5623
+family_judge_qwen38_1_int8_test: exit 0 after 0 s; 1/1 Test #602: family_judge_qwen38_1_int8_test ...***Skipped   0.01 sec
+  after it: MemAvailable 30.81 GiB, MemFree 30.47, GPUActive 1.66, pool 23.91, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 13055, thp-fallback 161726, kswapd-scanned 104967245, blocks8-9-10 1384 786 5623
+family_media_qwen38_1_int8_test: exit 0 after 88 s; 1/1 Test #603: family_media_qwen38_1_int8_test ...   Passed   87.39 sec
+  after it: MemAvailable 41.24 GiB, MemFree 40.42, GPUActive 1.68, pool 13.45, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 13055, thp-fallback 161726, kswapd-scanned 104967245, blocks8-9-10 1562 2780 6939
+END 2026-12-30 16:26:19, battery 100%

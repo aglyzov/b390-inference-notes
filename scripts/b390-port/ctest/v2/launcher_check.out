@@ -1,0 +1,12 @@
+=== 2026-12-30 17:30:39, on mains, battery 100%; before: 51.91 GiB available, 3.00 GiB in the pool; PORT=8093 MAX_VRAM_GB=48 CTX=150016 ===
+card: 51.5 GB, of the host's memory, by the VRAM limit, GuC interface 1.46.0
+warning: --prefix-cache-gb 4: only 9 GiB of host memory are available, and 8 GiB should stay free for the machine: --prefix-cache-gb 0 fits. Short of memory the machine swaps, the cards stop while it does, and 
+prefix cache: 4 GiB pinned system RAM (explicit), allocated in 926 ms
+spec: auto -> dflash - DFlash 2, up to 7 drafts a request a round (urakozz/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound from the HF cache, made from z-lab/Qwen3.8-27B-DFlash2 on 2026-11-13)
+spec: draft trees are on in the model's settings, but this build has no kernels that verify them here: a request's drafts are verified as one chain
+spec: a request's own earlier text drafts too, up to 7 ids a round
+host with the server idle: 5.30 GiB available; ready after 66 s
+one request: http 200 after 1 s; ' Paris.\nThe capital of Germany is Berlin.\nThe capital of Italy is' {'completion_tokens': 16, 'prompt_tokens': 5, 'total_tokens': 21}
+stopped on one SIGTERM, exit within 3 s
+the launcher's exit code: 0; after: 25.26 GiB available, 29.65 GiB in the pool
+kernel GPU fault lines since 2026-12-30 17:30:39: 0

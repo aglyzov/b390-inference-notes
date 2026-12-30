@@ -6,7 +6,7 @@
 # ctest/pool/.
 set -u
 src=$HOME/local/src/intel-arc-inference-server
-out=$HOME/local/inference/scripts/b390-port/ctest/pool
+out=${OUT:-$HOME/local/inference/scripts/b390-port/ctest/pool}   # OUT=: another tree's logs (2.0.0's in ctest/v2)
 export HF_HOME=$HOME/local/models/hf-cache
 if pgrep -x ninja > /dev/null; then echo "pool_gpu: ninja is running; one at a time" >&2; exit 1; fi
 running=$("$HOME/local/bin/engine-running") || { echo "pool_gpu: engine-running failed, status $?" >&2; exit 1; }

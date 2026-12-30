@@ -1,0 +1,27 @@
+=== 2026-12-30 17:31:57, on mains, battery 100%; b390-port-2.0 at f691637b; before: 25.22 GiB available, 29.65 GiB in the pool
+ready after 19 s
+card: 51.5 GB, of the host's memory, by the VRAM limit, GuC interface 1.46.0
+load: Qwen3.8-27B from /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/: 1251 tensors, 18.1 GB, 1 card, 5.2 s
+load: DFlash 2 drafter from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/: 128 tensors, 1.2 GB, 1 card, 2.3 s
+load: 15.5 s
+load: image tower from /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/: 333 tensors, 0.9 GB, 1 card, 0.4 s
+warning: --prefix-cache-gb 4: only 8 GiB of host memory are available, and 8 GiB should stay free for the machine: --prefix-cache-gb 0 fits. Short of memory the machine swaps, the cards stop while it does, and 
+prefix cache: 4 GiB pinned system RAM (explicit), allocated in 402 ms
+spec: auto -> dflash - DFlash 2, up to 7 drafts a request a round (urakozz/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound from the HF cache, made from z-lab/Qwen3.8-27B-DFlash2 on 2026-11-13)
+spec: draft trees are on in the model's settings, but this build has no kernels that verify them here: a request's drafts are verified as one chain
+spec: a request's own earlier text drafts too, up to 7 ids a round
+A: answered in 17 s
+B: answered in 3 s
+A2: answered in 12 s
+--- the server's lines since 2026-12-30 17:32:18 ---
+prefix: slot 0 kind cold restart 0 of 9240 kv_bytes 0 restore_ms 7.2 prefill_ms 16210.2 store_ms 29.3
+request: prompt 9240 ids (0 cached, 9240 read), first token after 16.27 s = 568 t/s read; 16 ids generated in 0.33 s = 45.6 t/s; context 9256 of 150016 (6 %), slot 0; greedy
+prefix: slot 0 kind cold restart 0 of 566 kv_bytes 0 restore_ms 2.7 prefill_ms 3050.4 store_ms 6.9
+request: prompt 566 ids (0 cached, 566 read), first token after 3.09 s = 183 t/s read; 16 ids generated in 0.33 s = 45.3 t/s; context 582 of 150016 (0 %), slot 0; greedy
+prefix: slot 0 kind restore restart 4096 of 8940 kv_bytes 268435456 restore_ms 12.9 prefill_ms 10686.0 store_ms 7.3
+request: prompt 8940 ids (4096 cached, 4844 read), first token after 10.72 s = 452 t/s read; 16 ids generated in 0.48 s = 31.4 t/s; context 8956 of 150016 (6 %), slot 0; greedy
+--- kernel GPU fault lines since 2026-12-30 17:32:18: 0 ---
+output: /home/smart/local/inference/scripts/b390-port/logs/restore-tail-repro-1230-1732
+stopped on one SIGTERM, exit within 4 s
+restore_tail_repro.sh: exit 0; the launcher's exit code: 0; kernel GPU fault lines since 2026-12-30 17:31:57: 0; after: 31.40 GiB available, 23.45 GiB in the pool
+END 2026-12-30 17:33:05

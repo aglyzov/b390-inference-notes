@@ -4,7 +4,7 @@
 # mains: the figures it is compared with were measured there. Logs in ctest/pool/t20/. Run it in the background.
 set -uo pipefail
 cd "$HOME/local/src/intel-arc-inference-server" || exit 2
-O=$HOME/local/inference/scripts/b390-port/ctest/pool/t20; mkdir -p "$O"
+O=${O:-$HOME/local/inference/scripts/b390-port/ctest/pool/t20}; mkdir -p "$O"   # O=: another tree's logs
 export HF_HOME=$HOME/local/models/hf-cache
 snap=$(grep -E '^B70_TEST_SNAPSHOT' build/CMakeCache.txt | cut -d= -f2-)
 LENGTHS=${LENGTHS:-512,2048,4096}
@@ -23,7 +23,7 @@ run() {
 echo "=== $(date '+%F %T'): $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD); before it $(mem) ==="
 run bf16 --bench --prefill-length "$LENGTHS"
 run int8 --bench --prefill-length "$LENGTHS" --prefill-backend l0-int8
-run ids --ids tests/golden/prompts/prose.ids --n "$N" --prefill
+run ids --ids tests/golden/prompts/prose.ids --n "$N"   # 2.0.0: no --prefill, the prompt pass is the only path
 for n in bf16 int8; do echo "--- $n, the rows on stdout ---"; cut -c1-240 "$O/$n.out"; done
 echo "--- ids ---"; grep -E '^prefill:|^generate:' "$O/ids.err" | cut -c1-160; echo "ids on stdout: $(wc -l < "$O/ids.out")"
 echo "kernel GPU fault lines in the last 30 minutes: $(journalctl -k --since '-30min' --no-pager 2>/dev/null | grep -c -E 'PAGEFAULT|CAT error|GPU HANG|GPU reset')"
