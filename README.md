@@ -19,7 +19,9 @@ Last updated: 2026-12-29.
     `~/local/src/intel-arc-inference-server/` (branch `b390-port`), launchers `~/local/bin/run-b70-qwen38`,
     `~/local/bin/run-b70-qwen4`, `~/local/bin/run-b70-muse` and `~/local/bin/run-b70-inkling`
   - B-Line v1.5.13.2 as the package `b-line-ptl-h-git` since 2026-12-29 (`/usr/bin/xenithium-server`, built from
-    upstream `main`: `engines.md`, "As pacman packages"; the clone `~/local/src/b-line/` removed 2026-12-30);
+     upstream `main`: `engines.md`, "As pacman packages"; the clone `~/local/src/b-line/` removed 2026-12-30);
+     the service `xenithium-server@.service` in the package since 2026-12-30, a template with six profiles,
+     serving since 12:20:48 as `xenithium-server@qwen38-27b-dspine` (`engines.md`, "The service in the package");
     launchers `~/local/bin/run-bline` for Qwen4-35B-A3B, `~/local/bin/run-bline-qwen38` for Qwen3.8-27B,
     `~/local/bin/run-bline-muse` for Muse Glimmer 1.5 and `~/local/bin/run-bline-inkling` for Inkling-2-Mini
   - the port on Qwen4-35B-A3B: launcher `~/local/bin/run-b70-qwen4` (2026-12-27; the fastest path for this model)

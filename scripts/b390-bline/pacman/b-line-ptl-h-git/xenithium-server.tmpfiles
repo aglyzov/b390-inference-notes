@@ -1,0 +1,2 @@
+d /var/lib/xenithium 0755 xenithium xenithium -
+d /etc/xenithium-server 0755 root root -

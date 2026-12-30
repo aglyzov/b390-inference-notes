@@ -1,0 +1,12 @@
+# xenithium-server's setup, printed at install: nothing runs here (the user and the directories are sysusers.d and
+# tmpfiles.d files, which pacman's own hooks apply)
+post_install() {
+  cat <<EOF
+  The service is a template, one instance per profile; the shipped profiles are in /usr/share/xenithium-server:
+      systemctl enable --now xenithium-server@qwen38-27b-dspine
+  A profile names its model (under /var/lib/xenithium: move or link the folders there) and its flags; the port is 8000
+  on 127.0.0.1. Your files win key by key: /etc/xenithium-server/<profile>.env, or common.env for every instance.
+  Do not edit the shipped files (each update replaces them), and do not set their keys with systemctl edit (the
+  profile files override it). The package enables no instance.
+EOF
+}

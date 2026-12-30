@@ -591,19 +591,20 @@ waits for the engine itself.
 
 ## B-Line (SYCL engine with Arc B390 support, 2026-12-27)
 
-`nxtlvlyt/b-line`, v1.5.13.2 (upstream `main`: `67509ba1` as the package since 2026-12-30, `324ca4f` in the clone until
-2026-12-30, v1.5.12 until the 29th), Apache-2.0: a C++20 / SYCL / ESIMD engine for Intel Arc B-series and Pro
-cards, a much changed fork of Niluthon's Xenithium (created 2026-12-04, a release most days). Its B390 support came in
-on 2026-12-22 (PRs #84-#87 by `glorysdj`) and is described in its `docs/ptl-b390.md`. It reads its own safetensors
-packs, not GGUF: Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and others. It runs here on Qwen3.8-27B too since 2026-12-27, on a
-W4A16 AutoRound pack it serves (not on its B390 page: `run-bline-qwen38`). On Qwen4-35B-A3B it is far ahead of xpu-serve
-and XeMaya, and behind the port at everything measured in one period with its MTP head (its DBlaze-V4 drafter, measured
-that evening, is ahead on prose alone) (`benchmarks.md`, "B-Line on the B390" and "The port against B-Line on
-Qwen4-35B-A3B"); on Qwen3.8-27B each leads on its own side (the same file, "The port against B-Line on Qwen3.8-27B"); on
-Muse-Glimmer-1.5-30B (2026-12-28) level plain and ahead with its DBlaze-P8 drafter, 34-59 % over the port's own drafter
-("The port against B-Line on Muse-Glimmer-1.5-30B"); on Inkling-2-Mini (2026-12-28, on battery) the port is ahead at
-everything but the first token of a short prompt: plain 24-37 %, with a drafter 18-83 %, long prompts 2.1-2.2 times
-("The port against B-Line on Inkling-2-Mini").
+`nxtlvlyt/b-line`, v1.5.13.2 (upstream `main`: `2bd7693f` as the installed package since 2026-12-30 11:04, its `-2`
+with the service since 12:09, serving since 12:20:48; `67509ba1` from 00:29 to 10:48 that day, measured; `324ca4f` in
+the clone until 2026-12-30; v1.5.12 until the 29th), Apache-2.0: a C++20 / SYCL / ESIMD engine for Intel Arc B-series
+and Pro cards, a much changed fork of Niluthon's Xenithium (created 2026-12-04, a release most days). Its B390 support
+came in on 2026-12-22 (PRs #84-#87 by `glorysdj`) and is described in its `docs/ptl-b390.md`. It reads its own
+safetensors packs, not GGUF: Qwen4-35B-A3B, Muse-Glimmer-1.5-30B and others. It runs here on Qwen3.8-27B too since
+2026-12-27, on a W4A16 AutoRound pack it serves (not on its B390 page: `run-bline-qwen38`). On Qwen4-35B-A3B it is far
+ahead of xpu-serve and XeMaya, and behind the port at everything measured in one period with its MTP head (its
+DBlaze-V4 drafter, measured that evening, is ahead on prose alone) (`benchmarks.md`, "B-Line on the B390" and "The
+port against B-Line on Qwen4-35B-A3B"); on Qwen3.8-27B each leads on its own side (the same file, "The port against
+B-Line on Qwen3.8-27B"); on Muse-Glimmer-1.5-30B (2026-12-28) level plain and ahead with its DBlaze-P8 drafter, 34-59
+% over the port's own drafter ("The port against B-Line on Muse-Glimmer-1.5-30B"); on Inkling-2-Mini (2026-12-28, on
+battery) the port is ahead at everything but the first token of a short prompt: plain 24-37 %, with a drafter 18-83 %,
+long prompts 2.1-2.2 times ("The port against B-Line on Inkling-2-Mini").
 
 - **Source and build, until 2026-12-30:** `~/local/src/b-line`, a clone at upstream `main` of 2026-12-29 (`324ca4f`,
   detached: tag v1.5.13.2 and the five commits after it, the first the never-OOM governor's fix for a server that
@@ -649,6 +650,83 @@ everything but the first token of a short prompt: plain 24-37 %, with a drafter 
   the usual confusion). Measured: `benchmarks.md`, "The
   uncensored pack on B-Line" and "The new head". Here Arch's `onednn` is needed by `python-pytorch-opt-xpu` alone, by
   name: its `libtorch_cpu` and `libtorch_xpu` carry their own oneDNN.
+- **The service in the package (2026-12-30: a plain unit installed 11:04, replaced the same day by a template with
+  profiles, installed 12:09, not started):** `xenithium-server@.service`, one instance per profile, the name after `@`
+  (`systemctl enable --now xenithium-server@qwen38-27b-dspine`); ten files beside each PKGBUILD, the same in both and
+  named after the daemon as the binaries are. The unit: the server as the system user `xenithium` (a `sysusers.d` line,
+  `u!`: the user and a group of the same name, login locked) in `render` (the engine holds `/dev/dri/renderD128` alone,
+  five descriptors, never `card1`), `StateDirectory=xenithium`, `ProtectSystem=strict`, the launcher's two rules
+  `OOMScoreAdjust=1000` and `OOMPolicy=kill`, no `Restart=` (an engine starts on the user's word; a kill with GPU
+  work in flight is what faulted this GPU); a `tmpfiles.d` file makes `/var/lib/xenithium` (`0755 xenithium xenithium`)
+  and `/etc/xenithium-server` at install, through pacman's own hooks `20-systemd-sysusers` and `21-systemd-tmpfiles`,
+  as 44 packages here declare their groups and none of the 51 scriptlets calls `groupadd`. A profile is a model and
+  its flags, an environment file: `XENITHIUM_MODEL`, `_SERVED` (apart on purpose: clients ask for the served name,
+  which must not change when the folder moves), `_CONTEXT`, `_KV_POOL`, `_KV`, the site's `_HOST` and `_PORT` (the
+  unit's defaults 127.0.0.1 and 8000, upstream's), and `_ARGS`, the model's shape with its drafter in one key. Three
+  files, each on its own `EnvironmentFile=` line, the later winning key by key: the shipped profile in
+  `/usr/share/xenithium-server`
+  (six, replaced by every update), the site's `common.env` in `/etc/xenithium-server`, the instance's own file there
+  (an override of a few keys, or a profile of the admin's own). So an update loses no tweak and leaves nothing stale,
+  key by key; overriding `_ARGS` is a fork of the whole flag line (`diff` shows what an update learned); a drop-in's
+  `Environment=` is overridden by these files (man systemd.exec), so `systemctl edit` is not for profile keys; nothing
+  is `backup=`. Two guards in `ExecStartPre=+`: no profile under that name, a message; and any `xenithium-server`
+  running, a refusal, since the server loads the model before it binds its port (`tools/server/main.cpp`:
+  `open_backend`, then `listen()`). The six profiles from the four launchers as measured: `qwen38-27b-dspine` (the
+  uncensored pack with DSpine b16), `-mtp` (its own MTP head, depth 3), `-dflash2` (z-lab's, `--seg-rows 8`),
+  `qwen4-35b-a3b`, `muse-glimmer-1.5-30b`, `inkling-2-mini`; the paths under `/var/lib/xenithium`, where the models
+  go as folders or as links to a folder the user can read (a link into `/home/smart`, `drwx------`, cannot work); a
+  shared model store (`/opt/ml-models`, a group to manage it) is a package of its own, not this one's. The first
+  design, a plain unit with `/etc/conf.d/xenithium-server` and a symlink `default`, went because the flags belong to
+  one model with one drafter: a switch that leaves them behind is a trap. Read 2026-12-30 01:50-02:00 on the plain
+  unit and at 11:04 on its install (group and user `xenithium`, UID and GID 946, `/usr/bin/nologin`; the directory; the
+  unit disabled and inactive, verifying clean); 11:30-12:02 on the template: `systemd-analyze verify` clean;
+  `profiles_vs_launchers.sh` six of six (each profile's command as the user manager assembles it, `/bin/echo` in place
+  of the server, against what its launcher execs under `bwrap` with a fake server, as option and values); the unit's
+  `--kv-pool-tokens auto` is the server's default (`options.cpp:738`), which two launchers leave unset; one
+  `EnvironmentFile=` line with two files read nothing (each file its own line); for `pack-a`, a shipped profile and an
+  admin's file with only the port, `--model /var/lib/xenithium/pack-A --host 127.0.0.1 --port 8092 --context 262144
+  --drafter 1`; the template's two `ExecStartPre` lines: `@no-such-profile` fails naming it, `common.env` gives an
+  instance the port 8092 and changes nothing else, an instance's file with two keys changes those two alone;
+  `makepkg --verifysource` 13 of 13; `package()`'s lines dry-run under `/tmp/opencode`: nine files at
+  their paths, 0644. `pkgrel=2` (a packaging change on the same head). Installed at 12:09 as
+  `1.5.13.2.r14.g2bd7693f-2`, `makepkg -si`, the head unmoved (the binary relinked at 12:09:06, the same version
+  string): pacman took the plain unit and `/etc/conf.d/xenithium-server` away; the tmpfiles hook made
+  `/etc/xenithium-server` (empty, `root`); the template is in `/usr/lib/systemd/system`, listed disabled as a template
+  is until an instance is enabled, with the six profiles in `/usr/share/xenithium-server`, verifying clean from there.
+  The switch, at the user's hand, 12:15-12:20: the store `/opt/ml-models` (`smart:ml-models`, `2775`; the group
+  `ml-models`, GID 945, with `smart` and `senya`) holds the eight folders, moved as a rename (143 GB;
+  `models.md`, "B-Line's packs"); `~/local/models/b-line/<name>` are links there, DFlash 2 under `b-line/` too,
+  where `bench_quick.sh` expects it; `/var/lib/xenithium/<name>` are root's links to the store, eight;
+  `/etc/xenithium-server/common.env` says `XENITHIUM_PORT=8092`; `xenithium-server@qwen38-27b-dspine` is enabled
+  (the boot default) and started 12:20:10, ready 12:20:48, the transient unit not restarted since 10:48:50.
+  `engine-running` counts by `comm` since the same day: `/proc/<pid>/exe` of another user's process is not readable
+  (`readlink /proc/1/exe` fails as `smart`), which left every launcher blind to the service's engine; checked with two
+  copies of `sleep` named `xenithium-serve` and `b70-serve`, listed, and `run-bline-qwen38` refusing. A first `makepkg
+  -e` (10:50) had failed in `package()`: `-e` skips the step that links local sources into `src/`, and the lines had
+  named the files relative to `src/b-line/`; they say `$srcdir/` since, the PKGBUILDs' headers saying why.
+- **`2bd7693f` (`v1.5.13.2-14`), what it changes here (2026-12-30):** installed 11:04 (the package's `-2` at 12:09),
+  first run 12:20:48 through the package's unit. Four commits after `67509ba1`, all Muse: the prefill wave's sums
+  packed 3x faster, same bytes (#191); prefetch of the next weights during the exchange on two cards
+  (`XEN_MUSE_AHEAD`, opt-in; two cards this machine has not) (#192); draft trees and 32-row steps for 2 to 8 sequences
+  (`XEN_MUSE_TREE_SEQS`, `XEN_MUSE_WIDE_FROM`, opt-in) (#189); the last layer stopped at its K / V on prompt rows
+  nobody reads, on by default (`XEN_MUSE_PF_SKIP_TAIL=0` turns it off) (#193). Seven files: `src/arch/muse/`,
+  `src/kernels/residual/muse_pair_norm.cpp`, a Muse test and `docs/muse-gpu-preview.md`; nothing under `tools/server`,
+  `tools/bench` or `arch/qwen38`, so Qwen3.8-27B is expected as measured and `xenithium-bench` is the same program.
+  The binary of 10:56:25 names itself `v1.5.13.2-14-g2bd7693f`. Read wrongly beforehand: `git ls-remote origin HEAD`
+  in makepkg's checkout answers from its local mirror, not from GitHub, so "the head is still `67509ba1`" was the
+  mirror's; the build then fetched and compiled. First run 2026-12-30, on battery at 39 %:
+  `xenithium-server@qwen38-27b-dspine` started 12:20:10, the model loaded in 14.2 s, the KV pool 8.12 GiB, the vision
+  tower in 4.4 s, serving at 12:20:48, 38 s from the start, against 96 s for `67509ba1` at 00:47 (the load 69.1 s): a
+  warm figure, the weights most likely still in the page cache from the morning's runs, the rename having kept the
+  inodes. The three golden prompts as `three_prompts.sh` asks them, as a plain client of the unit
+  (`scripts/b390-bline/logs/unit-20261230-1226.qwen38-dspine.*`), at the profile's context 262,144: prose 11.6, code
+  33.2, cjk 13.8 tok/s, drafts accepted / proposed 74/305, 110/190, 82/675; against `67509ba1` on this pack at 40,960,
+  on battery (`benchmarks.md`, "The new head"): 11.6 / 38.7 / 13.4, 74/305, 112/200, 82/675. Prose equal, cjk within 3
+  %, the drafts the same on prose and cjk (the same text, greedy), code 14 % under on one pass of 18 steps.
+  `vision_check.py --url http://127.0.0.1:8092 --repeat 3`: 5 of 6 checks (text, digits, grid, big and repeat pass;
+  two images in one request: shown 7723,7900, answered "7723, 7999", the thumbnails' digits again; the script has six
+  checks, and the "6 of 7" recorded for 00:47 does not match its count). Not yet: `bench_quick.sh`'s quick suite
+  (15-25 min), Muse on the skip-tail.
 - **Two things the clone's build needed that the machine lacked (both gone since 2026-12-30):**
   - oneDNN 3.13 or newer, driven through its SYCL interface (`dnnl::sycl_interop`: the prefill trunk GEMMs run on
     oneDNN). The distro has 3.11.3 and the AUR nothing newer, so oneDNN 3.15.0's own SYCL build
@@ -739,26 +817,25 @@ everything but the first token of a short prompt: plain 24-37 %, with a drafter 
   by `CONTEXT=40960`), `--kv int8` (the engine's own setting for the model; the page's `int8-v4` is Qwen4's).
   The drafter: `DRAFTER=<folder>` a block drafter in place of the MTP layer, its segment taken from the drafter's
   config: Tencent's DSpine b16 (16 rows, B-Line's depth table for one stream, no MTP layer; the default where its
-  folder is) or z-lab's DFlash 2 release (`~/local/models/Qwen3.8-27B-DFlash2`, 8 rows). `DRAFTER=`: the pack's own
-  MTP layer at `MTP_DEPTH` (3); `MTP_DEPTH=0`: none, said as `--drafter 0`, since the engine drafts with that layer
-  unless told not to. Measured on mains (`benchmarks.md`, "The port against B-Line on Qwen3.8-27B"): plain
-  7.5-7.6 tok/s, the MTP layer 13.9 / 22.2 / 10.8, DFlash 2 16.4 / 30.2 / 9.2 and DSpine 15.8 / 37.8 / 11.8 on
-  prose / code / cjk; the first token in 0.17-0.21 s; a 32,768-token prompt read in 41.3 s (793 tok/s). It holds
-  28.4-31.9 GiB and leaves the host 23-27 GiB. Ready in 35-68 s. With DSpine it answers 33 of 34 of B-Line's
+  folder is) or z-lab's DFlash 2 release (`/opt/ml-models/Qwen3.8-27B-DFlash2`, 8 rows; under `b-line/` as a link).
+  `DRAFTER=`: the pack's own MTP layer at `MTP_DEPTH` (3); `MTP_DEPTH=0`: none, said as `--drafter 0`, since the
+  engine drafts with that layer unless told not to. Measured on mains (`benchmarks.md`, "The port against B-Line on
+  Qwen3.8-27B"): plain 7.5-7.6 tok/s, the MTP layer 13.9 / 22.2 / 10.8, DFlash 2 16.4 / 30.2 / 9.2 and DSpine 15.8 /
+  37.8 / 11.8 on prose / code / cjk; the first token in 0.17-0.21 s; a 32,768-token prompt read in 41.3 s (793 tok/s).
+  It holds 28.4-31.9 GiB and leaves the host 23-27 GiB. Ready in 35-68 s. With DSpine it answers 33 of 34 of B-Line's
   correctness questions (the port 34 of 34), finds the needle at 32,000 tokens, repeats every request identically. On
   the uncensored pack (2026-12-29, mains): DSpine 13.5 / 45.5 / 14.6 tok/s and the MTP layer 12.8 / 20.5 / 11.9 on
   prose / code / cjk through `three_prompts.sh`; at the launcher's defaults ready in 71 s, the vision check 6 of 6,
   42.3 GiB held, the host left 17.3 GiB; of three probes stock refuses, two answered and one deflected without a
-  refusal phrase (`benchmarks.md`, "The uncensored pack on B-Line").
-- **Images (2026-12-29, the same word):** all four launchers pass `--vision 1` and `--vision-max-pixels 4194304` (the
-  port's default: a 1920 x 1080 page is 2,040 tokens; B-Line's own 1,048,576 halves it to 1,008, and the tower and its
-  store take 1.1 GiB a card instead of 1.9). Off, a part is refused: 400 "image input is off on this server: start it
-  with --vision on (XEN_VISION=1) on a model with a vision tower" (read 2026-12-29 13:22). The Qwen packs carry their
-  towers; Muse's and Inkling's are the repositories' `Vision-Q8` folders, beside the model folder where the engine looks
-  (`models.md`). With the GPU tower the server says it disables its SYCL step/draft graphs: on Qwen3.8-27B the same
-  prose prompt decoded at 10.8 tok/s with the tower off and 10.3-10.9 with it on, DSpine drafting in both. Checked with
-  the port's `vision_check.py --url http://127.0.0.1:8092` (it speaks plain OpenAI requests), on battery, no kernel
-  fault line:
+  refusal phrase (`benchmarks.md`, "The uncensored pack on B-Line"). - **Images (2026-12-29, the same word):** all
+  four launchers pass `--vision 1` and `--vision-max-pixels 4194304` (the port's default: a 1920 x 1080 page is 2,040
+  tokens; B-Line's own 1,048,576 halves it to 1,008, and the tower and its store take 1.1 GiB a card instead of 1.9).
+  Off, a part is refused: 400 "image input is off on this server: start it with --vision on (XEN_VISION=1) on a model
+  with a vision tower" (read 2026-12-29 13:22). The Qwen packs carry their towers; Muse's and Inkling's are the
+  repositories' `Vision-Q8` folders, beside the model folder where the engine looks (`models.md`). With the GPU tower
+  the server says it disables its SYCL step/draft graphs: on Qwen3.8-27B the same prose prompt decoded at 10.8 tok/s
+  with the tower off and 10.3-10.9 with it on, DSpine drafting in both. Checked with the port's `vision_check.py --url
+  http://127.0.0.1:8092` (it speaks plain OpenAI requests), on battery, no kernel fault line:
 
   | model | the tower | 512 x 208 | 1920 x 1080 page | digits read | the page's code | grid | two images |
   |---|---|---:|---:|---:|---:|---:|---:|

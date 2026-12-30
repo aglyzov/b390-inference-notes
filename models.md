@@ -106,6 +106,13 @@ B-Line reads its own safetensors packs, not GGUF (`engines.md`, "B-Line"). All w
 against the Hub's own hashes (`verify_pack.py`: the sha256 of each large file, the git blob id of each small one):
 65 of 65, 138 of 138, 18 of 18 and 5 of 5 match.
 
+**Where they live since 2026-12-30 12:15:** the eight folders in the store `/opt/ml-models/` (`smart:ml-models`,
+`2775`; the group `ml-models`, GID 945, holds `smart` and `senya`), moved from `~/local/models/b-line/` and
+`~/local/models/Qwen3.8-27B-DFlash2` as a rename on the one filesystem (143 GB, instant); the paths below are links
+there since (`~/local/models/b-line/<name>`, DFlash 2 under `b-line/` as well, where `bench_quick.sh` expects it), so
+every launcher, chain and the fetch recipe find their files unchanged. The package's service reaches them through its
+own links, `/var/lib/xenithium/<name>` (`engines.md`, "The service in the package").
+
 - `~/local/models/b-line/Qwen4-35B-A3B-B-Line-int4/` (`nxtlvltech/Qwen4-35B-A3B-B-Line-int4`: 42 GB, 65 files).
   The routed experts int4 g128 round-to-nearest (`experts-L00..39`, 16.7 GB); the engram table int8
   (`ple-int8-00..07`, 21.1 GB), which stays on disk; the rest BF16 on disk and int8 per row in the engine
@@ -291,7 +298,7 @@ When xpu-serve served a GGUF path, it imported the model once into a pack under
 
 A pack `convert` wrote is served from where it was written, not from the cache: `~/local/models/Qwen3.8-27B-DFlash2-q4`
 (z-lab's DFlash 2 at q4, 1.26 GB, made 2026-12-28 by `scripts/q6/q6_dflash_pack.sh` from
-`~/local/models/Qwen3.8-27B-DFlash2`).
+`/opt/ml-models/Qwen3.8-27B-DFlash2`, linked as `~/local/models/b-line/Qwen3.8-27B-DFlash2` since 2026-12-30).
 
 Storage duplication mattered, before the removal:
 

@@ -111,7 +111,7 @@ for variant in "$@"; do
     muse-dblaze)  serve "$variant" "$HOME/local/bin/run-bline-muse" DRAFTER=1 -- ;;
     qwen38-plain)  serve "$variant" "$HOME/local/bin/run-bline-qwen38" MTP_DEPTH=0 DRAFTER= -- ;;
     qwen38-mtp)    serve "$variant" "$HOME/local/bin/run-bline-qwen38" DRAFTER= -- ;;
-    qwen38-dflash) serve "$variant" "$HOME/local/bin/run-bline-qwen38" DRAFTER="$HOME/local/models/Qwen3.8-27B-DFlash2" -- ;;
+    qwen38-dflash) serve "$variant" "$HOME/local/bin/run-bline-qwen38" DRAFTER="$HOME/local/models/b-line/Qwen3.8-27B-DFlash2" -- ;;
     qwen38-dspine) serve "$variant" "$HOME/local/bin/run-bline-qwen38" DRAFTER="$HOME/local/models/b-line/Qwen3.8-27B-DSpine-b16" -- ;;
     *) echo "unknown variant $variant (qwen4-plain | qwen4-mtp | muse-plain | muse-dblaze | qwen38-plain | qwen38-mtp | qwen38-dflash)"; exit 2 ;;
   esac

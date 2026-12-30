@@ -3,8 +3,8 @@
 # sides a DFlash 2 of z-lab's release (B-Line: the release itself; the port: urakozz's W4A16 export of it); the long
 # prompts the Qwen3.8 export's (long: 2,820 ids; long32k: 32,768 ids).
 snap=$HOME/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ
-draft=${DRAFT:-$HOME/local/models/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound}       # the port's DFlash 2 drafter
-block_model=${DBLAZE:-${BLOCK_MODEL:-$HOME/local/models/Qwen3.8-27B-DFlash2}}   # B-Line's block drafter
+draft=${DRAFT:-$HOME/local/models/b-line/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound}       # the port's DFlash 2 drafter
+block_model=${DBLAZE:-${BLOCK_MODEL:-$HOME/local/models/b-line/Qwen3.8-27B-DFlash2}}   # B-Line's block drafter
 bline_launcher=$HOME/local/bin/run-bline-qwen38
 port_launcher=$HOME/local/bin/run-b70-qwen38
 long='long long32k'            # the long prompts: tests/golden/prompts/<name>.ids

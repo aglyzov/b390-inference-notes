@@ -45,7 +45,7 @@ case "$variant" in
   port-qwen4)   set -- "$HOME/local/bin/run-b70-qwen4" SPEC=auto PREFIX=4 MAX_VRAM_GB=36 PORT=8093 -- "$@"; port=8093; base=http://127.0.0.1:$port ;;   # the address is built from the port: rebuild it here
   qwen38-plain)  set -- "$HOME/local/bin/run-bline-qwen38" MTP_DEPTH=0 DRAFTER= -- "$@" ;;
   qwen38-mtp)    set -- "$HOME/local/bin/run-bline-qwen38" DRAFTER= -- "$@" ;;
-  qwen38-dflash) set -- "$HOME/local/bin/run-bline-qwen38" DRAFTER="${DRAFTER:-$HOME/local/models/Qwen3.8-27B-DFlash2}" -- "$@" ;;
+  qwen38-dflash) set -- "$HOME/local/bin/run-bline-qwen38" DRAFTER="${DRAFTER:-$HOME/local/models/b-line/Qwen3.8-27B-DFlash2}" -- "$@" ;;
   qwen38-dspine) set -- "$HOME/local/bin/run-bline-qwen38" DRAFTER="${DSPINE:-$HOME/local/models/b-line/Qwen3.8-27B-DSpine-b16}" -- "$@" ;;
   port-qwen38)   set -- "$HOME/local/bin/run-b70-qwen38" PREFIX=4 MAX_VRAM_GB=36 CTX=40960 PORT=8093 -- "$@"; port=8093; base=http://127.0.0.1:$port ;;
   port-muse)     set -- "$HOME/local/bin/run-b70-muse" SPEC="${SPEC:-dflash}" PREFIX=4 MAX_VRAM_GB=36 CTX=40960 PORT=8093 -- "$@"; port=8093; base=http://127.0.0.1:$port ;;   # CTX as B-Line's Muse launcher's, so both skip the same needles

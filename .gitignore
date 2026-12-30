@@ -15,6 +15,10 @@ scripts/b390-port/logs/restore-tail-repro-*/
 !scripts/b390-port/ctest/**/launcher_check.log
 !scripts/b390-port/ctest/pool/results.log
 
-# The PKGBUILDs under scripts/b390-bline/pacman/ are tracked; makepkg's downloads, src/ and pkg/ beside them are not.
+# The PKGBUILDs under scripts/b390-bline/pacman/ and the service's files beside them (xenithium-server.*,
+# xenithium-server@.service, the profiles *.env) are tracked; makepkg's downloads, src/ and pkg/ are not.
 scripts/b390-bline/pacman/*/*
 !scripts/b390-bline/pacman/*/PKGBUILD
+!scripts/b390-bline/pacman/*/xenithium-server.*
+!scripts/b390-bline/pacman/*/xenithium-server@.service
+!scripts/b390-bline/pacman/*/*.env

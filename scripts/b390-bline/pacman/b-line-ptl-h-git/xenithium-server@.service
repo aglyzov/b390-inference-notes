@@ -1,0 +1,38 @@
+[Unit]
+Description=B-Line inference server (xenithium-server), profile %i
+After=network.target
+
+[Service]
+User=xenithium
+Group=xenithium
+SupplementaryGroups=render
+StateDirectory=xenithium
+# One instance per profile, the name after @ (xenithium-server@qwen38-27b-dspine). Three files, each on its own line
+# (several on one line are not read), the later one winning key by key: the shipped profile in /usr/share, replaced by
+# every package update; the site's common.env in /etc (the port, for every instance); the instance's own file in /etc
+# (a few keys of the shipped profile overridden, or a profile of the admin's own). Keys: XENITHIUM_MODEL, _SERVED,
+# _CONTEXT, _KV_POOL, _KV, _HOST, _PORT, and _ARGS, the model's shape with its drafter: one key, so overriding it
+# takes over the whole flag line.
+Environment=XENITHIUM_HOST=127.0.0.1 XENITHIUM_PORT=8000
+EnvironmentFile=-/usr/share/xenithium-server/%i.env
+EnvironmentFile=-/etc/xenithium-server/common.env
+EnvironmentFile=-/etc/xenithium-server/%i.env
+ExecStartPre=+/bin/sh -c '[ -n "$$XENITHIUM_MODEL" ] || { echo "xenithium-server@%i: no profile %i in /usr/share/xenithium-server or /etc/xenithium-server" >&2; exit 1; }'
+# One engine at a time: the server loads the model before it binds its port, so the port cannot be the guard. The
+# kernel keeps 15 characters of a process's name, so xenithium-server is xenithium-serve here.
+ExecStartPre=+/bin/sh -c 'for p in /proc/[0-9]*; do b=$$(cat $$p/comm 2>/dev/null) || continue; \
+  case $$b in xenithium-serve) echo "xenithium-server already runs (pid $${p##*/}): one engine at a time" >&2; exit 1;; esac; done'
+ExecStart=/usr/bin/xenithium-server --model ${XENITHIUM_MODEL} --served-model-name ${XENITHIUM_SERVED} \
+  --host ${XENITHIUM_HOST} --port ${XENITHIUM_PORT} --context ${XENITHIUM_CONTEXT} \
+  --kv-pool-tokens ${XENITHIUM_KV_POOL} --kv ${XENITHIUM_KV} $XENITHIUM_ARGS
+# The engine reads its model and binds a port; it writes nowhere but its own directory. Out of memory, the kernel
+# kills it first, not the desktop.
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+OOMScoreAdjust=1000
+OOMPolicy=kill
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,13 @@
 # B-Line as a pacman package: the build of scripts/b390-bline/build.sh (removed 2026-12-30), from sources of its own, tracking upstream: each
 # makepkg builds the head of the default branch, so the file needs no editing per release; to build a tag instead, end
 # the source with #tag=v1.5.13.2. Local: makepkg -si in this directory, the engine stopped (memory.md, the pre-run
-# checklist's item 7). The launchers run the clone's build until they are pointed at /usr/bin/xenithium-server.
+# checklist's item 7). The launchers run /usr/bin/xenithium-server.
+# The service: the template xenithium-server@.service, one instance per profile (xenithium-server@qwen38-27b-dspine),
+# on /usr/bin/xenithium-server as the system user xenithium (sysusers.d), its models under /var/lib/xenithium (a
+# tmpfiles.d line makes the directory at install, another /etc/xenithium-server). A profile names its model and its
+# flags: six shipped in /usr/share/xenithium-server, replaced by each update; the admin's files in /etc/xenithium-server
+# win key by key and are never touched. The ten files beside this one are the package's, named after the daemon (under
+# $srcdir once a full makepkg has linked them there; -e skips that step); the package enables no instance.
 # The device code is compiled ahead of time for one GPU family, so each family is its own package and an update rebuilds
 # the right one by itself: b-line-git for Battlemage (B580, B570, Pro B50/B60/B65/B70), upstream's cards and default;
 # b-line-ptl-h-git for the Arc B390 iGPU (the directory beside this one, this machine's). Keep the two in step.
@@ -13,7 +19,7 @@
 # recipe (scripts/b70/get-neo-26.44.sh).
 pkgname=b-line-git
 pkgver=1.5.13.2.r5.g324ca4f9   # pkgver() sets it from git describe at each build
-pkgrel=1
+pkgrel=2   # 2: the profiles (2026-12-30), a packaging change on the same head; 1 at each new head (Arch's rule)
 pkgdesc='SYCL/ESIMD inference engine for Intel Arc Battlemage GPUs (B580, B570, Pro B50/B60/B65/B70), tracking git'
 arch=('x86_64')
 url='https://github.com/nxtlvlyt/b-line'
@@ -23,6 +29,7 @@ depends=('glibc' 'gcc-libs' 'libgomp' 'level-zero-loader' 'intel-oneapi-compiler
 makedepends=('git' 'intel-oneapi-dpcpp-cpp' 'cmake' 'ninja' 'patchelf' 'level-zero-headers')
 provides=('b-line')
 conflicts=('b-line')
+install=xenithium-server.install
 options=('!lto' '!strip')
 _device=bmg                  # the AOT target: Battlemage, upstream's default
 _igc=https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9
@@ -30,11 +37,24 @@ _neo=https://github.com/intel/compute-runtime/releases/download/26.44.40734.8
 source=('git+https://github.com/nxtlvlyt/b-line.git'
         "igc-core.deb::$_igc/intel-igc-core-2_2.43.9+23453_amd64.deb"
         "igc-opencl.deb::$_igc/intel-igc-opencl-2_2.43.9+23453_amd64.deb"
-        "ocloc.deb::$_neo/intel-ocloc_26.44.40734.8-0_amd64.deb")
+        "ocloc.deb::$_neo/intel-ocloc_26.44.40734.8-0_amd64.deb"
+        'xenithium-server@.service' 'xenithium-server.sysusers' 'xenithium-server.tmpfiles' 'xenithium-server.install'
+        'qwen38-27b-dspine.env' 'qwen38-27b-mtp.env' 'qwen38-27b-dflash2.env' 'qwen4-35b-a3b.env'
+        'muse-glimmer-1.5-30b.env' 'inkling-2-mini.env')
 sha256sums=('SKIP'
             '552916f771d8ec69a04e88f7c5a760f29c9cb2302dbf721ebde2144eae94817f'
             'aec09bf2e1f30f6bfb79597a42b3f7d9935c5835c5cfbf863f28ceff48fc88d6'
-            'fc73b67627c85682c2f9c47266f30fe20922801a65e62f863923af07fd67617e')
+            'fc73b67627c85682c2f9c47266f30fe20922801a65e62f863923af07fd67617e'
+            '0c653677f641a6a1e17e121e06cb1a3df3b527dd137471b94d202c9b7923845f'
+            'ffb99fe5910fe6ea97495db2ebe35277aa7b9c18cf3225fd9a94912677b369ea'
+            'ce6c974aab75041f53269e0e64130ac8cacbc2611da5ed2d3050f64e6d886348'
+            'a571054dfd456e0927047595d6b07adb7502d3f581aa66fdd7c10f1249d10597'
+            '7cb752f59151aa4e77cfb698ed95d3dca7cb8dcfad3633477a5956dce2720de9'
+            'd3a0b13711b8ef218ed6ae59655e6e1927b6f9606ba6cb2d77c496217bc6dd79'
+            'c8a6484c89e3e59682b53046e9c37a3f629caad9f115c276462ad7093405304f'
+            'ece3d6f27be1015e44c34fbbfdc1ac3417e367e8add641a347e1be219bfca2b7'
+            '96dcca0495095494239e4e29fb04d7014c9d148b40abe4427a31ecee791483db'
+            '1a867362c9b7f84ccb7cebc46f1729b69889f78dda02d84ab7f15fa6facc7734')
 
 pkgver() {
   cd b-line
@@ -83,4 +103,11 @@ package() {
   patchelf --set-rpath /usr/lib/b-line "$pkgdir/usr/bin/xenithium-server" \
            "$pkgdir/usr/lib/b-line/libxenithium_kernels_xl.so"
   install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+  # the service and its files, named after the daemon; pacman's own hooks apply sysusers.d and tmpfiles.d at install
+  install -Dm644 "$srcdir/xenithium-server@.service" -t "$pkgdir/usr/lib/systemd/system"
+  install -Dm644 "$srcdir/xenithium-server.sysusers" "$pkgdir/usr/lib/sysusers.d/xenithium-server.conf"
+  install -Dm644 "$srcdir/xenithium-server.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/xenithium-server.conf"
+  # the profiles: a model and its flags, one file each, replaced by every update
+  install -Dm644 "$srcdir"/qwen38-27b-{dspine,mtp,dflash2}.env "$srcdir"/qwen4-35b-a3b.env \
+                  "$srcdir"/muse-glimmer-1.5-30b.env "$srcdir"/inkling-2-mini.env -t "$pkgdir/usr/share/xenithium-server"
 }
