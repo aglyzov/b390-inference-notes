@@ -947,6 +947,135 @@ says so in its first line. What it held is in `memory.md`.
 
 ## Engines evaluated and not installed
 
+### labscommunity/cascadia (inspected 2027-01-01)
+
+A Rust workspace (Apache-2.0) that spreads one LLM over several Intel machines: the model is cut into pipeline
+stages, each stage runs on its own host, the activations pass over TCP, and one OpenAI-compatible API serves it. Eight
+engines (`cascadia engines`): the `mock` engine of its tests; five over OpenVINO GenAI through a C++ shim (`ov-genai`
+for a whole-model IR, `ov-runtime`, `ov-dist-spec`, `gemma4`, `qwen35` for the Qwen3.5 family); `sparse-moe`, a CPU
+engine with hand-rolled int4 GEMMs for models of 276B parameters and up; and `sycl-llama`, which spawns a patched
+`llama-server` (GGUF, SYCL) and proxies its API. In scope: "Intel AI PCs (Lunar Lake / Arrow Lake / Panther Lake) and
+Arc B-series (Battlemage)". The B390 is named in 18 files, with measurements of the project's own on that iGPU,
+under Windows 11 and once under Linux. Begun 2026-05-01 as "Tahoma" (its older issues still say so); 2,254 commits
+from 10 authors (994, 561 and 519 the first three), 247 of them by 2026-12-24 this December; `v0.2.7` of
+2026-11-04 the last tag, marked prerelease, and `main` 689 commits past it; 218,274 lines of Rust in 312 files with
+2,397 test functions, 41,713 lines of Python exporters and 14,580 of Markdown. By the GitHub API (read 2027-01-01
+about 18:00): 60 stars, 2 forks, 41 open items, 18 issues and 23 pull requests; the issues are RFCs and enhancements
+opened May to August, one bug report (#149, "chat failure") and one iGPU finding (#165). The Linux bundle of `v0.2.7`
+has been downloaded 15 times, that of `v0.2.6` 114. Not installed, and nothing of it run on the GPU.
+
+**The card, read without a model (2027-01-01, no engine running).** The release bundle's `cascadia doctor`
+(`cascadia-0.2.7-linux-x86_64.tar.gz`, 116,245,362 B, its sha256 as published; OpenVINO 2026.4.1 and GenAI
+2026.4.1.0 inside) at 18:03: "OpenVINO devices: CPU, GPU", the GPU "Intel(R) Arc(TM) B390 GPU (iGPU)". So the GPU
+plugin comes up on this machine's stack (glibc 2.44, `ocl-icd` 2.3.5, `libze_loader.so.1` 1.34.0, compute runtime
+26.44), and the failure its README exists for, a silent run on the CPU, does not happen here; Mesa's `rusticl` ICD
+prints a warning about its unpatched `libclc` on the way. `doctor` reads the device's `GPU_DEVICE_TOTAL_MEM_SIZE`
+but prints it only into its Windows budget check, so OpenVINO's figure for this card was not read; what the Intel
+runtime tells OpenCL is 58.07 GiB (the section below). cascadia's own Linux note on this iGPU
+(`docs/perf/sycl-elastic/placement-b390.md`) was measured 2026-10-05 on a Core Ultra X7 358H with 61 GB under
+Ubuntu 26.04, kernel 7.0.0-31 `xe`, compute runtime 26.05: it takes the device pool from fdinfo's
+`drm-resident-gtt`, a family this kernel's fdinfo carries, and records that "The B390 exposes host, device and
+shared USM but not system USM", by `sycl-ls --verbose` and `clinfo`'s "Shared System USM: n/a". This machine's
+`clinfo` of 17:36 answers the same.
+
+**Known speed on the B390: the project's own, on its machines** (`docs/architectures/qwen3.8.md`, `qwen4.md`,
+`docs/engines/sycl-llama.md`, `placement-b390.md`; GenAI 2026.2.1 to 2026.3.0 on a 64 GB Panther Lake box under
+Windows 11, unless said). Tokens a second: plain decode; the prompt pass. The other two columns are this machine's
+(`benchmarks.md`), measured on the GPTQ and B-Line packs with this repository's prompts: a placement, not a round.
+
+| Model | cascadia, published | the port, here | B-Line, here |
+|---|---|---|---|
+| Qwen3.8-27B | `ov-genai`, a fine-tune's int4 IR (Qwopus3.8-27B-Flash): 7.3 (96 tokens in 13.2 s, the prefill of a 19-token prompt counted); 425–527 to 16K tokens, 417 at 32K; `qwen35` in two stages: 6.2–6.4; `llama-server` SYCL on a 27B, under Windows: 6.3 resident, 0.4 streamed | 6.9–7.3; 9.4–31.5; 407–1,048 | 7.5–7.6; 9.2–37.8; 793–877 |
+| Qwen4-35B-A3B | no GPU path in its OpenVINO pin; `sparse-moe` on a Core Ultra 9 285H's CPU: 6.2–6.9, 17–18; `llama-server` on Vulkan, a pull request's figure (#218): 22.95, 552 over 5,103 tokens | 34–36; 39–168; 2,200–2,500 | 28.8–32.6; 40.7–68.9; 2,000–2,600 |
+| Muse-Glimmer-1.5-30B | none published | 7.6; 8.2–31.2; 458 | 7.6; 13.0–46.2; 831 |
+| Inkling-2-Mini | none published: its Inkling is the 975B model and Inkling-Small 276B | 23.1–24.9; 23.6–47.8; 1,241 | 18.2–18.7; 12.9–38.8; 562 |
+
+More of its B390 record. The same 27B int4 IR, its context swept from 1K to 256K tokens (recorded 2026-09-04):
+17.1 GB resident at 1K, 20.8 GB at 32K, about 43 GB at the peak of a 256K prefill; the prompt pass 425–527 tok/s to
+16K and 196 at 128K, decode 6.1–6.4 falling to 3.1. Qwen3.6-35B-A3B through `qwen35`: 19–20 tok/s. Through
+`llama-server` SYCL under Linux, Qwen2.5-7B-Instruct Q4_K_M: 10.4 tok/s resident (`llama-bench -n 64`), 1.19 with 17
+of 28 layers resident, 0.52 with every layer streamed; the 1.5B: 38.9. For a drafter on a B390 it publishes one
+changelog line ("default K=4 (sweet spot on Arc B390)") and no table. Its record of the card's faults: the `gemma4`
+engine "returns garbage on Arc B390" at the GPU plugin's default f16 and is right at `--ov-inference-precision f32`
+(2026-09-14); the plugin's batched-GEMV decode kernel "crashes the process" there (driver 32.0.101.8860, OpenVINO
+2026.3.1), which its Inkling backend sidesteps with a threshold of 0 and a padded second row; "Panther Lake is
+AVX2-only", so its CPU int4 kernels take their AVX2 paths there; and a tail-stage iGPU left idle between frames
+"loses ~30% decode to power-state sleep (RC6)", which a keep-alive inference every 50 ms recovers (#165, an Arc 140T
+over WiFi).
+
+**What running it would take:**
+
+- **The build:** on the CPU (2027-01-01). The stub build of its README, `cargo build --release -p cascadia` with Rust
+  1.101.0, compiles 196 crates in 1 min 45 s (17:56–17:58), warnings only (18 of 33 in `cascadia-engine-openvino`),
+  no error. CI's gate, `cargo test --workspace --all-targets`, 141 test binaries from 18:00 to 18:06: 2,236 tests
+  pass, 23 are ignored, none fails; a first run failed its five end-to-end tests because they need the debug binary
+  at `<source>/target/debug/cascadia`, which was not built. `cascadia 0.2.7` lists eight engines (its README says
+  seven); its `doctor` reads the toolchain; the mock engine on 127.0.0.1:8798 answered `/v1/models`, a plain and a
+  streamed completion. The build directory was put on disk (`~/.cache/cascadia-target`: 499 MB for the release
+  binary, 23 GB of debug test artifacts, removed after). The OpenVINO build (`--features openvino`) wants the GenAI
+  SDK `2026.5.1.0`, which is not on this machine, though `scripts/ov_sdk.py` fetches Intel's archive and checks its
+  sha256; g++ 12 or newer and an OpenCL loader, its other two wants, are here. The release bundle runs as it is. The
+  patched `llama-server`, three patches on llama.cpp `1692f9e50` (2026-08-14: weight streaming, router-aware expert
+  streaming, host buffers computed in place), builds with `scripts/build-llama-stream.sh` under the oneAPI `icpx`
+  that is here (2026.3): not attempted.
+- **Models: OpenVINO IR or GGUF, and neither is on disk.** `ov-genai` wants a whole-model INT4 IR: Intel's, under
+  the OpenVINO org on Hugging Face (`OpenVINO/Qwen3.8-27B-int4-ov`, whose tokenizer IRs were built with a 2026.4
+  nightly: created in 9 s by a 2026.5 nightly in their Python try, the table not re-measured on the `2026.5.1.0`
+  bundles, and served by an older shim after one `convert_tokenizer` command), or an export by `optimum-cli` or
+  `cascadia shard`, which need the Python stack (`doctor` here: "Export packages: missing").
+  `OpenVINO/Qwen4-35B-A3B-int4-ov` is 40.4 GB, and its model type, merged upstream on 2026-12-03, is not in the
+  pinned `2026.5.1.0`. `sycl-llama` wants GGUFs. For the models here that is a 16 GB IR or a GGUF to download;
+  nothing converted yet.
+- **Memory: on Linux cascadia reads no budget to size or cap a start.** The check that compares what WDDM lets a
+  process keep resident with what OpenVINO reports is Windows-only, and nothing in the CLI reads `meminfo`. The
+  engines take what OpenVINO allocates, and on this iGPU that is RAM: the 27B int4 IR held 17–25 GB to 128K tokens
+  above, so it fits this machine's caps (`memory.md`) by arithmetic, but nothing in cascadia holds a line, and below
+  the model's window only the API's body limit bounds a prompt (1 MiB, about 250K tokens of English).
+  `--mem-headroom` (0.9) belongs to `place` alone. `--elastic` is another idea: an `LD_PRELOAD` interposer that
+  serves allocations above `--elastic-min-mb` (1) from unlinked files, so the kernel can reclaim them ("4.4× less
+  committed RAM at −9% decode" in its measurement); it knows that a tmpfs `/tmp` gives no protection and moves to
+  `/var/tmp`, then `~/.cache` (here `TMPDIR` is unset, `/tmp` a tmpfs, and there is no swap); `ELASTIC_DIR` chooses.
+  On `sycl-llama` `--elastic` means `GGML_STREAM_WEIGHTS` with a resident budget in GiB (`--elastic-vram`), the one
+  weight cap on offer; on a UMA part its own finding is that "Streaming on UMA moves the model within one DRAM", at
+  about 2 GB/s: "a parking mode", 10.4 to 0.52 tok/s on the 7B.
+- **Stopping:** one `SIGTERM` or `SIGINT` is caught before the server starts ("shutdown signal received; running
+  graceful close"), open connections stop admitting requests, `runner.close()` runs under a timeout, the exit is 0:
+  read from `cascadia-cli/src/lib.rs` and seen at 18:00:01 on the mock engine, idle, gone in a second. With a
+  generation in flight the close waits for nothing (its test: "a SIGTERM exits 0 at once, with no grace"), and on
+  `sycl-llama` `close` kills the child: both cut GPU work, so the rule here stands, stop it idle; not tried in
+  flight.
+- **First start:** `--ov-cache-dir` is on by default (the compiled blobs); the 27B int4 IR loaded in about 60 s
+  through `ov-genai` on the B390, two `qwen35` stages in 41 s.
+- **Determinism:** not stated for its OpenVINO engines. Of `sycl-llama`'s MTP drafting it says "not proven
+  byte-identical to plain decode"; with oneDNN on, the text varied between the three runs of an arm in 5 of 8 arms.
+- **Known limits of its own:** `sycl-llama` is one stage and one request at a time, and its "KV cache is still
+  reserved against the full `-c` context on device"; `ov-genai` without `--cb` queues requests one at a time, and
+  "`--cb` is not a free win" (8 concurrent short prompts 3.6×, 8 concurrent 1,200-token prompts 0.6×, on a Lunar
+  Lake); "the HTTP API and inter-stage TCP relay are plaintext and unauthenticated"; `qwen35` is "Greedy-only,
+  batch=1"; "Placement is manual today."
+- **A launcher:** `cascadia run` binds `:8000` on every interface by default, a probe listener on `0.0.0.0:9100`
+  (`--listen`), and registers itself on mDNS, for which no switch was found: `--api 127.0.0.1:<port>` and
+  `--listen 127.0.0.1:<port>` close the first two (8000 and 9100 are free here, 8080 is taken). `--device` defaults
+  to `GPU` for `run` and to `CPU` for `worker`. `engine-running` lists `b70-serve`, `b70-decode` and
+  `xenithium-server`, so `cascadia` needs its name there, and `llama-server` under it for `sycl-llama`.
+
+**Against the two engines installed:** level with them on Qwen3.8-27B plain decode (7.3 against 6.9–7.6) and behind
+B-Line on the prompt pass (425–527 against 793–877), inside the port's range (407–1,048); no drafted figure to set
+against 9.2–37.8; no GPU path for Qwen4-35B-A3B today, and the one `llama-server` figure for it (22.95, 552) is
+behind both (28.8–36; 2,000–2,600); nothing native for Muse Glimmer or Inkling-2-Mini. Its `sycl-llama` is stock
+llama.cpp's SYCL backend under cascadia's API, with three patches that its own note finds buy nothing for serving on
+this card. What else it brings: pipeline parallelism over several machines, which one box cannot use; continuous
+batching; and a CPU engine for models of 276B parameters and up, sized for machines with hundreds of GB of RAM. Not a
+candidate to replace either engine, and for the GGUF-only models (the list in the arcint section) it is a stock
+`llama-server`, so lunatic-local, which names this card, stays ahead of it too. Worth keeping in view for what it
+learned on this very iGPU, that with no system USM the GPU cannot read page-cache pages, so streaming weights is a
+parking mode here; and for what it saw on another iGPU, that one left idle between frames drops into RC6 and loses
+decode to it.
+
+Evidence: clone at `/tmp/opencode/cascadia` (`a473621`, 2026-12-24), the bundle under `/tmp/opencode/cascadia-bundle/`,
+and the logs `/tmp/opencode/cascadia-{build,build-debug,test,test-e2e,stub,mock,mock-run,doctor-bundle}.log`. `/tmp` is
+a tmpfs here, so none of this is durable.
+
 ### marfrit/arcint (inspected 2027-01-01)
 
 An OpenAI-compatible server in C++ (Apache-2.0) around `libllama`: llama.cpp pinned at `74e7f44` (2026-12-03,
