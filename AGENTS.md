@@ -7,6 +7,10 @@ stay true by being checked against it again. [README.md](README.md) indexes them
 
 ## The notes
 
+- Consult them before acting, on every task. [README.md](README.md), "Documentation index", says which file holds
+  which subject, and much of what is asked for is measured, decided or refused there already.
+- An answer about this machine, its engines or its models rests on the notes or on a fresh reading, never on general
+  knowledge, and names the file and section (`engines.md`, "Memory rule on a B390").
 - A figure goes in only once it has been read from the machine, a log or a report; say when and where.
 - What was removed stays, marked as history with its date, as the xpu-serve, inferzero and XeMaya sections are.
 - Wrap at 120 characters. When a fact changes, `git grep` finds every file that states it; change them all.
