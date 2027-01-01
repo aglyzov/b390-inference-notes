@@ -947,6 +947,97 @@ binary and JIT-compiled for the actual GPU at startup); the CPU does the decode 
 AVX-VNNI, one worker per physical core). The author says the kernels were generated with AI
 tooling ("a mix of Fable and Sol"); the tree carries a numerical-validation workflow (Google
 FP64 reference, llama.cpp Vulkan baselines).
+### lunaroute/lunatic-local (inspected 2027-01-01)
+
+A single Rust binary that serves LLMs, vision, speech and "decisions" over HTTP (Apache-2.0, "Copyright
+2026 LunaRoute, Inc.": a hosted-inference company, whose service the README pitches). On Intel Arc it runs
+Vulkan through Mesa's ANV ("Xe2 and Xe3, including Panther Lake"), with kernels of its own for the die: SIMD32
+forced on the heavy `M=8` shaders, and int8 XMX cooperative-matrix GEMMs (`VK_KHR_cooperative_matrix`, the
+`8×16×32` `SINT8` shape; `crates/vk/src/device.rs`). It reads GGUF, twenty quant types from `IQ2_XS` to
+`Q8_0`, and NVFP4 GGUF; a few HF directories, on CUDA. It serves OpenAI Chat Completions and Responses,
+Anthropic Messages and `/v1/decisions`; prefix caching; KV snapshots saved at `SIGTERM` and restored at start;
+`--slots N` concurrent greedy decode on Linux Vulkan for Qwen4, Qwen3.x and Inkling; and a `proxy` mode that
+gives several models one address in `exclusive_pool` groups. First commit 2026-11-19. Read 2027-01-01 from a
+clone: 641 commits, 557 of them one author's; 35 tags, `v0.9.0` of 2026-12-30, 87 commits on 2026-12-31 alone;
+588,830 lines of Rust in 543 files and 88,709 lines of shaders in 165; 212 dated plan and spec documents under
+`docs/superpowers/`. By the GitHub API at 16:37: no issue was ever filed (0 open, 0 closed), 16 open and 100
+or more closed pull requests, 25 stars, 18 forks; the Linux `v0.9.0` archive shows 12 downloads. Not installed,
+and nothing of it run on the GPU.
+
+**The card, read without a model (2027-01-01).** `vulkaninfo` at 16:35, a driver query with no load: one
+device, `Intel(R) Arc(tm) B390 (PTL)`, Mesa 26.3.3 (`vulkan-intel 3:26.3.3-1`; the recipes measured on 26.2.5
+and 26.3.1), Vulkan 1.4.363, one heap of 50,124,165,120 B, 46.68 GiB, three quarters of the 62.24 GiB of RAM
+(their 32 GB machine reports 23.16 GiB, the same fraction), and every extension the Xe3 path keys on
+advertised: `VK_KHR_cooperative_matrix`, `VK_EXT_subgroup_size_control`, `VK_KHR_shader_float16_int8`,
+`VK_KHR_16bit_storage`, `VK_KHR_vulkan_memory_model`. `ttm.pages_limit` is 8,158,230 pages, 31.12 GiB, here:
+the default half of RAM, `-rw-r--r-- root root` under `/sys/module/ttm/parameters/`, nothing on the kernel
+command line. The project treats that limit as part of an Intel UMA recipe, since every B390 recipe raises it
+by hand (`ttm.pages_limit=5997757`, 22.9 GiB on a machine of 30.9 GiB, whose default of 15.43 GiB
+`crates/cli/src/budget.rs` names as `LIMIT_GIB`), while `probe` applies it to AMD cards only and plans an Intel
+iGPU against the heap ("ANV, Integrated UMA", `crates/cli/src/probe.rs`), not against `MemAvailable`. So
+`probe` would say 46.68 GiB here, and whether an allocation past 31.12 GiB succeeds on `xe` is not read. No
+GGUF is on disk (0 under `~/local/models`); 524 GB free on `/home`.
+
+**Known speed on the B390: the project's own, on another machine.** A Core Ultra X7 358H at 35 W PL1 with
+30.9 GiB of RAM, a 23.16 GiB Vulkan heap and Mesa 26.2.5 or 26.3.1, its GPU `8086:b082` (this one is
+`8086:B080`); the `*-arc-b390.md` recipes and `docs/BENCHMARKS.md`, read 2027-01-01. Tokens a second: plain
+decode, with its drafter, the prompt pass. Each range spans the prompts and builds of its recipe. The other two
+columns are this machine's (`benchmarks.md`; the port's Qwen3.8-27B is on 2.1.0), measured on the GPTQ and
+B-Line packs with this repository's prompts, not on GGUFs with theirs: a placement, not a round.
+
+| Model | lunatic-local, published | the port, here | B-Line, here |
+|---|---|---|---|
+| Qwen3.8-27B | 5.3–6.9; 8.8–11.2; 150–179 | 6.9–7.3; 9.4–31.5; 407–1,048 | 7.5–7.6; 9.2–37.8; 793–877 |
+| Qwen4-35B-A3B | 26–32; 36–48; 930–1,300 | 34–36; 39–168; 2,200–2,500 | 28.8–32.6; 40.7–68.9; 2,000–2,600 |
+| Muse-Glimmer-1.5-30B | 6.1–6.7; 14.6–18.2; 51–307 | 7.6; 8.2–31.2; 458 | 7.6; 13.0–46.2; 831 |
+| Inkling-2-Mini | 23.5; 25.7–34.5; none published | 23.1–24.9; 23.6–47.8; 1,241 | 18.2–18.7; 12.9–38.8; 562 |
+
+The prompt pass of the two engines on Inkling is on 34,000 ids. Their drafters are MTP for Qwen4 and Qwen3.8 (two
+tokens verified), DFlash-2 for Qwen4 and Muse Glimmer, DSpark for Inkling. Their counting prompts run far ahead of
+these ranges (Qwen4's `BurstEdit` 69–82, Muse at 40.6) and are left out. Qwen4 with its experts streamed from NVMe,
+their mode for a 15 GiB scope, decodes at 16–24 plain; a machine with 62 GiB would not stream a 4-bit file. Against
+the GGUF engines this machine has run (history, `benchmarks.md`), it is ahead on Qwen4: XeMaya and xpu-serve read a
+prompt at 325–350 and 750–790 tok/s, and decoded at 34–36 and 43–44 with a drafter.
+
+**What running it would take:**
+
+- **The binary:** the release archive `lunatic-local-v0.9.0-x86_64-unknown-linux-gnu.tar.gz`, 50.1 MB, sha256
+  `79b7d2f5a5da…` published beside it; glibc 2.35 or newer, `libvulkan` and the Intel ICD, both here
+  (`vulkan-icd-loader 1.4.370.0-1.1`); what else it needs is unread. `main` was dozens of commits past
+  `v0.9.0` on 2027-01-01. From source: `cargo build --release --bin lunatic-local`, whose build scripts
+  compile the `.comp` shaders with `glslc`.
+- **Models: GGUFs, and not one is on disk**; nothing the two engines read is a GGUF. Their recipes name:
+  `Qwen3.8-27B-UD-IQ4_XS.gguf` (sha256 `4b194b34ecec…`) or `ggml-org/Qwen3.8-27B-GGUF:Qwen3.8-27B-NVFP4.gguf` (17.66
+  GiB of weights) with `mtp-Qwen3.8-27B-Q8_0.gguf`; `unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS` (18.77 GiB) and its
+  `IQ4_NL` PLE shard (11.52 GB, read by `mmap`, nothing on the GPU) with `dflash-Qwen4-35B-A3B-Q4_K_M.gguf`;
+  `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (15.7 GiB) with `dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (1.8 GiB) and its
+  `mmproj`; `Inkling-2-Mini-UD-IQ4_XS.gguf` with `dspark-Inkling-2-Mini-Q8_0.gguf`. Some 65 GB for the three sizes the
+  recipes give, Inkling's aside; and on Linux the first load of each writes a `.qsc` sidecar beside it, a lossless
+  re-layout of the same weights, so count the disk twice.
+- **Memory:** `serve` has no flag of the `--max-vram-gb` kind (its usage text, `crates/cli/src/lib.rs`):
+  `--ctx`, `--slots` and `--moe-cache-mb` size the plan, `probe` and `info` are estimates ("Under pressure it
+  can omit extra history banks, an automatic drafter or a sibling vision projector", the README), and the
+  plan goes to the heap, 46.68 GiB here, with `ttm.pages_limit` below it unread.
+- **Stopping:** its `AGENTS.md`, "Clean Shutdown": one `SIGTERM`, "so GPU/UMA residency sets and sockets close
+  cleanly". In `crates/serve/src/http.rs` the handler writes a byte to a pipe; the accept loop then stops
+  accepting, takes the engine lock, saves the MoE profile and the KV snapshot, and returns. What a stream in
+  flight does then was not settled by reading: to be checked with a generation in flight, as B-Line's helper
+  was ("Stopping it" under B-Line), before the rule is trusted.
+- **Determinism:** "the Vulkan kernels are not run-to-run deterministic (cold prefill twice differs by ~0.25
+  max logit)" (`AGENTS.md`): a token-for-token comparison with the two engines will differ by design.
+- **A launcher:** port 8080 is its default and is taken here (`--port`); `engine-running` lists `b70-serve`,
+  `b70-decode` and `xenithium-server` by name, so a `lunatic-local serve` needs its name there, and the
+  launcher the check.
+
+**Against the two engines installed:** by its own figures, level with them plain on all four models; with a drafter
+one and a half to nearly five times behind on code; behind on the prompt pass, about half on Qwen4 and less on Muse
+Glimmer and Qwen3.8-27B; and ahead of every GGUF engine seen here. It is the first contender since B-Line that runs
+this card and all four models as shipped. A candidate for one measured round, Qwen3.8-27B first: the model served
+daily, one file of about 17 GiB, and a dense 27B is where a Vulkan engine can match plain.
+
+Evidence: clone at `/tmp/opencode/lunatic-local` (`42d14e9`, 2026-12-31 23:41 -0800), `vulkaninfo` output at
+`/tmp/opencode/vulkaninfo.txt`. `/tmp` is a tmpfs here, so neither is durable.
+
 
 **When inspected (2026-12-24) it was the only evaluated engine that officially supports the B390**; B-Line's own
 B390 support (the section above) was evaluated here three days later. `0xb080` is in the tested
