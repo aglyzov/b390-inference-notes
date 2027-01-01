@@ -9,9 +9,10 @@
 # head (mtp.safetensors: "DSpark") in the same folder. The engine keeps the
 # release's expert codes (NVFP4 and MXFP8), so its output is the release's.
 # The engine is the B390 port on branch b390-port-2.0 of
-# ~/local/src/intel-arc-inference-server (2.1.0 since 2027-01-01; b390-port keeps
+# ~/local/src/intel-arc-inference-server (2.2.0 since 2027-01-01, after 2.1.0 the same day; b390-port keeps
 # 1.15.0), built for this GPU (~/local/inference/port-b390-notes.md).
-# Not with a drafter on 2.1.0's build (since 2027-01-01): the drafter's tree-verify
+# Not with a drafter on the builds of 2.1.0 and 2.2.0 (since 2027-01-01; the eight kernels below are the
+# same binaries in both): the drafter's tree-verify
 # kernels (attention_rows_halves_*_TREE_PG2048) take 32 KB of scratch a thread where the
 # engine reserves 16 KB at load, and this machine's compute-runtime, 26.44, is before the
 # 26.48 that handles a scratch buffer growing mid-session: a page fault or wrong results.

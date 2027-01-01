@@ -15,7 +15,7 @@ Last updated: 2027-01-01.
   `vm.swappiness=150`
 - **oneAPI:** wrapper loads `/opt/intel/oneapi/setvars.sh`
 - **Engines, the two kept on this machine:**
-  - intel-arc-inference-server 2.1.0 (1.13.0 as it came; 1.15.0 from 2026-12-27 to 2026-12-30; 2.0.0 to
+  - intel-arc-inference-server 2.2.0 (1.13.0 as it came; 1.15.0 from 2026-12-27 to 2026-12-30; 2.0.0 and 2.1.0 to
     2027-01-01), ported to the B390 ("the port"): source and build in `~/local/src/intel-arc-inference-server/`
     (branch `b390-port-2.0`; `b390-port` keeps 1.15.0), launchers `~/local/bin/run-b70-qwen38`,
     `~/local/bin/run-b70-qwen4`, `~/local/bin/run-b70-muse` and `~/local/bin/run-b70-inkling`

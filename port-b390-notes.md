@@ -19,17 +19,25 @@ Started 2026-12-24. The summary for the knowledge base is in `engines.md`, secti
   `b390-port-before-rebase3` (`8034cf79`). All seven were removed on 2026-12-28 on your word, and with them the
   reflog entries and objects that carried the old address: the clone holds `b390-port` and `main` only. The
   sections below name those branches in the present tense of their day; the hashes are the record.
-- On 2.0.0 since 2026-12-30, and on 2.1.0 since 2027-01-01: the clone is on `b390-port-2.0`, the three commits, the
-  golden test's line and, since 15:52 on 2027-01-01, the page's figures, on upstream `bce73ee4` (2.1.0 and three
-  more) as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, `df2cfec5` ("The fourth rebase" and "The fifth rebase",
-  below), all on the fork as `b390-port-2.1` (the first four since 14:37, the fifth since 15:55) on your word. The
-  tips before are kept as local branches, `b390-port-2.0-7b112044` (`8f19d221`, not on the fork) and
+- On 2.0.0 since 2026-12-30, and on 2.1.0 from 13:56 on 2027-01-01: the clone was on `b390-port-2.0`, the three
+  commits, the golden test's line and, since 15:52 on 2027-01-01, the page's figures, on upstream `bce73ee4` (2.1.0 and
+  three more) as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, `df2cfec5` ("The fourth rebase" and "The fifth
+  rebase", below), all on the fork as `b390-port-2.1` (the first four since 14:37, the fifth since 15:55) on your word.
+  The tips before are kept as local branches, `b390-port-2.0-7b112044` (`8f19d221`, not on the fork) and
   `b390-port-2.0-cdf51dee` (`65eeef9a`, also the fork's `b390-port-2.0` since 18:35 on 2026-12-30 on your word;
-  `b390-port` keeps 1.15.0's there). `build/` holds `b0e9a8a3`'s binary since 14:03 on 2027-01-01, built as below, and
-  the GPU half of the fifth rebase ran on it. The sections of 2026-12-30 and -31 name their series in the present
-  tense of their day; the hashes are the record.
+  `b390-port` keeps 1.15.0's there). `build/` held `b0e9a8a3`'s binary from 14:03 on 2027-01-01, built as below, and
+  the GPU half of the fifth rebase ran on it.
+- On 2.2.0 since 16:54 on 2027-01-01: the clone is on `b390-port-2.0`, the three commits and the golden test's line,
+  the page's figures folded into the gate commit, on upstream `5772282f` (2.2.0) as `d6c1bac1`, `4730687b`,
+  `c20ae667`, `271e5a26` ("The sixth rebase", below), on the fork as `b390-port-2.2` since 17:39 on your word, a new
+  branch, where `b390-port-2.1` keeps the 2.1.0 series. The tip before is kept as the local branch
+  `b390-port-2.0-bce73ee4` (`df2cfec5`). `build/` holds `271e5a26`'s binary since 16:57 on 2027-01-01, built as
+  below; a quick subset of its GPU half ran on it (below), not the speeds. The sections above and below
+  name their series in the present tense of their day; the hashes are the record.
 - Build: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DB70_OCLOC_DEVICE=ptl-h`
-  (the tree wants `/usr/local/bin/g++-16.2` unless a compiler is named), then `ninja -C build -k 0`.
+  (the tree wants `/usr/local/bin/g++-16.2` unless a compiler is named), then `ninja -C build -k 0`. Keep
+  `HF_HOME=$HOME/local/models/hf-cache` in the environment for `ninja` too: it re-runs CMake by itself when a
+  `CMakeLists.txt` changes, and the configure resolves snapshot directories ("The sixth rebase", the slip).
   Re-run the `cmake` line with `HF_HOME=$HOME/local/models/hf-cache` in the environment once the model is there: the
   tests resolve the checkpoint's directory at configure time.
 - Needs Rust for the tokenizer (one crate, `tokenizers` 0.22.2): Arch's `rust` 1.100.1. The first build fetched
@@ -906,6 +914,105 @@ same three ways: `kCardModels` has no `0xB080`, `runs_build` checks the D270 alo
   `run-b70-muse` and `run-b70-qwen4` name `b390-port-2.0` and 2.1.0 since today; the Qwen3.8 one notes 2.1.0's plan
   under 40 (above); the Inkling one warns off its drafter on this build (the `scratch_size_test` bullet). The refusal
   path of each, with a copy of `sleep` named `b70-serve` (15:48): exit 1 in half a second, nothing started.
+
+## The sixth rebase, onto 2.2.0 (2027-01-01)
+
+Your word "meanwhile the intel-arc-inference-server got updated again. let's rebase our port". Upstream's `main` had
+moved by one commit since the fifth rebase, fetched at 16:51: `5772282f`, the tag `v2.2.0` (2027-01-01 12:31 +0100;
+454 files, +11931/-6842: Mistral 5 Nano reads pictures with `--vision on`, several in one chat and 16 requests with
+pictures at once; a short prompt and the next turn of a chat start while long prompts are read, "the first word comes
+after 1.2 s (50.1)" on Muse Glimmer 1.5 with two cards; a chat request without tools always answers in text). Four of
+the port's 30 files are among them: `README.md`, `docs/17-running-models.md`, `src/kernels/linear/CMakeLists.txt` and
+`tests/CMakeLists.txt`. The B390 is still refused there the same three ways: `kCardModels` has no `0xB080`,
+`runs_build` checks the D270 alone, and `Context::memory_bytes()` is `device_memory(dev_)`; there is no limit,
+`GPUReclaim` is named nowhere, and no line of the change names this card or an integrated GPU.
+
+- **The rebase** (16:52, a plain `git rebase origin/main`, rerere off): one conflict, in the first commit's hunk of
+  `tests/CMakeLists.txt`'s `B70_HOST_TESTS` list. 2.2.0 deleted `verify_attn_test` (its executable, its source
+  `tests/model/qwen38/verify_attn_test.cc` and its line in the list), and the port's `vram_limit_test` sits two names
+  beyond that line. Resolved as upstream's list plus the port's name; the other three files merged by themselves. The
+  tip before is kept as the local branch `b390-port-2.0-bce73ee4` (`df2cfec5`). `git range-diff bce73ee4..df2cfec5
+  origin/main..HEAD`: four commits `=`, the first `!` for that one context line; the port's added and removed lines
+  are the old series' by md5; 30 files, +637/-69 over `5772282f`.
+- **The fold**, as the fifth rebase left it (16:54): `df2cfec5`, the page's figures, into the gate commit by a fixup
+  (`git rebase -i` with one `fixup` line after the gate's). No conflict, since its lines of the page (114-118) and the
+  pool commit's (106-108) do not meet. Four commits now: `d6c1bac1` the limit, `4730687b` the gate (26 files, +443/-77,
+  with the 2.1.0 speeds in `docs/01-hardware.md`), `c20ae667` the pool and `271e5a26` the golden test's line; the
+  tree is the five-commit tip's (`11fb1dc9`), and the author dates are kept.
+- **Read where the hunks of both sides meet**, file by file: the README's B390 paragraph sits after the D270's line
+  (2.2.0 changed 76 lines of that file elsewhere); the two flag rows of `docs/17-running-models.md` are where they
+  were; the GRF rule still wraps `linear_prompt_int8_requant_L0` and `_L1` (2.2.0 changed a comment 130 lines below);
+  and nothing new reaches a card by a path the port changed: 2.2.0 adds no `memory_bytes()` call site and removes
+  none, `common/host_memory.h` gains an exception type (`HostShort`) and no reading, and `src/cli/CMakeLists.txt` is
+  untouched, so no executable is added.
+- **The build** (`build/`, kernels for `ptl-h`, `ninja -C build -k 0`, 16:55-17:01, on mains): 1,078 steps, exit 0,
+  342 s. Sixteen kernels compiled (2.2.0's media kernels, two of them new, and `scratch_spill`), each with "Build
+  succeeded." and no spill line; the other 8,390 came from the compile cache. 8,406 kernels in
+  `build/kernel_manifest.txt` (8,477 at 2.1.0): the prune step removed 73 of 2.1.0's two-card attention variants (47
+  `attention_step_walk_*` and 26 `attention_rows_*`, all `_T32_Q12KV2`, `M1` to `M8` and `M16`, dropped with
+  `verify_attn_test`), and 2.2.0 declares two media kernels; none of the port's and none of the eight
+  `attention_rows_halves_*` of `scratch_size_test` (their files are 14:00's, unbuilt). `build/`'s binary is the tip's
+  from 16:57:35; both usage texts name `--max-vram-gb` and "one Arc B390".
+- **A slip, put right**: the build re-ran CMake (2.2.0 changed `CMakeLists.txt`) with no `HF_HOME` in the environment,
+  against the rule in "Where". One trace: `B70_MISTRAL5_TEKKEN_JSON` of `build/CMakeCache.txt` resolved under
+  `~/.cache/huggingface`, the default cache. Neither that path nor the one before exists (the model is not here), so
+  nothing built or tested differs. `cmake -S . -B build` under `HF_HOME` at 17:02 put the line back; `ninja` then ran
+  the manifest's two steps and nothing else.
+- **Host tests in `build/`** (kernels on; 1,002 tests registered, 487 of them host; `pool_build.sh`, which exports
+  `HF_HOME`; 17:03-17:06 on mains, 221 s; `ctest/pool/host_main.log`): 466 passed, 21 skipped, none failed. The
+  skipped are 2.1.0's 21 (Mistral 5 Nano's thirteen, `tekken_test`, Flash-Next's five and two of d1's short kernels).
+  The port's four (`vram_limit_test`, `hardware_pair_test`, `pipeline_args_test`, `prefix_cache_size_test`) pass. The
+  34 more than 2.1.0's 453: the thirty `small*` tests, relabelled `host` in 2.2.0 (they link `libze_loader` and open
+  no GPU device: the engine's host side on the null driver; at 2.1.0 they ran in the GPU half's model-free suite),
+  five new (`host_plan_test`, `own_rounding_lint_test`, `pool_rows_test`, `small_family_lists_test`,
+  `small_family_mail_test`), seven renamed (`berghain_*` to `andermatt_*`), and `verify_attn_test` gone.
+- **The CI-equivalent** (a fresh `cmake-build-ci`, configured without the model cache, kernels off; 1,006 steps, 266 s,
+  17:06-17:11): host tests 443 registered, 408 passed, 35 skipped, none failed, 201 s (`ctest/pool/host_ci.log`); the
+  35 are 2.1.0's set. The suite's first run was cut at 440 of 443 by the session's ten-minute limit on a command
+  (`/tmp/opencode/host_ci-2.2-partial.log`), so it ran again whole, 17:13-17:16; `pool_build.sh` whole takes longer
+  than that limit on this tree.
+- **The GPU half's lists**, made from `build/`'s test list (`ctest --show-only=json-v1`): `ctest/v4/model-free.txt`,
+  every test not labelled host whose command names no snapshot, 224 names, the port's six first: the 245 of 2.1.0
+  less the thirty `small*` tests now host, plus `experts_routed_test` and `model_limits_refusal_10_test` to `_17_test`.
+  `ctest/v4/qwen38-one-card.txt` is the 19 of `ctest/v3`, all still registered.
+- **The launchers' headers** (comments only; `bash -n` clean on all four): `run-b70-qwen38`, `run-b70-inkling`,
+  `run-b70-muse` and `run-b70-qwen4` name `b390-port-2.0` and 2.2.0 since today, after 2.1.0 the same day; the Inkling
+  one's warning names the builds of 2.1.0 and 2.2.0, its eight kernels being the same binaries in both; the Qwen3.8
+  one records 2.2.0's plan under 40 beside 2.1.0's (`memory.md`, the checklist's item 4, too). The refusal path of
+  each, with a copy of `sleep` named `b70-serve` (after 17:06, the CI build running beside it): exit 1 in 0.7-1.1 s,
+  nothing started; again for the Qwen3.8 one after that edit: exit 1 in 0.6 s.
+- **The GPU half, a quick subset on your word** ("start the gpu tests (do a quick subset if possible). then update the
+  notes, commit and push both the notes and the port. update the issue comment"), on mains, 17:34-17:38:
+- **The port's six and `golden_server_test`** (`pool_gpu.sh`, `OUT=ctest/v4 BUDGET=1200 TIMEOUT=900 SAMPLE=2`;
+  17:34-17:36, 112 s; `ctest/v4/quick-suite.out`, `results.log`): `plannable_memory_test` (9.77 s),
+  `scratch_reserve_test`, `prefill_scratch_test`, `prefill_scratch_fp32_operands_test` and `launch_test` pass, and
+  `scratch_size_test` fails as at 2.1.0, on the same eight binaries
+  (`attention_rows_halves_M{8,16}_Q{24KV8,12KV4}_F[_KV8]_TREE_PG2048`, 32,768 B of scratch a thread against the
+  16,384 reserved; 5,882 binaries, 687 with scratch), whose source and `kScratchReserve` 2.2.0 does not touch and
+  whose files it did not rebuild. `golden_server_test` passes (98.63 s): the server 25.8 GB by the limit and a decoder
+  21.5 GB; prose, code and cjk with the prompt ids identical and 32/32 generated ids the decoder's. The lowest
+  `MemAvailable` 4.88 GiB, the highest `GPUActive` 45.62 GiB; no kernel fault line.
+- **The launcher check** (`run-b70-qwen38` with its defaults, `b390_launcher_check.sh`; 17:36-17:37 on mains;
+  `ctest/v4/launcher_check.out`): the card line "42.9 GB, of the host's memory, by the VRAM limit"; the plan as on
+  2.1.0 (weights 17.2 GB, KV 9.9, drafter 1.4, prefill scratch 11.6; 74 pages of 2048; the prefix cache 4.3 GB
+  pinned); the warning that `--prefix-cache-gb 4` takes more than the limit leaves (38.8 GiB of the 40 on the card);
+  `spec: auto -> dflash`, the drafts verified as one chain, as on 2.1.0. The host is left 5.74 GiB available with
+  the server idle (8.28 on 2.1.0: 21.22 GiB of the driver's pool was still held after the tests before), ready
+  after 23 s; one request, http 200; stopped on one SIGTERM, gone in 3 s; no fault line.
+- **The fault shape** (`restore_tail_served.sh`; 17:37-17:38; `ctest/v4/restore_tail.out`): ready in 27 s; A of
+  8,910 ids answered in 17 s (the prompt read at 534 t/s), B in 4 s, A2 of 8,610 with "restore restart 4096 of
+  8610" in 9 s; stopped on one SIGTERM; no fault line.
+- **Not run on 2.2.0:** the other 218 of the 224 model-free names, Qwen3.8's other 18, and the speeds. So the
+  page's figures and the speeds of `benchmarks.md` and `engines.md` stay 2.1.0's, as the comment on #38 says.
+- **Pushed** (17:39, on your word): the tip is on the fork as `b390-port-2.2`, a new branch, since the same name
+  would rewrite what is published; there `b390-port-2.1` stays at `df2cfec5`, `b390-port-2.0` at `65eeef9a` and
+  `b390-port` at `d5dc858e`.
+- **The comment on #38, edited in place** (17:39, on your word "update the issue comment"; the issue still had the
+  one comment and no answer): the text of 15:55 made the 2.2.0 state's, with a note at its head saying it was
+  edited: the four commits on `5772282f` and the fork's `b390-port-2.2`; both host counts; the subset on 2.2.0,
+  with `scratch_size_test` as at 2.1.0; and 2.1.0's whole GPU half kept below it for comparison, its speeds named as
+  the page's. The text in `/tmp/opencode/issue38-comment.md`,
+  https://github.com/urakozz/intel-arc-inference-server/issues/38#issuecomment-8279262828 (3,427 characters).
 
 ## Two of upstream's GPU tests fail on a B390 at 1.15.0 (2026-12-27)
 

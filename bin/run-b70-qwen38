@@ -11,9 +11,9 @@
 # B-Line serves from the same folder (~/local/inference/models.md): name it with MODEL= on a 1.15.0 build.
 # The DFlash 2 drafter is the one made from the stock model; every draft is verified, so the answers are
 # the model's.
-# The engine is the B390 port of ~/local/src/intel-arc-inference-server on branch b390-port-2.0 (2.1.0
-# since 2027-01-01, 2.0.0 from 2026-12-30; b390-port keeps 1.15.0), built for this GPU
-# (~/local/inference/port-b390-notes.md).
+# The engine is the B390 port of ~/local/src/intel-arc-inference-server on branch b390-port-2.0 (2.2.0
+# since 2027-01-01, after 2.1.0 the same day; 2.0.0 from 2026-12-30; b390-port keeps 1.15.0), built for this
+# GPU (~/local/inference/port-b390-notes.md).
 # Memory: the engine holds whatever the host has available when it starts -
 # nothing is kept back - within MAX_VRAM_GB if set, which bounds the video
 # memory it holds (on this GPU that is the host's RAM): weights, KV cache,
@@ -28,8 +28,10 @@
 # the server held about 46 GiB (45.2 GB on the card, a 4.3 GB prefix cache) and
 # left the host about 9 GiB (memory.md, the port's memory rule). Until 2026-12-28
 # the defaults were CTX=65536 with no limit and the cache on auto: about
-# 50 GiB of GPUActive, the host left about 8 GiB. On 2.1.0 (2027-01-01) the plan under 40 is the
-# same: 42.9 GB held, 11.6 GB of it scratch, the host left 8.28 GiB idle (ctest/v3/launcher_check.out).
+# 50 GiB of GPUActive, the host left about 8 GiB. On 2.1.0 and 2.2.0 (2027-01-01) the plan under
+# 40 is the same: 42.9 GB held, 11.6 GB of it scratch; the host was left 8.28 GiB idle on 2.1.0
+# (ctest/v3/launcher_check.out) and 5.74 GiB available on 2.2.0, with 21 GiB of the driver's pool
+# still held from the tests before (ctest/v4/launcher_check.out).
 # --vision on (since 2026-12-29): the checkpoint's own vision tower on card 0 (1.25 GB,
 # loaded in 3.3 s), so a chat request may carry images; its bytes come out of what the
 # cap leaves beside the context: the host is left 7.4-7.6 GiB. Checked with the engine's

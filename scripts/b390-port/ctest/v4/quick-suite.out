@@ -1,0 +1,19 @@
+start 2027-01-01 17:34:09
+=== 2027-01-01 17:34:10, on mains, battery 100%: b390-port-2.0 at 271e5a26, tree changes 0 ===
+before: MemAvailable 49.82 GiB, MemFree 36.98, GPUActive 1.87, pool 1.51, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 35564, thp-fallback 388327, kswapd-scanned 768218335, blocks8-9-10 6047 5962 2489
+plannable_memory_test: exit 0 after 10 s; 1/1 Test #65: plannable_memory_test ............   Passed    9.77 sec
+  after it: MemAvailable 45.99 GiB, MemFree 33.15, GPUActive 1.87, pool 5.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 35564, thp-fallback 388327, kswapd-scanned 768218335, blocks8-9-10 6047 5968 1511
+scratch_reserve_test: exit 0 after 0 s; 1/1 Test #64: scratch_reserve_test .............   Passed    0.08 sec
+  after it: MemAvailable 46.00 GiB, MemFree 33.16, GPUActive 1.87, pool 5.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 35564, thp-fallback 388327, kswapd-scanned 768218335, blocks8-9-10 6047 5969 1511
+prefill_scratch_test: exit 0 after 0 s; 1/1 Test #250: prefill_scratch_test .............   Passed    0.09 sec
+  after it: MemAvailable 46.01 GiB, MemFree 33.17, GPUActive 1.87, pool 5.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 35564, thp-fallback 388327, kswapd-scanned 768218335, blocks8-9-10 6047 5971 1511
+prefill_scratch_fp32_operands_test: exit 0 after 0 s; 1/1 Test #251: prefill_scratch_fp32_operands_test ...   Passed    0.05 sec
+  after it: MemAvailable 45.98 GiB, MemFree 33.14, GPUActive 1.87, pool 5.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 35564, thp-fallback 388327, kswapd-scanned 768218335, blocks8-9-10 6047 5969 1511
+launch_test: exit 0 after 0 s; 1/1 Test #63: launch_test ......................   Passed    0.05 sec
+  after it: MemAvailable 45.97 GiB, MemFree 33.13, GPUActive 1.87, pool 5.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 35564, thp-fallback 388327, kswapd-scanned 768218335, blocks8-9-10 6047 5968 1511
+scratch_size_test: exit 8 after 2 s; 1/1 Test #66: scratch_size_test ................***Failed    1.46 sec
+  after it: MemAvailable 45.98 GiB, MemFree 32.88, GPUActive 1.87, pool 5.20, stall avg10=0.00, servers 0, decoders 0, kswapd-runs 35564, thp-fallback 388327, kswapd-scanned 768218335, blocks8-9-10 6047 5968 1511
+golden_server_test: exit 0 after 98 s; 1/1 Test #300: golden_server_test ...............   Passed   98.63 sec
+  after it: MemAvailable 24.84 GiB, MemFree 24.45, GPUActive 1.81, pool 26.25, stall avg10=0.20, servers 0, decoders 0, kswapd-runs 38438, thp-fallback 401356, kswapd-scanned 776029633, blocks8-9-10 2497 3949 2329
+END 2027-01-01 17:36:01, battery 100%
+end 2027-01-01 17:36:01 rc=0

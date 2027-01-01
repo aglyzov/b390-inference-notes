@@ -340,13 +340,13 @@ CachyOS Linux machine; use XeMaya for the Maya quantisations instead.
 
 ## intel-arc-inference-server (B390 port, 2026-12-24)
 
-A from-scratch C++ LLM server with hand-written Level Zero kernels (OpenCL C compiled ahead of time with
-`ocloc`), by Jürgen Kozyrev. v1.13.0 when it came here, 1.15.0 from 2026-12-27, 2.0.0 from 2026-12-30 and 2.1.0 from
+A from-scratch C++ LLM server with hand-written Level Zero kernels (OpenCL C compiled ahead of time with `ocloc`), by
+Jürgen Kozyrev. v1.13.0 when it came here, 1.15.0 from 2026-12-27, 2.0.0 from 2026-12-30, 2.1.0 and 2.2.0 from
 2027-01-01, on its own branch; AGPL-3.0-only or commercial. It reads its own GPTQ safetensors exports, not GGUF. As
 shipped it refuses the B390: a device-id table, binaries for one die, and a memory plan for a card with VRAM of its
 own. It runs here on a branch of three commits and one line: over 1.15.0 until 2026-12-30 (`b390-port`, eight commits
-until the re-cut of 2026-12-25), and over 2.0.0 and 2.1.0 since (`b390-port-2.0`), built for this die. It reads, of
-the models on this machine, Qwen3.8-27B, Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini and the two d1 releases;
+until the re-cut of 2026-12-25), and over 2.0.0 to 2.2.0 since (`b390-port-2.0`), built for this die. It reads, of the
+models on this machine, Qwen3.8-27B, Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini and the two d1 releases;
 Qwen3.8-Flash-Next, which it also reads, is not here (`models.md`).
 
 - **Source and build:** `~/local/src/intel-arc-inference-server`, branch `b390-port` on upstream `87409661`
@@ -354,10 +354,11 @@ Qwen3.8-Flash-Next, which it also reads, is not here (`models.md`).
   `-DB70_OCLOC_DEVICE=ptl-h`. Rust is needed for the tokenizer (installed from Arch's `rust`). The commits, and what
   each one is needed for: `port-b390-notes.md`. Until the third rebase (2026-12-27) the base was `5941441`. Since
   2026-12-30 the clone is on `b390-port-2.0`, the same three commits, the golden test's line and the page's figures
-  over 2.0.0 and 2.1.0: on `cdf51dee` as `99fd2ef4`, `bf356b6f`, `f691637b`, `65eeef9a` (the fork's), and since
-  2027-01-01 on `bce73ee4` as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, `df2cfec5`, on the fork as
-  `b390-port-2.1` (since 14:37, the fifth since 15:55); `build/`'s binary is `b0e9a8a3`'s (`port-b390-notes.md`,
-  "The fourth rebase", "The rebase onto `7b112044`", "The fifth rebase"); `b390-port` keeps 1.15.0's.
+  over 2.0.0 to 2.2.0: on `cdf51dee` as `99fd2ef4`, `bf356b6f`, `f691637b`, `65eeef9a` (the fork's), since 2027-01-01
+  on `bce73ee4` as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, `df2cfec5` (the fork's `b390-port-2.1`, since 14:37
+  and 15:55), and since 2027-01-01 on `5772282f` (2.2.0) as `d6c1bac1`, `4730687b`, `c20ae667`, `271e5a26`, on the
+  fork as `b390-port-2.2` (since 17:39); `build/`'s binary is `271e5a26`'s (`port-b390-notes.md`, "The fourth rebase",
+  "The rebase onto `7b112044`", "The fifth rebase", "The sixth rebase"); `b390-port` keeps 1.15.0's.
 - **Programs:** `build/src/cli/b70-decode` (greedy from token ids, `--bench`, `--profile`) and
   `build/src/cli/b70-serve` (OpenAI- and Anthropic-compatible APIs, `--port 8000` by default).
 - **Models:** the project's Qwen3.8-27B export in `~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/`
@@ -406,6 +407,13 @@ Qwen3.8-Flash-Next, which it also reads, is not here (`models.md`).
   by `--ids` plain 6.9-7.3 tok/s, the MTP head 9.6-10.1 / 15.6-15.8 / 9.6, the DFlash 2 drafter 15.7 /
   31.0-31.5 / 9.4-9.7, the prompt pass 407-648 tokens/s in bf16 and 924-1,001 in int8 (`benchmarks.md`, "The port
   on 2.1.0 on this B390"); the launcher's plan as on 2.0.0, the host left 8.28 GiB idle; the fault shape holds.
+- **On 2.2.0 (2027-01-01, mains):** the host tests 487 of 487 (466 passed, 21 skipped, `HF_HOME` in the environment) and
+  443 of 443 in the CI build (408, 35); on the GPU a quick subset: the port's five tests pass, `scratch_size_test`
+  fails as at 2.1.0, and `golden_server_test` passes with the port's caps (the server 25.8 GB by the limit, a decoder
+  21.5 GB); the launcher's plan as on 2.1.0, the host left 5.74 GiB available idle; the fault shape holds. Not run on
+  2.2.0: the model-free suite, Qwen3.8's other tests and the speeds, so every speed and test count above is 2.1.0's.
+  On the fork as `b390-port-2.2` since 17:39; #38's comment edited to this state (`port-b390-notes.md`, "The sixth
+  rebase").
 - **Qwen4-35B-A3B: `~/local/bin/run-b70-qwen4`** (2026-12-27). The project's W4A16 GPTQ export (41 GB with its 21 GB
   n-gram table, read from the drive as each step needs it), `--parallel 1`, context 262,144 by default (`CTX=auto` for
   the largest that fits), `MAX_VRAM_GB=36` and `PREFIX=4` by default since 2026-12-29 (before: no cap, the cache on
@@ -939,14 +947,6 @@ says so in its first line. What it held is in `memory.md`.
 
 ## Engines evaluated and not installed
 
-### simoneiacomino/xenolith (inspected 2026-12-24)
-
-A pure-C inference engine for Intel iGPUs on Linux (MIT), first commit 2026-08-17, 59 commits,
-43 stars. The GPU does the prefill through Level Zero (five SPIR-V modules embedded in the
-binary and JIT-compiled for the actual GPU at startup); the CPU does the decode (AVX2 +
-AVX-VNNI, one worker per physical core). The author says the kernels were generated with AI
-tooling ("a mix of Fable and Sol"); the tree carries a numerical-validation workflow (Google
-FP64 reference, llama.cpp Vulkan baselines).
 ### lunaroute/lunatic-local (inspected 2027-01-01)
 
 A single Rust binary that serves LLMs, vision, speech and "decisions" over HTTP (Apache-2.0, "Copyright
@@ -1038,6 +1038,14 @@ daily, one file of about 17 GiB, and a dense 27B is where a Vulkan engine can ma
 Evidence: clone at `/tmp/opencode/lunatic-local` (`42d14e9`, 2026-12-31 23:41 -0800), `vulkaninfo` output at
 `/tmp/opencode/vulkaninfo.txt`. `/tmp` is a tmpfs here, so neither is durable.
 
+### simoneiacomino/xenolith (inspected 2026-12-24)
+
+A pure-C inference engine for Intel iGPUs on Linux (MIT), first commit 2026-08-17, 59 commits,
+43 stars. The GPU does the prefill through Level Zero (five SPIR-V modules embedded in the
+binary and JIT-compiled for the actual GPU at startup); the CPU does the decode (AVX2 +
+AVX-VNNI, one worker per physical core). The author says the kernels were generated with AI
+tooling ("a mix of Fable and Sol"); the tree carries a numerical-validation workflow (Google
+FP64 reference, llama.cpp Vulkan baselines).
 
 **When inspected (2026-12-24) it was the only evaluated engine that officially supports the B390**; B-Line's own
 B390 support (the section above) was evaluated here three days later. `0xb080` is in the tested
