@@ -947,6 +947,119 @@ says so in its first line. What it held is in `memory.md`.
 
 ## Engines evaluated and not installed
 
+### marfrit/arcint (inspected 2027-01-01)
+
+An OpenAI-compatible server in C++ (Apache-2.0) around `libllama`: llama.cpp pinned at `74e7f44` (2026-12-03,
+"model: qwen4") with a patch series of 440 files and 197,787 lines applied in byte order
+(`contrib/llama.cpp/apply-series.sh`): K-quant, i-quant, NVFP4 and MXFP4 GEMMs on the Intel XMX units through
+ggml's OpenCL backend, flash-attention ports, a paged KV, MTP, DFlash2 and DSpark drafting, a host-RAM expert
+cache for MoEs larger than a card. Its own 37,926 lines of source carry the HTTP surface, chat templates and
+dialects, tool calls, a loop guard, strict request fields, context checkpoints, vision (`--mmproj`), TTS and
+embeddings; companion packages serve stable-diffusion.cpp and whisper.cpp. In scope: "Intel Arc Pro B70/B60 on
+Linux"; a third party is mending the A770 (pull request 15). Nowhere does the tree name the B390, an Xe3 part or
+an integrated GPU. Repository made 2026-08-29; 2,837 commits on `main`, the clone's 2,482 from 2026-09-11 on
+2,472 one author's; `v2.0.1` of 2026-12-27 the last tag; 204 test files of 74,993 lines, twice the source. By
+the GitHub API (read 2027-01-01 about 17:35): 39 stars, 6 forks, 2 watchers, 15 issues and pull requests in all
+and 2 open, issue 14 and that pull request: Inkling-2-Mini in production on a B60 losing every draft to a 0 %
+DSpark acceptance until a restart (1.9.3, opened 2026-12-17). Not installed, and nothing of it run on the GPU.
+
+**The card, read without a model (2027-01-01, no engine running).** `clinfo` at 17:36: three platforms. The
+compute runtime's (`26.44.40734`), "Intel(R) OpenCL Graphics (integrated)": one GPU, `Intel(R) Arc(TM) B390 GPU`,
+Intel device id `0xb080`, `CL_DEVICE_GLOBAL_MEM_SIZE` 62,350,426,112 B (58.07 GiB, 93 % of the RAM),
+`CL_DEVICE_MAX_COMPUTE_UNITS` 96, and the extensions the patches name by string, all present:
+`cl_intel_subgroup_2d_block_io`, `cl_intel_subgroup_matrix_multiply_accumulate`, `cl_intel_subgroups_short`,
+`cl_intel_subgroup_local_block_io`, `cl_intel_required_subgroup_size`, `cl_intel_device_attribute_query`,
+`cl_khr_fp16`. oneAPI's ICD ("Intel(R) OpenCL"): the CPU alone. Mesa's `rusticl` (26.3.3): a second B390, "Mesa
+Intel(R) Arc(tm) B390 (PTL)", 62.24 GiB and a 1 GiB top allocation. So two GPUs are visible, and arcint refuses a
+start that chooses none (`src/exec/opencl_card_select.cpp`: "2 GPU devices are visible and no card was chosen"):
+`--device GPU.0` takes the first in the loader's order, the runtime's here; `--device B390` matches both and is
+refused.
+
+`DRM_XE_DEVICE_QUERY_MEM_REGIONS` on `/dev/dri/renderD128`, the ioctl of the patches' card probe, put to the
+driver by hand at 17:38: one region, class 0 (system), 66,832,220,160 B (62.24 GiB: all of RAM), 1,993,011,200 B
+used; no VRAM region. arcint would not get that far: its probe (`llama_device_card_memory`, patches `0160` and
+`0000-08`) first looks for this process's xe clients in `/proc/self/fdinfo` and keeps an entry only if it has a
+`drm-resident-vram0` line, and this kernel's (7.4) fdinfo lists the `-system`, `-gtt` and `-stolen` families and
+none of it. Either way the probe fails by its own rule ("A reply with no VRAM region is a failed query"), and the
+spill guard, which on a B60 or a B70 bounds a start by the driver's region total, here takes OpenCL's global size
+for the card: a budget of 58.07 GiB, over a warning of its own that the figure "is not the figure allocations come
+out of". With no client found, the guard's residency term stays 0, and the expert cache's slot loan, the KV memory
+it lends during a prefill, falls back to the buffer sum and OpenCL's figure (read from the patch, not run).
+
+**Known speed on the B60 and the B70: the project's own, on other machines** (the README, "Measured Speed", and
+`DESIGN.md`; runtime 26.27). Tokens a second: plain decode, with a drafter, the prompt pass. The other two columns
+are this machine's (`benchmarks.md`), measured on the GPTQ and B-Line packs with this repository's prompts, not on
+GGUFs with theirs: a placement, not a round.
+
+| Model | arcint, published | the port, here | B-Line, here |
+|---|---|---|---|
+| Qwen3.8-27B | 19.9 (B60); ~48 with MTP 5; 844 (pp512), 707 at 55k | 6.9–7.3; 9.4–31.5; 407–1,048 | 7.5–7.6; 9.2–37.8; 793–877 |
+| Qwen4-35B-A3B | 42.7–40.7 (B70, two arms of one gate, as served); none published | 34–36; 39–168; 2,200–2,500 | 28.8–32.6; 40.7–68.9; 2,000–2,600 |
+| Muse-Glimmer-1.5-30B | none published | 7.6; 8.2–31.2; 458 | 7.6; 13.0–46.2; 831 |
+| Inkling-2-Mini | 36.6 at depth 0 and 29.9 at 32k (B60; 45.3 and 39.0 on a B70); +22–28 % with DSpark; pp512 429–338 (B60) and 672–561 (B70), pp4096 1,171 (B60, the default-on paths) | 23.1–24.9; 23.6–47.8; 1,241 | 18.2–18.7; 12.9–38.8; 562 |
+
+Against stock SYCL on the same cards it is behind or level on dense decode (Qwen3.8-27B: 19.9 against 20.8;
+Qwen3.6-35B-A3B: 84.9 against 83.4; Llama 2 7B: 81.9 against 84.3) and ahead on the prompt pass (843.7 against
+613.9; 2,331.9 against 1,334.1; 4,413 against 933–1,891). Its kernels are at the memory roofline of those cards
+(issue 8: a Q8_0 matvec at 366–379 GB/s, "80–83 % of this card's HBM class"). Two users report. On a B70 (issue
+8, 1.8.0) Inkling's tg128 came out 30.9 / 31.0 / 32.1 at depth 0 / 4k / 32k against the README's 45.3 / 41.6 /
+39.0, "18–32 % below" and not attributed, the prompt pass at or above. On a B60 (issue 11, 1.8.3) Inkling IQ4_NL
+served at 37.7–43.3, and Unsloth's UD-Q4_K_XL dropped its NVFP4 experts to the CPU (14 t/s). The B390 is in none
+of these: the 2D K-quant tiles were searched on the B70 (`0xe223`) and are taken by device id there; a card it
+does not know, this one, keeps the defaults (`0132-opencl-g31-kq2d-tiles.patch`), with 96 compute units against
+their 256 and 160 to size its waves.
+
+**What running it would take:**
+
+- **The build:** the device-free stub build and its unit tests, run here on the CPU (2027-01-01, 17:37–17:40):
+  CMake 4.5.2 configures in 0.4 s, GCC 16.2.1 builds `arcint`, `arcint-test` and the rest with 10 warnings (7
+  `-Wmissing-field-initializers`) and no error; `ctest -L unit`: 34 of 34 pass in 52 s, the `tls` test skipped
+  (no `-DARCINT_TLS=ON`); `arcint --stub --port 8797` boots and `/props` names `2.0.1 (af83421583e4)`, GNU 16.2.1.
+  The serving build, llama.cpp at `74e7f44` with the 440 patches, was not attempted. Here already: `ocl-icd
+  2.3.5`, `intel-compute-runtime 26.44.40734` (the README measured 26.27 and notes that 26.35 holds ~341 MiB
+  more), `libdrm 2.4.134` with `/usr/include/drm/xe_drm.h`, which the card probe compiles against, and
+  `level-zero-headers 1.34.0`. Not installed as a package: `opencl-headers` (oneAPI's copy is under
+  `/opt/intel/oneapi/compiler/2026.3/include/CL/`; whether the build finds it is unread).
+- **Models: GGUFs, and not one is on disk** (0 under `~/local/models`; 521 GB free on `/home`): the README's
+  configurations are Qwen3.8-27B Q4_K_M, Inkling-2-Mini IQ4_NL (16.41 GiB, issue 8), Qwen4-35B-A3B Q4_K_M (its GGUF
+  must carry `attention.recurrent_layers` and `full_attention_interval`) and Muse Glimmer 1.5 30B; the files
+  lunatic-local's recipes name above are the same ones, about 65 GB.
+- **Memory: no cap below the guard's budget.** The budget on this card is OpenCL's 58.07 GiB (above): a start
+  accounting less than that passes, and the guard has no flag to lower the line. `--n-ctx` (0: the trained length,
+  at most 32,768), `--llama-kv`, `--llama-swa-window`, `--parallel` and the drafter size the plan;
+  `--llama-allow-spill <GiB>` only widens the rule, by a spill it asks the host's `MemAvailable` to cover above a
+  2 GiB floor. A launcher here would size the context by arithmetic to hold what the port's caps hold (`memory.md`).
+- **Stopping:** one `SIGTERM` or `SIGINT` sets the stop flag and "every request prepared while it is set carries it
+  into the backend, which ends at its next token or ubatch boundary" (`src/http/server.cpp`). So one signal, idle
+  or not: to be checked with a generation in flight before the rule is trusted.
+- **First start:** the runtime compiles the OpenCL kernels once, "~90 s on a B70 against ~14 s warm"
+  (`docs/docker.md`; the cache under `GGML_OPENCL_KERNEL_CACHE_DIR`).
+- **Determinism:** "The B60's run-to-run determinism on this engine is not measured" (`DESIGN.md`); its acceptance
+  gates compare the md5 of answers between two arms in one window.
+- **Known limits of its own:** named lanes (`--lane-ctx`) are refused at start, a slot-collision defect in its
+  paged KV (patch `0119`); Inkling 2 Mini needs a full GPU offload; the patch grows `ggml_tensor` by 64 bytes
+  (`GGML_MAX_SRC=20`, `GGML_MAX_OP_PARAMS=80`), so tools built against stock llama.cpp do not link with it.
+- **A launcher:** `--device GPU.0` (two GPUs are visible here), `--host 127.0.0.1` and port 8090 by default (8090
+  is free here, 8080 is taken); `engine-running` lists `b70-serve`, `b70-decode` and `xenithium-server` by name,
+  so `arcint` needs its name there and the launcher the check.
+
+**Against the two engines installed:** by its own figures, measured on cards with memory of their own, ahead of
+both on plain decode (19.9 against 6.9–7.6 on Qwen3.8-27B) and on their drafted figures (about 48 with MTP 5
+against 9.4–31.5 and 9.2–37.8); behind the port on the prompt pass where it publishes one (844 at pp512 against
+407–1,048; 429–338 against 1,241 on Inkling); silent on Muse Glimmer and on Qwen4's prompt pass. Its edge over
+stock llama.cpp is the prompt pass and the MoE and hybrid kernels, not dense decode, and all of it was measured on
+a B60 or a B70. What it has that neither has: the GGUF models neither reads (GPT-OSS 20B, Gemma 4 E4B, Mistral
+Small 3.2, Cydonia 24B in the `runs` tier), Qwen3.8-Flash-Next through a host-RAM expert cache, TTS and
+embeddings. A measured round on the four models is not worth 65 GB of GGUFs: lunatic-local, which names this card
+in its recipes, is ahead of it for that. The round worth having is a GGUF-only model, and for it the memory rule
+comes first: on this card arcint caps nothing below 58.07 GiB, and its expert cache and loan read a card this
+machine does not have.
+
+Evidence: clone at `/tmp/opencode/arcint` (`af83421`, 2026-12-27 02:41 +0100), `clinfo` output at
+`/tmp/opencode/clinfo.txt` and `clinfo-raw.txt`, the region query's source and output under
+`/tmp/opencode/xe-query/`, the stub build's logs at `/tmp/opencode/arcint-{cmake,build,ctest,stub}.log` and its
+tree at `/tmp/opencode/arcint-build/`. `/tmp` is a tmpfs here, so none of this is durable.
+
 ### lunaroute/lunatic-local (inspected 2027-01-01)
 
 A single Rust binary that serves LLMs, vision, speech and "decisions" over HTTP (Apache-2.0, "Copyright
