@@ -9,6 +9,7 @@ export HF_HOME=$HOME/local/models/hf-cache
 snap=$(grep -E '^B70_TEST_SNAPSHOT' build/CMakeCache.txt | cut -d= -f2-)
 LENGTHS=${LENGTHS:-512,2048,4096}
 N=${N:-128}
+ARGS=${ARGS:-}   # the bench runs' extra arguments: "--max-len 40000 --max-vram-gb 40" for the 32,000-token rows
 mem() { awk '/^MemAvailable:/ { printf "MemAvailable %.1f", $2 / 1048576 } /^GPUReclaim:/ { printf ", pool %.1f GiB", $2 / 1048576 }' /proc/meminfo; }
 run() {
   local name=$1; shift
@@ -21,8 +22,8 @@ run() {
   [ "$rc" = 0 ] || tail -3 "$O/$name.err" | cut -c1-170
 }
 echo "=== $(date '+%F %T'): $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD); before it $(mem) ==="
-run bf16 --bench --prefill-length "$LENGTHS"
-run int8 --bench --prefill-length "$LENGTHS" --prefill-backend l0-int8
+run bf16 --bench --prefill-length "$LENGTHS" $ARGS
+run int8 --bench --prefill-length "$LENGTHS" --prefill-backend l0-int8 $ARGS
 run ids --ids tests/golden/prompts/prose.ids --n "$N"   # 2.0.0: no --prefill, the prompt pass is the only path
 for n in bf16 int8; do echo "--- $n, the rows on stdout ---"; cut -c1-240 "$O/$n.out"; done
 echo "--- ids ---"; grep -E '^prefill:|^generate:' "$O/ids.err" | cut -c1-160; echo "ids on stdout: $(wc -l < "$O/ids.out")"

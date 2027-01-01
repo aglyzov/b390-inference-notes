@@ -19,9 +19,13 @@ Started 2026-12-24. The summary for the knowledge base is in `engines.md`, secti
   `b390-port-before-rebase3` (`8034cf79`). All seven were removed on 2026-12-28 on your word, and with them the
   reflog entries and objects that carried the old address: the clone holds `b390-port` and `main` only. The
   sections below name those branches in the present tense of their day; the hashes are the record.
-- On 2.0.0, since 2026-12-30: the clone is on `b390-port-2.0`, the same three commits (`99fd2ef4`, `bf356b6f`,
-  `f691637b`) on upstream `cdf51dee` and `65eeef9a`, the golden test's line ("The fourth rebase", below); on the
-  fork as `b390-port-2.0` since 18:35 on your word, `b390-port` keeping 1.15.0's there. Built as below.
+- On 2.0.0 since 2026-12-30, and on 2.1.0 since 2027-01-01: the clone is on `b390-port-2.0`, the three commits and the
+  golden test's line, on upstream `bce73ee4` (2.1.0 and three more) as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`
+  ("The fourth rebase" and "The fifth rebase", below), on the fork as `b390-port-2.1` since 14:37 on 2027-01-01 on your
+  word. The tips before are kept as local branches, `b390-port-2.0-7b112044` (`8f19d221`, not on the fork) and
+  `b390-port-2.0-cdf51dee` (`65eeef9a`, also the fork's `b390-port-2.0` since 18:35 on 2026-12-30 on your word;
+  `b390-port` keeps 1.15.0's there). `build/` holds `b0e9a8a3`'s binary since 14:03 on 2027-01-01, built as below. The
+  sections of 2026-12-30 and -31 name their series in the present tense of their day; the hashes are the record.
 - Build: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DB70_OCLOC_DEVICE=ptl-h`
   (the tree wants `/usr/local/bin/g++-16.2` unless a compiler is named), then `ninja -C build -k 0`.
   Re-run the `cmake` line with `HF_HOME=$HOME/local/models/hf-cache` in the environment once the model is there: the
@@ -687,6 +691,142 @@ on the dangling
   limit (11.63 GB of it prefill scratch), the host left 9.31 GiB idle against 5.30 at 48, one request, one SIGTERM
   in 4 s, no fault line. Its refusal path again with a copy of `sleep` named `b70-serve`: exit 1 at once.
 
+## The rebase onto `7b112044`, and the pull request's preparation (2026-12-31 and 2027-01-01)
+
+Your word "are we confident enough in our port to open a pull request upstream?", then on the answer ("the code is close
+to ready; the opening is not"): "let's do N2 first, then N1". N2 is this section: the branch on upstream's `main` of the
+day, proven there as CI proves a branch, its texts true to 2.0.0. N1 is the comment on #38, at the end.
+
+- **What the answer rested on** (read 01:5x from the clone and GitHub's API): the port's own lines, +636/-69 in 30
+  files with their tests, every change to shared code behind `is_b390` or behind "no limit given" but the build check
+  `Module::load`, which `runs_build` makes a no-op outside the D270 and the B390 (`hardware_pair_test`'s pairs); issue
+  #38 open since 2026-12-25 19:45 UTC with no comment and never updated, while between 12-30 and 12-31 the maintainer
+  merged five PRs (#40, #44, #45, #50, #58) and closed two (#49; #52, +6147 lines, as going "in a different direction
+  than the project"); `CONTRIBUTING.md`: an issue first for anything larger than a small fix; `CLA.md`: a grant of
+  rights, irrevocable and covering the commercial licence, before any outside pull request is merged.
+- **Upstream had moved** since the fourth rebase: eight commits from `cdf51dee` to `7b112044` (2026-12-30 and -31; 19
+  files, +553/-81), the scheduler's full-pool fixes (#40, #44, #50) and four of the host tests' timing. Two touch files
+  the port touches, `docs/17-running-models.md` and `tests/CMakeLists.txt`, in other hunks. The B390 is still not named
+  there (`git grep -i b390 origin/main -- src tests`: nothing), nor is any limit.
+- **Upstream moved again** while the machine slept: four commits to `bce73ee4` (the tag `v2.1.0` at `45e18b67`,
+  2026-12-31 04:56, then three; 526 files, +19830/-5188, 11 of the port's 30 files among them); the B390 is still
+  not named there and there is no limit. `git merge-tree` merges the tip onto it without a conflict; not rebased, not
+  built: the fifth rebase is for the day the pull request opens, on whichever `main` is that day's.
+- **The rebase** (02:00:54, a plain `git rebase origin/main`, rerere off): no conflict. `git range-diff
+  cdf51dee..65eeef9a origin/main..HEAD` found the four patches `=`, and the port's added and removed lines were the old
+  series' by md5. The old tip is kept as the local branch `b390-port-2.0-cdf51dee` (`65eeef9a`): what the fork has, what
+  was measured on the GPU and what `build/` holds.
+- **The messages, true to 2.0.0.** The three port commits' messages were 1.15.0's, carried through the third and the
+  fourth rebase: the gate's named `l0::held_memory`, locked host memory, `MuseEngine::prepare_prefill` and the Muse
+  measurement that went with the last; the limit's named `cli::one_card_too_small`, gone since 1.15.0; the pool's said
+  the golden test passes, which on 2.0.0 it does only once its decoder line has lost `--prefill`. Reworded to what the
+  commits hold (`/tmp/opencode/pr-7b112044/msg1-4.txt`, applied by an `editor.sh` in a `reword` rebase), each claim read
+  against the patch: `l0::Context::held_bytes`, `cli::serve::prefix_cache` in `cli/serve_memory.cc`,
+  `linear_prompt_int8_colmax` in `linear_prompt_int8_requant_L0` and `_L1`, `drafter_candidate_stage1` as the test's
+  old kernel and the rule that builds the new one, `MqbServed::warm` (`src/mqb/serve/mqb_serve.cc:314`, the cache at
+  360), what `hardware_pair_test` and `pipeline_args_test` cover. No message quotes a speed.
+- **The hardware page** (`docs/01-hardware.md`, the B390 section, in the gate commit): its speeds were 1.15.0's and one
+  sentence was never measured on 2.0.0. Now, from the 2.0.0 logs under `scripts/b390-port/ctest/v2/` (2026-12-30,
+  mains): plain 7.1, 7.0 and 6.9-7.2 tokens/s on prose, code and cjk (`t19/*.err`, two passes: 7.11/7.07, 6.96/6.98,
+  6.88/7.23); the MTP head 9.5-10.0, 15.5-16.0 and 9.3-9.5 (9.53/10.04, 15.52/16.04, 9.34/9.48); the DFlash 2 drafter
+  14.9, 29.6-33.1 and 8.6-8.9 (14.87/14.90, 33.07/29.56, 8.91/8.60); the prompt pass 400, 591 and 523 tokens/s bf16 and
+  905, 1,079 and 955 int8 at 2,048, 8,000 and 32,000 tokens (`t20-2k8k32k/*.out`: 399.84, 590.97, 522.58; 905.19,
+  1,079.49, 955.31). The 512 and 4,096-token figures are gone (the 512 row carried the first prompt's kernel builds on
+  2.0.0; `benchmarks.md`), and "at a 64k context and no limit the server holds about 45 GiB and leaves such a host about
+  8 GiB" gives way to what the launcher's checks read on 2.0.0: under `--max-vram-gb 40` the host is left 9.31 GiB with
+  the server idle, 5.30 under 48 (`launcher_check_40.out`, `launcher_check.out`).
+- **The series now:** `9cafd077` the limit, `7093b5d5` the gate (with the page), `ef88e279` the pool, `8f19d221` the
+  golden test's line; 30 files, +637/-69 over `7b112044`. Outside `docs/01-hardware.md` the new tip against the old one
+  is upstream's eight commits, added and removed line for line.
+- **Host tests on the tip**, as CI builds it: a fresh `cmake-build-ci/`, configured without the model cache as CI's
+  runner is, kernels off, no GPU (`cmake --build --target host_tests -j`, `ctest -L host -j8`; on battery, the governor
+  `powersave`; `/tmp/opencode/host-7b112044.log`): 375 registered, 357 passed, 18 skipped, none failed, in 210 s,
+  02:17 on 2026-12-31 to 13:46 on 2027-01-01. The lid closed at 02:20 and the machine slept to 13:41 in between; the
+  build's own clock is 279 s for 935 steps.
+- **A first run, in the old `cmake-build-ci`** (its cache of 2026-12-27 knew the model cache): 376 registered, 365
+  passed, 10 skipped, and `inkling2_family_test` aborted, 222 s (`/tmp/opencode/*-7b112044-staledir.log`, kept): it had
+  its snapshot, ran on the null driver and threw "cannot open kernel binary: .../kernels/support_scratch_reserve.bin",
+  which a kernels-off build has none of. The branch touches nothing on that path (Inkling's code, `Module::load`'s
+  opening of the file, `reserve_scratch`, the launcher), and why the test's `SKIP_REGULAR_EXPRESSION` ("cannot open
+  kernel binary") did not take it was not looked into. In the fresh directory the snapshot is not known and the test
+  skips at once, as on CI. The old directory was removed for the run above; 935 steps remake it.
+- **Not run on the tip on the GPU:** anything; the GPU counts of "The fourth rebase" are `65eeef9a`'s. What the eight
+  commits under them change on the card (the scheduler's full pool, the prefix cache's giving pages back) is unmeasured
+  here.
+- **Not pushed.** The fork's `b390-port-2.0` is still `65eeef9a`: publishing the rebased tip rewrites a branch that is
+  published, which waits for your word and your choice of name (the same, or a new one).
+- **`build/` is `65eeef9a`'s** binary still (base `cdf51dee`, the one the launcher checks and the speeds below were read
+  from), untouched; the tip was built kernels off only. A `ninja -C build` on the clone builds the tip, which no GPU
+  test has run.
+- **`wait_rounds_test` on 2.0.0**, read from its log for the comment: of 264 two-card wait kernels launched alone on
+  this GPU, 40 are "TOO LONG" at the engines' rounds and 5 "TOO SHORT"; the "24 ... over their bound" of the 1.15.0
+  entry is that day's count.
+- **The plan** (`plan-upstream-pr.md`, kept out): a state block of 2027-01-01; T11, the pull request's "what ran"
+  section, written for 2.0.0 there; T9 (where the speeds belong) and T14-T16 (open it, the grant, watch CI) wait for
+  the maintainer.
+- **N1, the comment on #38** (13:48 on 2027-01-01, under your account, on your word "then N1"; re-read first: still no
+  comment on it): the branch on 2.0.0 and on the fork, the rebase onto `7b112044` with the host tests on that tip, the
+  trial merge onto `bce73ee4` unbuilt, the GPU counts with `prompt_order_test` and `wait_rounds_test` as upstream's own
+  on this die and the drafter's one failure, and the question of one pull request or two; the text in
+  `/tmp/opencode/issue38-comment.md`,
+  https://github.com/urakozz/intel-arc-inference-server/issues/38#issuecomment-8279262828. A slip on the way: the first
+  attempt's shell line had a quoting error and ran nothing (the comment count was read before and after). The answer:
+  not in at 13:49.
+## The fifth rebase, onto 2.1.0 (2027-01-01)
+
+Your word "the upstream has moved on, let's rebase and update everything once more" (13:56). Upstream's `main` had moved
+by four commits since the rebase onto `7b112044`: `45e18b67`, the tag `v2.1.0` (2026-12-31 04:56; 468 files,
++14585/-5017: Mistral 5 Nano on two cards, Muse Glimmer 1.5 writing up to 12 % faster, the newest request waiting
+when the cards are full, Inkling 2 Mini the same alone and beside others, `--prefix-cache-disk` storing a long chat
+to its end when the RAM is full of idle ones, "a setup that cannot run says which one can"), `84201087` (#59, Berghain:
+a short prompt no longer waits for the burst of long ones), `7fc8e812` (README and docs) and `bce73ee4` (#60, Mistral 5
+Nano reads images); 526 files, +19830/-5188 in all, 11 of the port's 30 among them. The B390 is still refused there the
+same three ways: `kCardModels` has no `0xB080`, `runs_build` checks the D270 alone, and `Context::memory_bytes()` is
+`device_memory(dev_)`; there is no limit, and `GPUReclaim` is named nowhere.
+
+- **On the power, your choice** (asked before the GPU half: 60 %, `powersave`): "wait for mains". Mains came during the
+  builds, after 13:58 and before 14:14.
+- **The rebase** (13:58, a plain `git rebase origin/main`, rerere off): no conflict. `git range-diff
+  7b112044..8f19d221 origin/main..HEAD`: three commits `=`, the first `!` for one context header alone (`hardware_gate`
+  lost its `Parallel asked`); the port's added and removed lines are the old series' by md5. The tip before is kept as
+  the local branch `b390-port-2.0-7b112044` (`8f19d221`). The series: `518d23bc` the limit, `2711c22b` the gate,
+  `27e8a717` the pool, `b0e9a8a3` the golden test's line; 30 files, +637/-69 over `bce73ee4`. Read where the hunks of
+  both sides meet, file by file: the B390 section still ends before "Two and four cards" (whose paragraph upstream
+  reworded), the GRF rule still wraps `linear_prompt_int8_requant_L0` and `_L1` (upstream added
+  `linear_rows_int8_int4_offset_M16` and an int4 form elsewhere in that file), the usage lines, the docs rows and the
+  test registrations are as they were, and `golden_server_test` is untouched upstream, so it still needs the fourth
+  commit. Nothing re-homed.
+- **The build** (`build/`, kernels for `ptl-h`, `ninja -C build -k 0`, 13:58-14:03, its first minutes on battery): 1,291
+  steps, exit 0, 326 s; the compiler's log has spill lines in 62 kernel builds (a line an attempt, as at 2.0.0; the
+  census is `prefill_scratch_test`'s, in the GPU half); 8,477 kernels in `build/kernel_manifest.txt` (8,468 at 2.0.0).
+  `build/`'s binary is the tip's from 14:03 on.
+- **Host tests in `build/`** (kernels on; 989 tests registered, 453 of them host; `-j8`): the first run, 14:03-14:07 on
+  battery and without `HF_HOME` in the environment: 415 passed, 26 skipped, 12 failed, 243 s. The twelve are 2.1.0's
+  new `family_plan_{qwen38,qwen4}_drafter{1,2,3}_test` and `family_rows_{qwen38,qwen4}_N[_own]_test`, each "model not in
+  local HF cache" under `/home/smart/.cache/huggingface`, the default cache: they resolve their drafter by repo id at
+  run time. Rerun with `HF_HOME=$HOME/local/models/hf-cache`, as `pool_gpu.sh` exports: 12 of 12
+  (`/tmp/opencode/host-2.1-rerun12.log`). Then the whole suite with it, on mains (14:15-14:18): 432 passed, 21 skipped,
+  none failed, of 453, in 198 s (`/tmp/opencode/host-2.1-hfhome.log`). The 21 skipped need models not here: Mistral 5
+  Nano's thirteen and `tekken_test`, Flash-Next's five, two of d1's short kernels. So this tree's host tests want
+  `HF_HOME` in the environment, as the launcher has it, or the drafter tests look in the default cache and abort.
+- **The CI-equivalent** (a fresh `cmake-build-ci`, configured without the model cache, kernels off; 978 steps, 233 s,
+  14:07-14:11): host tests 409 registered, 374 passed, 35 skipped, none failed, 174 s
+  (`/tmp/opencode/ctest-ci-2.1.log`). The day before it was 375 and 357: 2.1.0 adds host tests that need no model.
+- **The GPU half's lists**, made from `build/`'s test list (`ctest --show-only=json-v1`; `json` alone is refused by
+  CMake 4.5): `ctest/v3/model-free.txt`, every test not labelled host whose command names no snapshot, 245 names, the
+  port's six first (221 the day before; the 24 new are 15 of Mistral 5 Nano's, 4 of Flash-Next's, and
+  `drafter_rows_kernels_test`, `inkling2_halves_test`, `model_limits_refusal_8_test`, `model_limits_refusal_9_test` and
+  `muse_rows_int8_test`), none of the old gone. Qwen3.8's one-card list is the 19 of `ctest/v2/qwen38-one-card.txt`, all
+  still registered.
+- **`t20_speeds.sh` takes `ARGS=`** since today: the bench runs' extra arguments, `--max-len 40000 --max-vram-gb 40`
+  for the 32,000-token rows, which the 2k8k32k run of 2026-12-30 had no way to pass.
+- **The other session's file**, `image-generation.md`, changed under way (14:01, research only): not touched.
+- **Pushed** (14:37, on your word "commit and push"): the tip is on the fork as `b390-port-2.1`, a new branch, since
+  a push under `b390-port-2.0` would rewrite what is published; there `b390-port-2.0` stays at `65eeef9a` and
+  `b390-port` at `d5dc858e`.
+- **The GPU half**, on your word "Go now, all of it" (the model-free suite from 14:20:30), on
+  mains: under way when this was committed (the model-free suite first, then Qwen3.8's 19, the launcher check, the
+  fault shape and the speeds); its results follow in this section.
 ## Two of upstream's GPU tests fail on a B390 at 1.15.0 (2026-12-27)
 
 Neither file is touched by the branch.

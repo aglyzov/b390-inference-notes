@@ -1,7 +1,7 @@
 # Intel Arc B390 local inference notes
 
 Working notes from installing, tuning, and benchmarking local LLM inference on this machine.
-Last updated: 2026-12-30.
+Last updated: 2027-01-01.
 
 ## Machine and stack
 
@@ -15,9 +15,9 @@ Last updated: 2026-12-30.
   `vm.swappiness=150`
 - **oneAPI:** wrapper loads `/opt/intel/oneapi/setvars.sh`
 - **Engines, the two kept on this machine:**
-  - intel-arc-inference-server 2.0.0 (1.13.0 as it came; 1.15.0 from 2026-12-27 to 2026-12-30), ported to the B390
-    ("the port"): source and build in `~/local/src/intel-arc-inference-server/` (branch `b390-port-2.0`; `b390-port`
-    keeps 1.15.0), launchers `~/local/bin/run-b70-qwen38`,
+  - intel-arc-inference-server 2.1.0 (1.13.0 as it came; 1.15.0 from 2026-12-27 to 2026-12-30; 2.0.0 to
+    2027-01-01), ported to the B390 ("the port"): source and build in `~/local/src/intel-arc-inference-server/`
+    (branch `b390-port-2.0`; `b390-port` keeps 1.15.0), launchers `~/local/bin/run-b70-qwen38`,
     `~/local/bin/run-b70-qwen4`, `~/local/bin/run-b70-muse` and `~/local/bin/run-b70-inkling`
   - B-Line v1.5.13.2 as the package `b-line-ptl-h-git` since 2026-12-29 (`/usr/bin/xenithium-server`, built from
      upstream `main`: `engines.md`, "As pacman packages"; the clone `~/local/src/b-line/` removed 2026-12-30);

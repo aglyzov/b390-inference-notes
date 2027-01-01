@@ -1,6 +1,6 @@
 # Engines, launchers, and source findings
 
-Last updated: 2026-12-29.
+Last updated: 2027-01-01.
 
 > **2026-12-28: xpu-serve, inferzero and XeMaya were removed** at the user's request, with their sources, installs,
 > caches, launchers and the models only they read (every GGUF). Only the port (intel-arc-inference-server) and B-Line
@@ -341,21 +341,23 @@ CachyOS Linux machine; use XeMaya for the Maya quantisations instead.
 ## intel-arc-inference-server (B390 port, 2026-12-24)
 
 A from-scratch C++ LLM server with hand-written Level Zero kernels (OpenCL C compiled ahead of time with
-`ocloc`), by Jürgen Kozyrev. v1.13.0 when it came here, 1.15.0 from 2026-12-27, 2.0.0 since 2026-12-30 on its own
-branch; AGPL-3.0-only or commercial. It reads its own GPTQ safetensors exports, not GGUF. As shipped it refuses the
-B390: a device-id table, binaries for one die, and a memory plan for a card with VRAM of its own. It runs here on a
-branch of three commits: over 1.15.0 until 2026-12-30 (`b390-port`, eight commits until the re-cut of 2026-12-25),
-and over 2.0.0 since (`b390-port-2.0`), built for this die. It reads, of the models on this machine, Qwen3.8-27B,
-Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini and the two d1 releases; Qwen3.8-Flash-Next, which it also reads, is
-not here (`models.md`).
+`ocloc`), by Jürgen Kozyrev. v1.13.0 when it came here, 1.15.0 from 2026-12-27, 2.0.0 from 2026-12-30 and 2.1.0 from
+2027-01-01, on its own branch; AGPL-3.0-only or commercial. It reads its own GPTQ safetensors exports, not GGUF. As
+shipped it refuses the B390: a device-id table, binaries for one die, and a memory plan for a card with VRAM of its
+own. It runs here on a branch of three commits and one line: over 1.15.0 until 2026-12-30 (`b390-port`, eight commits
+until the re-cut of 2026-12-25), and over 2.0.0 and 2.1.0 since (`b390-port-2.0`), built for this die. It reads, of
+the models on this machine, Qwen3.8-27B, Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini and the two d1 releases;
+Qwen3.8-Flash-Next, which it also reads, is not here (`models.md`).
 
 - **Source and build:** `~/local/src/intel-arc-inference-server`, branch `b390-port` on upstream `87409661`
   (on the fork `aglyzov/intel-arc-inference-server` since 2026-12-26, not on upstream), built with
   `-DB70_OCLOC_DEVICE=ptl-h`. Rust is needed for the tokenizer (installed from Arch's `rust`). The commits, and what
   each one is needed for: `port-b390-notes.md`. Until the third rebase (2026-12-27) the base was `5941441`. Since
-  2026-12-30 the clone is on `b390-port-2.0`, the same three commits on 2.0.0's `cdf51dee` (`99fd2ef4`,
-  `bf356b6f`, `f691637b`) and the golden test's line (`65eeef9a`), on the fork under that name; `b390-port`
-  keeps 1.15.0's (`port-b390-notes.md`, "The fourth rebase").
+  2026-12-30 the clone is on `b390-port-2.0`, the same three commits and the golden test's line over 2.0.0 and 2.1.0:
+  on `cdf51dee` as `99fd2ef4`, `bf356b6f`, `f691637b`, `65eeef9a` (the fork's), and since 2027-01-01 on `bce73ee4` as
+  `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, on the fork as `b390-port-2.1` since 14:37 on 2027-01-01, `build/`'s
+  binary (`port-b390-notes.md`, "The fourth rebase", "The rebase onto `7b112044`", "The fifth rebase"); `b390-port`
+  keeps 1.15.0's.
 - **Programs:** `build/src/cli/b70-decode` (greedy from token ids, `--bench`, `--profile`) and
   `build/src/cli/b70-serve` (OpenAI- and Anthropic-compatible APIs, `--port 8000` by default).
 - **Models:** the project's Qwen3.8-27B export in `~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/`
