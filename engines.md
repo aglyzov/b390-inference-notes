@@ -964,6 +964,14 @@ about 18:00): 60 stars, 2 forks, 41 open items, 18 issues and 23 pull requests; 
 opened May to August, one bug report (#149, "chat failure") and one iGPU finding (#165). The Linux bundle of `v0.2.7`
 has been downloaded 15 times, that of `v0.2.6` 114. Not installed, and nothing of it run on the GPU.
 
+**XMX, read in the code (2027-01-01).** cascadia has no kernel of its own on the GPU. Through OpenVINO it is the
+plugin's: `libopenvino_intel_gpu_plugin.so` of the bundle (39,155,896 B) keeps its kernel text compressed, and what its
+strings show is oneDNN's matrix assembler (`dpas`, 481 symbols) and 81 sub-group-width declarations; which kernels this
+die gets from it was not read. Through `sycl-llama` it is llama.cpp's SYCL backend at the pin: its `sycl_hw.cpp` knows
+`intel_gpu_ptl_h` as an iGPU of the Xe family, the quantized matmuls are `dp4a` code (`mmq.cpp`, 9 hits; no
+`joint_matrix`, no `dpas`), and oneDNN's graph is called for flash attention alone (`fattn-onednn.cpp`). So on this card
+that path's matrix unit would be the prompt pass's attention, not the GEMMs.
+
 **The card, read without a model (2027-01-01, no engine running).** The release bundle's `cascadia doctor`
 (`cascadia-0.2.7-linux-x86_64.tar.gz`, 116,245,362 B, its sha256 as published; OpenVINO 2026.4.1 and GenAI
 2026.4.1.0 inside) at 18:03: "OpenVINO devices: CPU, GPU", the GPU "Intel(R) Arc(TM) B390 GPU (iGPU)". So the GPU
@@ -1092,6 +1100,14 @@ the GitHub API (read 2027-01-01 about 17:35): 39 stars, 6 forks, 2 watchers, 15 
 and 2 open, issue 14 and that pull request: Inkling-2-Mini in production on a B60 losing every draft to a 0 %
 DSpark acceptance until a restart (1.9.3, opened 2026-12-17). Not installed, and nothing of it run on the GPU.
 
+**XMX, read in the code (2027-01-01).** The patch series does what its README says: of the 109 `.cl` files the 440
+patches add, 19 call the matrix intrinsics (58 `intel_sub_group_i8_i8_matrix_mad_k32`, 24 `f16_f16_..._k16`, 4 bf16) and
+40 declare the sub-group width; the runtime compiles them at the first start, so nothing is built for a die. The ids the
+series names are the two Battlemage cards (`0xe223`, `0xe211`). One file uses the block builtins without the width in
+the same file, `kernels/mul_mv_q8_0_f32_flat.cl` (18 kernels): the first thing to watch here, since the Xe3 compiler
+takes a kernel without it as SIMD32 (`arc-ecosystem.md`, "What the Xe3 compiler did"). So on this card the work is the
+memory rule and the probe above, not the kernels.
+
 **The card, read without a model (2027-01-01, no engine running).** `clinfo` at 17:36: three platforms. The
 compute runtime's (`26.44.40734`), "Intel(R) OpenCL Graphics (integrated)": one GPU, `Intel(R) Arc(TM) B390 GPU`,
 Intel device id `0xb080`, `CL_DEVICE_GLOBAL_MEM_SIZE` 62,350,426,112 B (58.07 GiB, 93 % of the RAM),
@@ -1206,6 +1222,11 @@ clone: 641 commits, 557 of them one author's; 35 tags, `v0.9.0` of 2026-12-30, 8
 or more closed pull requests, 25 stars, 18 forks; the Linux `v0.9.0` archive shows 12 downloads. Not installed,
 and nothing of it run on the GPU.
 
+**XMX, read again (2027-01-01).** The two Xe3 shapes it keys on are on this driver's list (`xmx.md`). 93 files name
+cooperative matrices, shaders and their Rust hosts, among them `gemm_kq_xmx.comp`, `gemm_kq_q6k_xmx.comp`,
+`qwen4_qsa_dec_xmx.comp`, `vit_fa_xmx.comp` and `asr_attn_xmx.comp`; and `crates/kernels/src/caramel_vk.rs`:
+"Linear on Intel XMX (8x16x16 F16 cooperative matrices, SIMD16 subgroups)".
+
 **The card, read without a model (2027-01-01).** `vulkaninfo` at 16:35, a driver query with no load: one
 device, `Intel(R) Arc(tm) B390 (PTL)`, Mesa 26.3.3 (`vulkan-intel 3:26.3.3-1`; the recipes measured on 26.2.5
 and 26.3.1), Vulkan 1.4.363, one heap of 50,124,165,120 B, 46.68 GiB, three quarters of the 62.24 GiB of RAM
@@ -1280,6 +1301,218 @@ daily, one file of about 17 GiB, and a dense 27B is where a Vulkan engine can ma
 Evidence: clone at `/tmp/opencode/lunatic-local` (`42d14e9`, 2026-12-31 23:41 -0800), `vulkaninfo` output at
 `/tmp/opencode/vulkaninfo.txt`. `/tmp` is a tmpfs here, so neither is durable.
 
+### zml/zml (inspected 2027-01-01)
+
+A Zig framework that compiles a model's program to XLA (StableHLO) and runs it through PJRT on CUDA, ROCm, Metal, TPU,
+Neuron, Furiosa, CPU and, marked "EXPERIMENTAL", oneAPI (Apache-2.0, 4,565 stars, 227 forks, made 2024-09-24, pushed
+2026-12-31; read at `5816e84` of 2026-12-24, 833 files). It is not a server: `examples/llm` is a command-line chat for
+Llama 3.1, Qwen 3.5 (dense and MoE) and LFM 2.5, built with Bazel. Not installed, and nothing of it run on the GPU.
+
+**XMX: yes, in kernels of its own, and in the plugin's Triton.** `dsl/xegpu` emits upstream MLIR's `xegpu` dialect, and
+its kernels call `xegpu.dpas` (`b.dpas`): the flash-attention decode and prefill (3 and 6 calls), which take bf16 or
+fp16 and refuse other dtypes, and the paged-attention kernels (2, 6 and 7) (`zml/kernels/*/xegpu/`;
+`dsl/xegpu/README.md` names "XeHPC / PVC, Xe2 / Battlemage, Xe3P"). The lowering is in the Intel plugin, a prebuilt
+OpenXLA binary the build fetches
+(`platforms/oneapi/oneapi.bzl`: `zml-oneapi-linux-amd64.tar.zst`, 236,106,887 B, its sha256 as pinned; downloaded
+20:40). Its `libzml_oneapi.so`, 529,809,505 B and not stripped, holds XLA's SYCL stream executor, the XeGPU-to-XeVM
+compiler (`DpasOp`, `MMAOp`), Triton's Intel backend (`BlockedToDPAS<mlir::triton::DotOp>`, `MatrixDPASOp`), oneDNN's
+GemmStone assembler (`dpas_t`) and MKL. So a dense dot takes XLA's Triton GEMM fusion or its LLVM emitter; which of them
+on this target was not read. MoE goes through Triton on oneAPI (`zml/kernels/moe/moe.zig`).
+
+**This card: not named, and the die is known to the plugin.** The tree never names the B390, Panther Lake or an iGPU
+(its one "Xe3" is "Xe3P", the discrete die). The plugin brings its own driver stack (compute runtime 26.40.40196, IGC,
+SYCL 9, a Level Zero loader, loaded through `ZE_ENABLE_ALT_DRIVERS`), and that runtime's `supported_devices.json` lists
+`ptl-h` with device id 45184, `0xB080`, this card, under the family `xe3`. The plugin classes a device by one value of
+`zeDeviceGetProperties`, the `ipVersion` of `ze_device_ip_version_ext_t`: `ipVersion >> 22` against a family number and
+bits 14–21 against a range (`OneAPIComputeCapability::kXeArchInfos`, fourteen entries read out of the binary, in
+`CreateOneApiDeviceDescription`). By that arithmetic a `ptl-h` value of `0x07800004` is family 30, `Xe3`, not `Unknown`.
+Not run, so not seen.
+
+**What running it would take:**
+
+- **The build:** Bazel with `rules_zig` 0.17.0 and 39 `bazel_dep` and archive entries in `MODULE.bazel`; the plugin as
+  above. CI builds the oneAPI target with `run_tests: false` (`.github/workflows/ci.yaml`).
+- **Memory: it preallocates 90 % of what the device reports.** `zml/core/platform.zig`: the oneAPI platform's allocator
+  is `bfc` with `preallocate = true` and `memory_fraction = 0.90` ("bump memory fraction from XLA defaults of 75 % to
+  90 %"), against a device that here reports 58.07 GiB (the arcint section): 52 GiB taken at the start, on a machine
+  where an uncapped start has been killed by the kernel (`memory.md`). A program sets the fraction when it is compiled;
+  `examples/llm` has no flag for it, so that example needs a one-line change. Its own note on the plugin: "Small SYCL
+  graphs consume device memory outside the XLA buffer pool" (`zml/core/Compiler.zig`).
+- **Two places that model a bigger card.** The decode plan normalizes the core count as "128 or more: divide by 8, else
+  itself" (`flash_attention/xegpu/xegpu.zig`: "oneAPI PJRT reports Xe-core count (32 on Arc Pro B70) or XVE count
+  (256)"), so 96 EUs would be taken for 96 cores. The paged-attention Triton path fits its tiles to "B70 shared memory".
+- **Models:** Hugging Face directories of safetensors; its quantized kinds are MXFP4, MXFP8, NVFP4 and FP8
+  (`zml/quantization/`), none of them the GPTQ, AutoRound or compressed-tensors packs on this disk. No sharding ("only
+  models that fit in the GPU memory"), one GPU, Linux.
+
+**Against the two engines installed:** a framework whose Intel path is a nine-day-old plugin and whose own kernels on
+it are the attention only; nothing to serve the four models as packed here, and a memory rule that is the opposite of
+this machine's. Worth keeping in view for one thing: its XeGPU kernels are the plainest statement found of how to
+write this die's matrix unit from Zig.
+
+Evidence: clone at `/tmp/opencode/zml` (`5816e84`), the plugin unpacked at `/tmp/opencode/zml-oneapi/`, with
+`libzml_oneapi.strings`, `libzml_oneapi.nm` and `refs.txt` beside it. `/tmp` is a tmpfs here, so none of this is
+durable.
+
+### kindlingai/tessera (inspected 2027-01-01)
+
+A multi-platform inference engine in Rust (MIT, 188 stars, 36 forks, made 2026-11-09, pushed 2027-01-01, 2,874 Rust
+files; read at `ae199af`). The platforms its README lists are CUDA, ROCm, Metal and CPU; the Intel GPU is a fifth one it
+does not list, under `engine/gpu/gpukit/src/intel/` (Level Zero, 932 lines; `ocloc` through `libocloc.so`, 177) and four
+sets of lowering rules that write OpenCL C at plan time: `engine/rules/intel-linear` (37 files, 14,410 lines),
+`intel-attention` (20, 6,555), `intel-trellis` (32, 14,496) and `intel-relu2` (9, 1,940). Models are chosen from
+`config.json`, among some forty architectures `qwen35`, `qwen4_exp`, `muse_glimmer` and `inkling2`, the families of the
+four models here. Not installed, and nothing of it run on the GPU.
+
+**XMX: yes, in the rules' kernels.** `mm.kernel` opens with "Intel Xe2 XMX BF16 DPAS GEMM kernels" and its main loop is
+`intel_sub_group_bf16_bf16_matrix_mad_k16`; the same intrinsic is in `attend.kernel` (the score and the value products),
+in `qsa_intel_score.kernel` and in the trellis `prefill.kernel`; the sub-group width is declared in 28 files. The
+CHANGELOG's line for the port: "intel: add Xe2 XMX DPAS matmul, SIMD16 GEMV, DeltaNet, Conv1d, and FlashAttention-2
+(#1623)".
+
+**This card: not named, and the kernels compile for it.** Nothing in the tree names the B390 or Panther Lake; what it
+knows is one platform file, `intel-xe2.json` (`"matches": ["intel 0xe2*"]`, the bf16 tile 8×16×16), six Battlemage
+bandwidth rows in `chips.json` and one B70 preset in `presets.json`. The device layer is generous: every Level Zero
+device of vendor `0x8086` is listed, an integrated one (`flags & 1`) is described with the host's memory, and its
+arch is its PCI id, `0xb080` here (`intel/mod.rs`). That id is also the `ocloc` target (`ocloc compile`,
+`-device <PCI id>`, `-spv_only`), the SPIR-V then compiled by the driver. Put to this machine's `ocloc` (26.44) at
+20:56, with the prelude its Rust builds around `mm.kernel`: `-device 0xb080` answers "Auto-detected target ...
+ptl-h-a0", the SPIR-V is byte-identical to the B70's (`-device 0xe223`, `bmg-g31`: 48,592 B each), and the two
+binaries, 96,080 and 98,064 B, each hold eight `dpas.8x8` instructions and no spill line.
+
+**What running it would take:**
+
+- **A row for the die.** Without one `native_bf16()` is false on this card (`platform.rs`: for Intel it is
+  `bf16_tile().is_some()`), so the planner would not take bf16 as native: a `platforms/intel-xe3.json` beside the Xe2
+  file, a bandwidth row for `0xb080` (the fallback in the code computes one from a memory clock and a bus width), and a
+  preset.
+- **The build:** Rust 1.99.1 pinned in `rust-toolchain.toml` (1.101.0 is installed), the `intel` feature, and
+  `libocloc.so` at run time (it is here).
+- **Memory:** `engine/gpu/platform/src/pressure.rs` reads `MemAvailable` with a headroom of 4,096 MiB; the CLI has
+  `--vram-gib` and `--host-gib` overrides and a recipe filter `integrated`. Whether a serve is capped by any of them was
+  not read.
+- **Models:** Hugging Face directories; no pack on this disk is its format.
+- **Not read:** the server's port and stop rule; the tiles it would choose for 12 cores and a 32-lane sub-group.
+
+**Against the two engines installed:** of the engines read today, the one whose matrix kernels reach this die with the
+least work: no kernel to rewrite, three small files to add, then whatever the planner does with 12 cores. Not yet a
+candidate, since nothing of it has run here and its Intel path is unlisted; a first measured round would be cheap.
+
+Evidence: clone at `/tmp/opencode/tessera` (`ae199af`); the compiles, binaries and disassembly under
+`/tmp/opencode/ocloc-tessera/mmfull.*` and `mmisa.*`. `/tmp` is a tmpfs here, so none of this is durable.
+
+### Niko1221/Strata (inspected 2027-01-01)
+
+"Big AI models on any consumer hardware": an engine in C++ and CUDA (MIT, 72,748 stars, made 2026-09-24, pushed
+2026-12-31, `v0.2.48` of that day; read at `0ad1f3d`, 11,869 files) with Metal, HIP and SYCL ports of its own engine,
+behind one Python server ("OpenAI and Anthropic APIs, streaming, tool calls, MCP and the web app are unchanged") and a
+desktop Terminal that installs the engine packages. Its families are Qwen3.8-Flash-Next, Qwen4-35B-A3B, Inkling-2-Mini,
+Muse-Glimmer 1.5, Hy4-Flash, Ling 3.2, Nemotron and Swift, from GGUF files or its own `.strata` packs. The Intel port is
+`engine/sycl/` (478 files) and `engine/src/inkling2/sycl/`, "an official platform since 0.1.40.2" (pull request 423).
+Not installed, and nothing of it run on the GPU.
+
+**XMX: yes, written three ways.** `joint_matrix` in 58 files (1,412 hits), ESIMD `dpas` in 78 (332), oneMKL in 26;
+`engine/src/ling32/sycl/ling32_sy_k_moe_xmx.cpp`: "Battlemage (and PVC / Lunar Lake / Panther Lake) run joint_matrix
+with 16-wide sub-groups, A 8x16, B 16x16, C 8x16; Alchemist ... with 8-wide sub-groups".
+
+**This card: named, and measured on by its people.** `docs/INTEL_ARC.md`, "Integrated Arc GPUs: Lunar Lake (Xe2) and
+Panther Lake (Xe3)": `intel_gpu_xe3()` is true for `intel_gpu_ptl_h` and `ptl_u` ("It has the Battlemage cards' matrix
+(DPAS) units, 16- and 32-lane sub-groups and 256-register threads", `engine/sycl/include/strata/sycl_queue.hpp`), and
+an Xe3 GPU "is classed with Battlemage" for kernels and defaults (`STRATA_INTEL_GEN`, `docs/INTEL.md`). One path is held
+back on it by the engine itself: "Xe3 Panther Lake iGPUs (B390) SIGFPE in IGC on INT8 DPAS ESIMD prefill", so
+`STRATA_PREFILL_MMQ` is off on Xe3 by default (issue 8448, `engine/sycl/src/prefill/esimd_moe.dp.cpp`).
+
+**Memory: it counts the reclaimable pool, as the port does.** On such a GPU the room is "`MemAvailable`, plus the
+pages the GPU driver keeps pooled from an earlier load (`GPUReclaim` in `/proc/meminfo` ...) less a headroom left for
+the rest of the system (`STRATA_UMA_HEADROOM_GIB`, 6 GiB unless set)". And "`./setup.sh --backend sycl` still stops at
+built-in graphics, so such a GPU runs from a run config written by hand". On Linux the Terminal fetches an engine
+package, `linux-x86_64-sycl`, "compiled from SPIR-V at the first start"; `docs/data/release.json` lists a
+`strata-glimmer-0.1.99-linux-x86_64-sycl` package as well.
+
+**Known speed on the B390: theirs, on other machines.** Two records. First, `docs/INTEL_ARC.md`: an Arc Pro B390
+(`8086:b086`), Core Ultra X9 388H, 62 GiB of LPDDR5X shared, Linux 7.2, compute runtime 26.35, Swift 1.5 IQ3_XXS at a
+128K context: all 24,576 experts in one 39.97 GiB cache and at least 6.2 GiB of RAM left; decode 26.3 tok/s on a code
+prompt and 20.4 on the answer to a 6K prompt (19.1 and 13.3 before this planning); a 6K prompt read at about 335 tok/s.
+Second, `docs/bench-results/2026-12-06-community-arc-b390-igpu-qwen4-ud-q4-k-xl/`: a LattePanda Sigma 2, Core Ultra X7
+358H, Arc B390 (`8086:b080`), 61 GB, Ubuntu 26.04, runtime 26.40.40196.15 and IGC 2.42.14; Qwen4-35B-A3B UD-Q4_K_XL
+(33.74 GiB, 26.97 GiB of it on the device), `--kv int8`, MTP drafting. The prompt pass, medians of three: 993.5 tok/s at
+4K, 1,201.6 at 16K, 1,193.4 at 32K. "chat decode 30.80 tok/s (27.20–42.90)". A 252,440-token cold read in 292.4 s (863.3
+tok/s) with 30.1 tok/s of decode. And the fault: "The MMQ int8 DPAS prefill path does not compile on this GPU", the
+engine dying with "IGC: Internal Compiler Error: Floating point exception", on NEO 26.27 with IGC 2.38.5 and on
+26.40.40196.15 with 2.42.14 alike, so `STRATA_PREFILL_MMQ=0` is "mandatory on the B390 iGPU". This machine on the
+model (`README.md`): the port 34–36 plain and 2,200–2,500 on the prompt pass, B-Line 28.8–32.6 and 2,000–2,600, on
+other packs and other prompts: a placement, not a round.
+
+**What running it would take:** the Terminal (`install.sh`, 13,170 B in the release), which on a machine with an Intel
+graphics card downloads the engine package itself; a run config by hand; `STRATA_PREFILL_MMQ=0`, whatever this
+machine's compiler does (the runtime here is 26.44.40734, newer than both they tried; whether the fault is gone in it is
+unread); a GGUF or `.strata` pack of a model (Qwen4's UD-Q4_K_XL is 33.74 GiB; nothing on this disk is its format); the
+server's default port is 8095 (`terminal/serve/server.py`); its stop rule was not read.
+
+**Against the two engines installed:** the one engine read today that is run on this card by others, with a memory rule
+of the kind this repository arrived at by measurement (`memory.md`: the reclaimable pool). A candidate for one measured
+round, Qwen4-35B-A3B first, on its own record.
+
+Evidence: clone at `/tmp/opencode/strata` (`0ad1f3d`). `/tmp` is a tmpfs here, so it is not durable.
+
+### SGLang on XPU: sgl-project/sglang with sgl-project/sgl-kernel-xpu (inspected 2027-01-01)
+
+The serving framework (Apache-2.0, 40,370 stars; read at `840f2538`, 15,732 files). `arc-ecosystem.md` already has Sybil
+Solutions' recipe, SGLang XPU in Docker on another B390; this is the code behind that. The XPU backend is
+`python/sglang/srt/hardware_backend/xpu/` (19 files: a graph runner, FLA kernels in Triton, quantization in torch ops),
+and it holds no kernel for the matrix unit: `joint_matrix`, ESIMD `dpas` and the OpenCL C intrinsics have no hit in the
+tree. Its kernels come from `sgl_kernel` built for XPU out of a third repository, `sgl-project/sgl-kernel-xpu` (MIT, 41
+stars, made 2025-07-21, pushed 2026-12-31; read at `7d7e10f`, 900 files), which SGLang's `docker/xpu.Dockerfile` builds
+from source: "XPU ships no prebuilt wheel". Not installed, and nothing of it run on the GPU.
+
+**XMX: in the kernels repository, not in SGLang.** `sgl-kernel-xpu` is CUTLASS kernels (210 files name it) and SYCL;
+the OpenCL C matrix intrinsics (`intel_sub_group_f16_f16_matrix_mad_k16` and the bf16 one) stand in its `xe20` Qwen4 MoE
+rows (`src/sycl/models/qwen4/xe20/full_rows/`, 14 lines of one file), and `joint_matrix` is named once, in a comment on
+why it is not used. Its build passes `+SPV_INTEL_2d_block_io` and
+`+SPV_INTEL_subgroup_matrix_multiply_accumulate` to the translator. On a die it does not know, SGLang falls back to
+Triton attention and torch XPU's operators, and oneDNN 3.15 on this machine has `xe3` classes (`xmx.md`).
+
+**This card: not named.** `sgl-kernel-xpu` knows two targets, and reads the same key as zml's plugin:
+`cmake/DeviceDetection.cmake` prints `ipVersion >> 22`, and `BuildFlags.cmake` accepts `bmg` or `cri` ("Unrecognized
+detected target ... No AOT target set" otherwise, with the SYCL compiled to `spir64_gen`); `src/sycl/Device.h` maps
+Battlemage to capability {2, 0} and Crescent Island to {3, 5}, everything else to {0, 0}. So `is_xe2_arch()` and
+`is_xe3_arch()` are both false here (their Xe3 is the Xe3P die), and a kernel that asserts one refuses, as `fp8_linear`
+does ("runs the BMG (Xe2) dense W8A16 GEMM"). SGLang's `docs/docs/hardware-platforms/xpu.mdx`: the XPU attention
+backend is for "Xe2 (Arc B-series) or Xe3P, the two architectures `sglang-kernel-xpu` builds attention kernels for";
+any other XPU "defaults to `triton`".
+
+**What running it would take:** Docker, as Sybil did (`lmsysorg/sglang-xpu`), and a model in its format; nothing to port
+for a first token, since the fallbacks are torch's. To have its native attention and MoE kernels on this die: a `ptl-h`
+entry in the build's detection and a third row in `Device.h`, then the kernels compiled for this die, which their
+comments treat as Xe3P. Not read: vLLM's own XPU device code.
+
+Evidence: clones at `/tmp/opencode/sglang` (`840f2538`) and `/tmp/opencode/sgl-kernel-xpu` (`7d7e10f`). `/tmp` is a
+tmpfs here, so neither is durable.
+
+### vllm-project/vllm-xpu-kernels (inspected 2027-01-01)
+
+"A vLLM component that provides optimized custom kernels for Intel GPUs (XPU)": not an engine but the native half of
+vLLM's XPU backend (Apache-2.0, 94 stars, made 2025-07-17, pushed 2026-12-30; read at `165614c`, 468 files, `csrc/` in
+SYCL and oneDNN). vLLM "calls `import vllm_xpu_kernels._C` at startup, which registers all custom ops into the PyTorch
+dispatcher". Not installed, and nothing of it run on the GPU.
+
+**XMX: not in its own source; through oneDNN and CUTLASS.** No `joint_matrix`, ESIMD `dpas` or OpenCL C matrix intrinsic
+in the tree; oneDNN in 26 files, the translator told to keep `SPV_INTEL_subgroup_matrix_multiply_accumulate` and
+`SPV_INTEL_2d_block_io`, and the attention is "the XE2 cutlass kernel (also used as WA for XE3/XE3P)"
+(`csrc/xpu/attn/attn_interface.cpp`). CUTLASS's headers arrive at build, so the instruction they carry was not read.
+
+**This card: the die is known by name, the card is not.** `csrc/utils.h`: `is_xe3_arch()` is true for `intel_gpu_ptl_h`,
+`intel_gpu_ptl_u` and `intel_gpu_wcl`, and `cmake/utils.cmake` maps `ptl-h` to an ahead-of-time target. But "XE3" in
+its CMake is the other die: `XE3_AOT_DEVICES "cri,cri-a0"` behind `VLLM_XPU_ENABLE_XE3P`, and the defaults are
+`AOT_DEVICES "pvc,bmg"`, so a wheel built by default holds no image for this die; "an empty device list yields no target
+flags (JIT, generic spir64)".
+
+**What running it would take:** a source build, `VLLM_XPU_AOT_DEVICES=pvc,bmg,ptl-h` or empty, with PyTorch 2.16.0+xpu
+(2.16.0 is installed) and "Intel OMIX 0.5, including the oneAPI 2026.2 DPC++ compiler" (2026.3 is here); then vLLM
+itself, whose XPU device code and memory rule were not read.
+
+Evidence: clone at `/tmp/opencode/vllm-xpu-kernels` (`165614c`). `/tmp` is a tmpfs here, so it is not durable.
+
 ### simoneiacomino/xenolith (inspected 2026-12-24)
 
 A pure-C inference engine for Intel iGPUs on Linux (MIT), first commit 2026-08-17, 59 commits,
@@ -1288,6 +1521,11 @@ binary and JIT-compiled for the actual GPU at startup); the CPU does the decode 
 AVX-VNNI, one worker per physical core). The author says the kernels were generated with AI
 tooling ("a mix of Fable and Sol"); the tree carries a numerical-validation workflow (Google
 FP64 reference, llama.cpp Vulkan baselines).
+
+**XMX, read in the code (2027-01-01).** At `2995b0b`: the matrix intrinsic in three kernel files
+(`xenolith_f16.cl`, `xenolith_attention.cl`, `xenolith_shared_gate_up.cl`), the sub-group width declared in each of them
+and in `xenolith.cl`, and the card in the engine's table by id (`xenolith.c`: `case 0xb080`, commented "Core Ultra X7
+358H / Arc B390", the other Panther Lake ids `0xb081` to `0xb0b0` beside it).
 
 **When inspected (2026-12-24) it was the only evaluated engine that officially supports the B390**; B-Line's own
 B390 support (the section above) was evaluated here three days later. `0xb080` is in the tested
@@ -1369,14 +1607,68 @@ Ported to the B390 on 2026-12-24 and running: see "intel-arc-inference-server (B
 not an installed upstream release; the engine is a local branch of the source, built on this machine. What
 kept it from running as shipped, and the evidence gathered before the port, is in `port-b390-notes.md`.
 
-### TensorFold (inspected 2026-12-23)
+### TensorFold (inspected 2026-12-23; kernels read 2027-01-01)
 
-Released binaries target Metal, CUDA and HIP. The Intel path is an unofficial, source-only Level
-Zero backend written for the Arc Pro B70 (Xe2, `0xe223`); the B390 is Xe3 (`0xb080`). Its
-admission check counts only Sysman memory modules with `location == 1`, and the B390 reports its
-memory with `location == 0`, so it sees `{free: 0, size: 0}` and refuses with `StreamDoesNotFit`.
-It also needs sharded safetensors checkpoints (MLX 4-bit or GPTQ int4), not GGUF, Zig 0.17.0
-exactly and oneDNN nGEN headers. A port is a larger effort than the engine above.
+Read on 2026-12-23: released binaries target Metal, CUDA and HIP. The Intel path is an unofficial, source-only Level
+Zero backend written for the Arc Pro B70 (Xe2, `0xe223`); the B390 is Xe3 (`0xb080`). Its admission check counts only
+Sysman memory modules with `location == 1`, and the B390 reports its memory with `location == 0`, so it sees
+`{free: 0, size: 0}` and refuses with `StreamDoesNotFit`. It also needs sharded safetensors checkpoints (MLX 4-bit or
+GPTQ int4), not GGUF, Zig 0.17.0 exactly and oneDNN nGEN headers. A port is a larger effort than the engine above.
+
+Read again on 2027-01-01 at `d741523e` (23,562 files; 2,928 stars, 637 forks; Apache-2.0; made 2026-06-19), in the code
+this time. Both findings of December stand in `zig/src/xpu/ze.zig`: `memory()` keeps the Sysman modules with
+`location == 1` only (where Sysman is absent, as under WSL2, it takes the core total), and `StreamDoesNotFit` follows
+from it (`zig/src/native/xpu.zig`). The device gate itself would let the card through: `openPeers` tries the B70
+(`0xe223`) first and otherwise opens the first Level Zero device by the PCI id it reads (`XPU_DEVICE_ID` overrides).
+Not installed, and nothing of it run on the GPU.
+
+**XMX: yes, throughout the XPU kernels.** 73 OpenCL C files under `zig/kernels/xpu/`, 20 of them with
+`intel_sub_group_{bf16,f16}_*_matrix_mad_k16` or `i8_i8_matrix_mad_k32`, the width declared in 51; "Prompt attention
+(FlashAttention-2 on bf16 DPAS)"; the prompt GEMMs are machine code that nGEN emits at build time. A second route to an
+Intel GPU is its Vulkan engine, `engines/vulkan_tf` (GGUF, Inkling-2-Mini, a server): Zig emits SPIR-V with
+`VK_KHR_cooperative_matrix`, and a gate keeps the matrices off only "an Intel integrated GPU that still runs SIMD8
+(before Xe2)". It asks for four shapes of 16×16×16 (`gpu_init.zig`), and this card's driver offers none of them: all six
+it offers have M = 8 (`xmx.md`). So here that engine would run its SIMD kernels, without the matrix unit, and its
+Nemotron pipelines refuse a device without matrices.
+
+**This card: not named** (the "b390" hits are hashes, lock files and Unicode tables), and the die is written for Xe2 in
+three places: the build embeds `ocloc` output for `-Dxpu-device` (default `bmg`); it passes `xe2` to the nGEN generator
+in all ten of its steps, though `w4_ngen.cpp` also takes `xe3` (`HW::Xe3`, `GenericXe3`, `Integrated`) for the one GEMM
+family, and the W4A8 and W4A4 family is `HW::Xe2` only; and the kernel contract's card table lists the B70 (`bmg-g31`,
+`0xe223`, 32 cores) and the B60 (`bmg-g21`, `0xe211`, 20 cores) alone.
+
+**The kernels compile for this die.** Put to this machine's `ocloc` at 21:00 as `zig/build/xpu.zig` does
+(`-cl-std=CL3.0 -cl-intel-256-GRF-per-thread`, `-device 0xb080`, that is `ptl-h-a0`): 13 of 15 kernel files build
+whole, 122 kernels, 1,707 `dpas` in their machine code; the two that failed are composed by the build from several
+parts (`fn_dpas.cl`, `attn_rows_g4.cl`), a matter of source, not of die. The Xe3 compiler reports spills in two kernels
+of `qwen27/decode.cl`: `attn_prompt` "allocated 256 regs and spilled around 11", `attn_pref8` "around 78". Of the 21
+files that use the width-sensitive block builtins, at most 7 have no width declared in the same file (several are
+include parts whose parent carries it).
+
+**What running it would take:**
+
+- **XPU path, a port:** a build with `-Dxpu-device=ptl-h`; the generator's `xe3` argument in `zig/build/xpu.zig` and a
+  `W4A8Prompt<HW::Xe3>` to write, against nGEN headers that know `GenericXe3`; a memory rule for a GPU without card
+  memory (today `StreamDoesNotFit`; then a cap, for the core total is all of RAM); a PTL-H row in the contract with 12
+  cores and the tiles to fit; the two spilling kernels; then its oracle, seam and close tests on the card. Days to
+  weeks of kernel work.
+- **Vulkan path, as shipped:** Zig 0.17.0 (`build.zig.zon`: the minimum; 0.17.1 is here) and a GGUF of a model it
+  serves; on this card the SIMD kernels, so no gain over the GGUF engines in this file until its compiler emits the
+  8-row fragment.
+- **Models on XPU:** Qwen3.8-27B in MLX 4-bit or GPTQ int4 of group 128, Inkling 2, Gemma 4 E4B, Flash Next, LFM3,
+  Nanbeige 4.3, Nemotron, Qwen3-ASR and Qwen4 TFQ; the 27B's GPTQ g128 checkpoint is not the port's export (groups of
+  64).
+- **Numbers on the B70, for scale** (`docs/xpu/README.md`, validation of 2026-10-13, GPTQ g128): the prompt pass 1,930
+  to 1,975 tok/s from 8K to 1K tokens; one stream with its DFlash2 tree 133 tok/s on code and 90 on chat; 8 streams 270
+  on code. There "Prefill is power-bound: at 230 W, the card runs at ~2,180 MHz during a prompt"; "The gate|up GEMM
+  alone sustains 146 TFLOPS fp16".
+
+**Against the two engines installed:** not a candidate as it stands. Of value for two things it shows about this die:
+that a B70's OpenCL C matrix kernels compile for it with little loss (two kernels), and that a Vulkan engine written to
+16×16×16 shapes gets no matrix unit here.
+
+Evidence: clone at `/tmp/opencode/tensorfold` (`d741523e`); the compiles and disassembly under
+`/tmp/opencode/ocloc-tessera/tf.0xb080/`. `/tmp` is a tmpfs here, so none of this is durable.
 
 ## Relationship between engines
 

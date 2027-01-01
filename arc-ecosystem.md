@@ -163,7 +163,7 @@ for pinned host memory takes 4 GiB more and is not coordinated with the first (t
 | OpenVINO 2027.0, Qwen4-35B-A3B INT4 | 30.3–32.7 tok/s | 1,134–2,012 tok/s | "External OpenVINO reference" |
 
 The same model here: the port 34–36 plain, the prompt pass 2,200–2,500 tok/s; B-Line 28.8–32.6 and 2,000–2,600
-(`README.md`). A comparison across machines, and xe-serve's own row was taken with 20 GiB of the RAM held. Their
+(`README.md`). A comparison across machines, and xe-serve's Qwen4 row was taken with 20 GiB of the RAM held. Their
 ceiling for a dense Muse Glimmer 1.5 30B INT4 on this memory: 136 / 14.1 GiB, about 9.6 tok/s serial; the port here
 reads 13.67 GB a token and runs at 7.6.
 
@@ -211,7 +211,7 @@ attribute is `tools/probe/kv8_decode_loads.cl`, a probe. On this die 196 engine 
   whose `b70-serve` and `b70-decode` are the port's own targets.
 - **`kindlingai/tessera`** (MIT, 188 stars, Rust; head `579f00e` of 2027-01-01): "Intel Xe2 OpenCL C" lowering rules
   for attention, linear layers, MXFP4 experts and trellis decode. The B390 and Xe3 are named nowhere in its tree (three
-  regex hits: a hash and a byte literal).
+  regex hits: a hash and a byte literal). Read by its README here; assessed in the code the same evening (`engines.md`).
 - **An offer.** `COLLABORATION.md`: "I have four Arc Pro B70s on PCIe. If you maintain an inference engine and want to
   try a kernel, a quant or a drafter on those cards, get in touch." For the port's pull request towards upstream
   (`plan-upstream-pr.md`, kept out of the repository) that is a second machine to test on; contact is on X or by a
@@ -298,9 +298,10 @@ or Arrow Lake iGPU/NPU)" to `cascadia`, which is in `engines.md`.
 ## Not done
 
 Nothing installed but the skill; nothing run on the GPU; `intel/gpu-ai-skills`, X-Forge and `unitrace` not installed;
-xe-serve and Tessera not evaluated as engines (xe-serve is the one not yet looked at that names this card and has a
-B390 receipt); this machine's bandwidth and memory speed not measured; the B70 projects not read beyond their READMEs;
-the 27 TensorFold and six Tessera pull requests the lab links not opened.
+xe-serve not evaluated as an engine (it is the one not yet looked at that names this card and has a B390 receipt;
+Tessera, read by its README here, is assessed in `engines.md`); this machine's bandwidth and memory speed not measured;
+the B70 projects not read beyond their READMEs; the 27 TensorFold and six Tessera pull requests the lab links, not
+opened.
 
 Evidence: the lab cloned to `/tmp/opencode/arc-lab` (`701261e`); the 35 READMEs, the metadata (`meta.json`), Sybil's
 recipe, Dockerfile and hill-climb notes, xe-serve's guide and `src/l0_runtime.cpp`, Intel's spec page and the vLLM page
