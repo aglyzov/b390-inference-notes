@@ -4,8 +4,9 @@
 # drafter.
 # The model is the project's own W4A16 GPTQ export (41 GB of safetensors with
 # its 21 GB n-gram table, not a GGUF), shared under ~/local/models. The engine
-# is the B390 port on branch b390-port of ~/local/src/intel-arc-inference-server,
-# built for this GPU (~/local/inference/port-b390-notes.md). One card
+# is the B390 port on branch b390-port-2.0 of ~/local/src/intel-arc-inference-server
+# (2.1.0 since 2027-01-01; b390-port keeps 1.15.0), built for this GPU
+# (~/local/inference/port-b390-notes.md). One card
 # (--parallel 1): the B390 is a single device.
 # The n-gram table is read from the model's drive as each step needs it
 # (--n-gram-location ssd, the engine's default): it wants a fast NVMe.

@@ -353,11 +353,11 @@ Qwen3.8-Flash-Next, which it also reads, is not here (`models.md`).
   (on the fork `aglyzov/intel-arc-inference-server` since 2026-12-26, not on upstream), built with
   `-DB70_OCLOC_DEVICE=ptl-h`. Rust is needed for the tokenizer (installed from Arch's `rust`). The commits, and what
   each one is needed for: `port-b390-notes.md`. Until the third rebase (2026-12-27) the base was `5941441`. Since
-  2026-12-30 the clone is on `b390-port-2.0`, the same three commits and the golden test's line over 2.0.0 and 2.1.0:
-  on `cdf51dee` as `99fd2ef4`, `bf356b6f`, `f691637b`, `65eeef9a` (the fork's), and since 2027-01-01 on `bce73ee4` as
-  `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, on the fork as `b390-port-2.1` since 14:37 on 2027-01-01, `build/`'s
-  binary (`port-b390-notes.md`, "The fourth rebase", "The rebase onto `7b112044`", "The fifth rebase"); `b390-port`
-  keeps 1.15.0's.
+  2026-12-30 the clone is on `b390-port-2.0`, the same three commits, the golden test's line and the page's figures
+  over 2.0.0 and 2.1.0: on `cdf51dee` as `99fd2ef4`, `bf356b6f`, `f691637b`, `65eeef9a` (the fork's), and since
+  2027-01-01 on `bce73ee4` as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, `df2cfec5`, on the fork as
+  `b390-port-2.1` (since 14:37, the fifth since 15:55); `build/`'s binary is `b0e9a8a3`'s (`port-b390-notes.md`,
+  "The fourth rebase", "The rebase onto `7b112044`", "The fifth rebase"); `b390-port` keeps 1.15.0's.
 - **Programs:** `build/src/cli/b70-decode` (greedy from token ids, `--bench`, `--profile`) and
   `build/src/cli/b70-serve` (OpenAI- and Anthropic-compatible APIs, `--port 8000` by default).
 - **Models:** the project's Qwen3.8-27B export in `~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/`
@@ -397,6 +397,15 @@ Qwen3.8-Flash-Next, which it also reads, is not here (`models.md`).
   differs at one place alone against among others, the generated ids the same); by `--ids` plain 6.9-7.2 tok/s as
   at 1.15.0 and the drafted runs 5-28 % under it, the prompt pass 400-591 tokens/s in bf16 and 905-1,079 in int8
   (`benchmarks.md`, "The port on 2.0.0 on this B390"); the fault shape of `memory.md`'s 01:30 entry holds.
+- **On 2.1.0 (2027-01-01, mains):** the host tests 453 of 453 (432 passed, 21 skipped, `HF_HOME` in the
+  environment) and 409 of 409 in the CI build (374, 35); the model-free GPU tests 176 of 245 pass, 50 skip for what
+  is not here and 19 fail (sixteen `two_cards` tests of models not here, `wait_rounds_test` and `prompt_order_test`
+  as at 2.0.0, and `scratch_size_test`: Inkling 2 Mini's draft-tree kernels, new in 2.1.0, take 32 KB of scratch a
+  thread where 16 KB are reserved, on the B70's die as on this one, so no drafter for Inkling on this build);
+  Qwen3.8's own one-card tests 14 of 19 (four now need reference data that is not here; the one failure the same);
+  by `--ids` plain 6.9-7.3 tok/s, the MTP head 9.6-10.1 / 15.6-15.8 / 9.6, the DFlash 2 drafter 15.7 /
+  31.0-31.5 / 9.4-9.7, the prompt pass 407-648 tokens/s in bf16 and 924-1,001 in int8 (`benchmarks.md`, "The port
+  on 2.1.0 on this B390"); the launcher's plan as on 2.0.0, the host left 8.28 GiB idle; the fault shape holds.
 - **Qwen4-35B-A3B: `~/local/bin/run-b70-qwen4`** (2026-12-27). The project's W4A16 GPTQ export (41 GB with its 21 GB
   n-gram table, read from the drive as each step needs it), `--parallel 1`, context 262,144 by default (`CTX=auto` for
   the largest that fits), `MAX_VRAM_GB=36` and `PREFIX=4` by default since 2026-12-29 (before: no cap, the cache on

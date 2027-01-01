@@ -8,9 +8,15 @@
 # tokens and 4 of full attention) with its vision tower and its own drafter
 # head (mtp.safetensors: "DSpark") in the same folder. The engine keeps the
 # release's expert codes (NVFP4 and MXFP8), so its output is the release's.
-# The engine is the B390 port on branch b390-port of
-# ~/local/src/intel-arc-inference-server, built for this GPU
-# (~/local/inference/port-b390-notes.md).
+# The engine is the B390 port on branch b390-port-2.0 of
+# ~/local/src/intel-arc-inference-server (2.1.0 since 2027-01-01; b390-port keeps
+# 1.15.0), built for this GPU (~/local/inference/port-b390-notes.md).
+# Not with a drafter on 2.1.0's build (since 2027-01-01): the drafter's tree-verify
+# kernels (attention_rows_halves_*_TREE_PG2048) take 32 KB of scratch a thread where the
+# engine reserves 16 KB at load, and this machine's compute-runtime, 26.44, is before the
+# 26.48 that handles a scratch buffer growing mid-session: a page fault or wrong results.
+# SPEC=off runs no drafter and is safe; the same kernels are 32 KB on the B70's die, so the
+# fix is upstream's (port-b390-notes.md, "The fifth rebase").
 # Memory: the engine holds whatever the host has available when it starts -
 # nothing is kept back - within MAX_VRAM_GB if set, which bounds the video
 # memory it holds (on this GPU that is the host's RAM): weights, KV cache,

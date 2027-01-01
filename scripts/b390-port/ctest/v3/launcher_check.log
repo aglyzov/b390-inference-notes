@@ -1,0 +1,41 @@
+model: Qwen3.8-27B from /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/
+sampling defaults: temperature 1.00, top-p 0.95, top-k 20 (generation_config.json; a request's own fields win, "temperature": 0 is greedy)
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 42.9 GB, of the host's memory, by the VRAM limit, GuC interface 1.46.0
+note: Intel Arc B390 support is experimental
+parallel: auto -> 1 (one card visible)
+card memory: the weights without the driver's compression (they are quantised and do not shrink, and a step reads them faster so), all other memory with it
+load: Qwen3.8-27B from /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/: 1251 tensors, 18.1 GB, 1 card, 29.6 s
+  checks 0.5 s; read 4.1 s (4.4 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.6 s; together 4.2 s
+  card 0    17208356864 B: 2-bit head 0.36 GB, bf16 0.06 GB, int4 12.92 GB, int8 1.27 GB, rows 2.59 GB; host 0 B
+  skipped   333 tensors: the image tower (model.visual.*)
+  skipped   15 tensors: the drafting head, which nothing here drafts with (mtp.*)
+load: DFlash 2 drafter from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/: 128 tensors, 1.2 GB, 1 card, 0.5 s
+  checks 0.0 s; read 0.3 s (3.8 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.0 s; together 0.3 s
+  card 0    1210004480 B: int4 0.95 GB, rows 0.26 GB; host 0 B
+Qwen3.8-27B, card 0 of 1: weights 17.21 GB, kv 9.93 GB, state 0.29 GB, scratch 11.63 GB
+load: 51.1 s
+VRAM, card 0 of 1                                        42.9 GB
+########################===============#==#################==.||
+weights 17.2 GB, KV cache 9.9, decode state 0.3, drafter 1.4, prefill scratch 11.6,
+tower 1.2, free 0.0, reserve 1.2
+kv pool: 74 pages of 2048 (150016 tokens) shared by 1 request; one request up to 150016 (--max-len)
+load: image tower from /home/smart/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/: 333 tensors, 0.9 GB, 1 card, 0.5 s
+  checks 0.0 s; read 0.2 s (4.6 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.1 s; together 0.3 s
+  card 0    971620744 B: bf16 0.97 GB, rows 0.01 GB; host 0 B
+  skipped   2066 tensors: not this tower's (other/*)
+media: the image tower on card 0 (1.25 GB) in 508 ms, up to 4096 tokens a file
+warning: --prefix-cache-gb 4 takes more than the limit leaves: of the 40 GiB VRAM limit, 38.8 GiB are on the card
+prefix cache: 4 GiB pinned system RAM (explicit), allocated in 378 ms
+host memory: prefix cache 4.3 GB (pinned)
+first row on the 1 card: 180 ms
+spec: auto -> dflash - DFlash 2, up to 7 drafts a request a round (urakozz/Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound from the HF cache, made from z-lab/Qwen3.8-27B-DFlash2 on 2026-11-13)
+prefill chunk: 4096 rows (auto: the width the memory beside the context takes)
+spec: draft trees are on in the model's settings, but this build has no kernels that verify them here: a request's drafts are verified as one chain
+spec: a request's own earlier text drafts too, up to 7 ids a round
+loop default: presence penalty 1.50 with thinking off, 0.00 with it on (built in: the model card's) for sampled requests that name no presence_penalty; ids inside a tool call exempt
+b70-serve: Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ on http://127.0.0.1:8093, Qwen3.8-27B (qwen chat format), 1 card, one request up to 150016, eos [248046, 248044], prefill l0 (calls of up to 4096), spec dflash 7 (DFlash 2, /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-DFlash2-W4A16-g64-AutoRound/snapshots/8b58c1308b0781e860872bf44e1a7ff413be3e1d/), kv cache bf16, vision on
+b70-serve: ready on http://127.0.0.1:8093 - model Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ; parallel 1 card; speculative decoding DFlash 2, up to 7 drafts, each round's count planned; copies of a request's own text; context 150016 ids; prefix cache 4 GiB of system RAM
+prefix: slot 0 kind cold restart 0 of 5 kv_bytes 0 restore_ms 2.8 prefill_ms 175.7 store_ms 7.2
+request: prompt 5 ids (0 cached, 5 read), first token after 0.19 s = 26 t/s read; 16 ids generated in 1.08 s = 13.9 t/s; context 21 of 150016 (0 %), slot 0; greedy
+drafts: 7 steps, 1 of them without drafts; DFlash 2: 6 steps (0 trees), 8/38 drafts kept (0.211), steps by depth 3:1 7:5
+request: to the first id 193.3 ms - parse 0.0, template 0.0, tokenize 0.1, queue 0.1, prefix lookup 0.0, restore 2.8, prefill 175.7, between its prefill calls 14.7, first id 0.0

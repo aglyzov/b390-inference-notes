@@ -1,6 +1,6 @@
 # Memory, GPU pools, and inferzero budgeting
 
-Last updated: 2026-12-29.
+Last updated: 2027-01-01.
 
 > **2026-12-28: inferzero, xpu-serve and XeMaya are removed** (at the user's request). The inferzero budget formula,
 > the xpu-serve pack behaviour and the XeMaya figures below are history. Current: "UMA fundamentals", the pool
@@ -509,7 +509,8 @@ Inferzero Linux-iGPU budget estimate
    to `auto`, has twice run this machine out of memory (`memory.md`, the two OOMs). On 2.0.0 the planner spends what
    the cap leaves on prefill scratch: `MAX_VRAM_GB=48` held 51.5 GB and left the host 5.30 GiB with the server idle
    (2026-12-30 17:31, `scripts/b390-port/ctest/v2/launcher_check.out`); the launcher's default is 40 since that
-   day: 42.9 GB held and 9.31 GiB left idle (18:10, `launcher_check_40.out`; `engines.md`, the port's "On 2.0.0").
+   day: 42.9 GB held and 9.31 GiB left idle (18:10, `launcher_check_40.out`; `engines.md`, the port's "On 2.0.0"); on
+   2.1.0 the same plan and 8.28 GiB left idle (2027-01-01 15:12, `ctest/v3/launcher_check.out`).
 5. Stop an engine by its own rule (`engines.md`, "Stopping it"): one SIGTERM when idle, never a kill while its GPU
    work is in flight.
 6. After stopping tests, rerun `gpu-mem-status` to observe residual `GPUActive`/`GPUReclaim`.

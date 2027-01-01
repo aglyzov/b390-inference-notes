@@ -1,6 +1,6 @@
 # Benchmarks and measured behavior
 
-Last updated: 2026-12-28.
+Last updated: 2027-01-01.
 
 > **2026-12-28: xpu-serve, inferzero and XeMaya were removed** at the user's request after the Q6_K measurements
 > below, and with them their scripts, prompts and logs (`scripts/q6/`, `scripts/inferzero/`, `gemma4_*.sh`,
@@ -913,6 +913,68 @@ MODEL=~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ OUT=~/local/inference/
   systemd-inhibit --what=idle --mode=block -- bash ~/local/inference/scripts/b390-port/b390_launcher_check.sh
 MODEL=~/local/models/Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ OUT=~/local/inference/scripts/b390-port/ctest/v2 \
   systemd-inhibit --what=idle --mode=block -- bash ~/local/inference/scripts/b390-port/restore_tail_served.sh
+```
+
+## The port on 2.1.0 on this B390 (2027-01-01, mains)
+
+The branch `b390-port-2.0` (`b0e9a8a3`: 2.1.0's `bce73ee4` with the port's four commits; `port-b390-notes.md`, "The
+fifth rebase"), by `b70-decode` on the Qwen3.8-27B GPTQ export, the same prompts and flags as the 2.0.0 rows it is read
+against (`t19_drafter_speeds.sh`, `t20_speeds.sh`; the logs under `scripts/b390-port/ctest/v3/`). Two passes each, and
+four of the plain runs (`t19-plain/` holds the third and fourth); the drafter's ids are the plain run's in every
+comparison (twelve for DFlash 2 and the MTP head). `--ids`, 128 ids, tokens/s:
+
+| | prose | code | cjk | 2.0.0 on `cdf51dee` |
+|---|---:|---:|---:|---|
+| plain, passes 2-4 | 7.33 / 7.09 / 7.16 | 7.21 / 7.23 / 6.89 | 7.30 / 7.15 / 7.18 | 7.1 / 7.1, 7.0 / 7.0, 6.9 / 7.2 |
+| plain, the first pass | 6.32 | 6.49 | 6.69 | |
+| the MTP head | 9.88 / 10.10 | 15.60 / 15.77 | 9.55 / 9.60 | 9.5 / 10.0, 15.5 / 16.0, 9.3 / 9.5 |
+| DFlash 2, K 7 | 15.71 / 15.71 | 31.52 / 30.99 | 9.66 / 9.36 | 14.9 / 14.9, 33.1 / 29.6, 8.9 / 8.6 |
+
+The first pass of the plain runs came in the machine's first minute after the Qwen3.8 suite (15:14-15:17), the only
+place where passes of a kind are more than 3 % apart; the two made after it (15:40-15:46) agree with the second.
+
+The prompt pass by `--bench --prefill-length 2000,8000,32000 --max-len 40000 --max-vram-gb 40`, tokens/s (2.0.0 by the
+same command):
+
+| | 2,000 | 8,000 | 32,000 |
+|---|---:|---:|---:|
+| bf16 (`l0`) | 407 | 648 | 573 |
+| int8 (`l0-int8`, int8 KV) | 1,001 | 1,048 | 924 |
+| 2.0.0, bf16 | 400 | 591 | 523 |
+| 2.0.0, int8 | 905 | 1,079 | 955 |
+
+In milliseconds: bf16 4,920 / 12,349 / 55,875, int8 1,997 / 7,632 / 34,618. The plain `--ids` run of the same script:
+7.14 t/s.
+
+What the server did the same day: the launcher's check under its defaults (the cap 40) ready in 54 s, 42.9 GB held by
+the limit with 11.6 GB of prefill scratch, the host left 8.28 GiB idle, one request, one SIGTERM in 3 s; the fault
+shape of `memory.md`'s 01:30 entry answered with no fault line ("restore restart 4096 of 8610", 8 s). The whole GPU
+half, the model-free suite and Qwen3.8's first, left no kernel fault line. Not measured on 2.1.0: the other three
+models (and for Inkling no drafter at all, by `scratch_size_test`: `port-b390-notes.md`, "The fifth rebase"), the
+server's speeds through the HTTP API, and the comparison with B-Line (as measured at 1.15.0).
+
+### Reproduce
+
+```sh
+# the model-free GPU tests, one to a unit (the list: every test not labelled host whose command names no snapshot)
+OUT=~/local/inference/scripts/b390-port/ctest/v3 BUDGET=7200 TIMEOUT=900 SAMPLE=2 \
+  systemd-inhibit --what=idle --mode=block -- bash ~/local/inference/scripts/b390-port/pool_gpu.sh \
+  $(cat ~/local/inference/scripts/b390-port/ctest/v3/model-free.txt)
+# Qwen3.8's own tests on one card, golden_server_test among them
+OUT=~/local/inference/scripts/b390-port/ctest/v3 BUDGET=5400 TIMEOUT=1500 SAMPLE=2 \
+  systemd-inhibit --what=idle --mode=block -- bash ~/local/inference/scripts/b390-port/pool_gpu.sh \
+  $(cat ~/local/inference/scripts/b390-port/ctest/v3/qwen38-one-card.txt)
+# the launcher as OpenCode starts it, then the fault shape through it
+OUT=~/local/inference/scripts/b390-port/ctest/v3 systemd-inhibit --what=idle --mode=block -- \
+  bash ~/local/inference/scripts/b390-port/b390_launcher_check.sh
+OUT=~/local/inference/scripts/b390-port/ctest/v3 systemd-inhibit --what=idle --mode=block -- \
+  bash ~/local/inference/scripts/b390-port/restore_tail_served.sh
+# the speeds by --ids, then the prompt pass at 2,000, 8,000 and 32,000 tokens under the cap
+O=~/local/inference/scripts/b390-port/ctest/v3/t19 systemd-inhibit --what=idle --mode=block -- \
+  bash ~/local/inference/scripts/b390-port/t19_drafter_speeds.sh
+O=~/local/inference/scripts/b390-port/ctest/v3/t20-2k8k32k LENGTHS=2000,8000,32000 \
+  ARGS="--max-len 40000 --max-vram-gb 40" systemd-inhibit --what=idle --mode=block -- \
+  bash ~/local/inference/scripts/b390-port/t20_speeds.sh
 ```
 
 ## The port against B-Line on Muse-Glimmer-1.5-30B (2026-12-28, mains)

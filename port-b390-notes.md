@@ -19,13 +19,15 @@ Started 2026-12-24. The summary for the knowledge base is in `engines.md`, secti
   `b390-port-before-rebase3` (`8034cf79`). All seven were removed on 2026-12-28 on your word, and with them the
   reflog entries and objects that carried the old address: the clone holds `b390-port` and `main` only. The
   sections below name those branches in the present tense of their day; the hashes are the record.
-- On 2.0.0 since 2026-12-30, and on 2.1.0 since 2027-01-01: the clone is on `b390-port-2.0`, the three commits and the
-  golden test's line, on upstream `bce73ee4` (2.1.0 and three more) as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`
-  ("The fourth rebase" and "The fifth rebase", below), on the fork as `b390-port-2.1` since 14:37 on 2027-01-01 on your
-  word. The tips before are kept as local branches, `b390-port-2.0-7b112044` (`8f19d221`, not on the fork) and
+- On 2.0.0 since 2026-12-30, and on 2.1.0 since 2027-01-01: the clone is on `b390-port-2.0`, the three commits, the
+  golden test's line and, since 15:52 on 2027-01-01, the page's figures, on upstream `bce73ee4` (2.1.0 and three
+  more) as `518d23bc`, `2711c22b`, `27e8a717`, `b0e9a8a3`, `df2cfec5` ("The fourth rebase" and "The fifth rebase",
+  below), all on the fork as `b390-port-2.1` (the first four since 14:37, the fifth since 15:55) on your word. The
+  tips before are kept as local branches, `b390-port-2.0-7b112044` (`8f19d221`, not on the fork) and
   `b390-port-2.0-cdf51dee` (`65eeef9a`, also the fork's `b390-port-2.0` since 18:35 on 2026-12-30 on your word;
-  `b390-port` keeps 1.15.0's there). `build/` holds `b0e9a8a3`'s binary since 14:03 on 2027-01-01, built as below. The
-  sections of 2026-12-30 and -31 name their series in the present tense of their day; the hashes are the record.
+  `b390-port` keeps 1.15.0's there). `build/` holds `b0e9a8a3`'s binary since 14:03 on 2027-01-01, built as below, and
+  the GPU half of the fifth rebase ran on it. The sections of 2026-12-30 and -31 name their series in the present
+  tense of their day; the hashes are the record.
 - Build: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DB70_OCLOC_DEVICE=ptl-h`
   (the tree wants `/usr/local/bin/g++-16.2` unless a compiler is named), then `ninja -C build -k 0`.
   Re-run the `cmake` line with `HF_HOME=$HOME/local/models/hf-cache` in the environment once the model is there: the
@@ -772,6 +774,7 @@ day, proven there as CI proves a branch, its texts true to 2.0.0. N1 is the comm
   https://github.com/urakozz/intel-arc-inference-server/issues/38#issuecomment-8279262828. A slip on the way: the first
   attempt's shell line had a quoting error and ran nothing (the comment count was read before and after). The answer:
   not in at 13:49.
+
 ## The fifth rebase, onto 2.1.0 (2027-01-01)
 
 Your word "the upstream has moved on, let's rebase and update everything once more" (13:56). Upstream's `main` had moved
@@ -824,9 +827,86 @@ same three ways: `kCardModels` has no `0xB080`, `runs_build` checks the D270 alo
 - **Pushed** (14:37, on your word "commit and push"): the tip is on the fork as `b390-port-2.1`, a new branch, since
   a push under `b390-port-2.0` would rewrite what is published; there `b390-port-2.0` stays at `65eeef9a` and
   `b390-port` at `d5dc858e`.
-- **The GPU half**, on your word "Go now, all of it" (the model-free suite from 14:20:30), on
-  mains: under way when this was committed (the model-free suite first, then Qwen3.8's 19, the launcher check, the
-  fault shape and the speeds); its results follow in this section.
+- **The GPU half**, on your word "Go now, all of it", on mains from 14:20 (the model-free suite first, then Qwen3.8's
+  19, the launcher check, the fault shape and the speeds), each stage read before the next began:
+- **The model-free GPU suite** (`ctest/v3/model-free.txt`, 245 tests; `OUT=ctest/v3 BUDGET=7200 TIMEOUT=900 SAMPLE=2`,
+  `pool_gpu.sh`; 14:20-14:39 on mains, 1,139 s; `ctest/v3/free-suite.out`, `results.log`): 176 passed, 50 skipped, 19
+  failed, no kernel fault line; the lowest `MemAvailable` 39.9 GiB (`gpu_memory-free.log`). The port's own six first:
+  `plannable_memory_test` (11.60 s), `scratch_reserve_test`, `prefill_scratch_test`,
+  `prefill_scratch_fp32_operands_test` and `launch_test` pass, and `scratch_size_test` fails, below. The 50 skipped: 16
+  for `urakozz/NemoChonk-Nano-95B-A7B-Preview-W4A16-g64-AutoRound` and 14 for
+  `urakozz/QwenN-Flash-Next-int3-experts-g64-GPTQ`, not here; 9 whose snapshot argument is not a directory; 4 that need
+  two GPUs; 7 for want of reference data or of extra binaries. Of the 19 failed, 16 are `two_cards` family tests of
+  Mistral 5 Nano and Flash-Next, stopped at 0.00 s (two GPUs, and their models, not here); `prompt_order_test` and
+  `wait_rounds_test` fail as at 2.0.0, the first on the stale `rename-64k.ids` (65551 ids, the set's 65518, first
+  difference at id 955), the second with 27 of 264 launches too long and 10 too short (40 and 5 the day before: timings
+  that move with the machine); and `scratch_size_test` fails, new.
+- **`scratch_size_test` fails on 2.1.0, on the B70's die as on this one.** Eight binaries,
+  `attention_rows_halves_M{8,16}_Q{24KV8,12KV4}_F[_KV8]_TREE_PG2048`, declare 32,768 B of scratch a thread, twice
+  `l0::Context::kScratchReserve` (16,384): Inkling 2 Mini's decode attention far into a chat
+  (`src/kernels/attention/step_window_halves.cl`, new in 2.1.0), in its draft-tree variants; their chain variants
+  take 2,048 B here. The test reads the binaries' zeinfo, so no card is needed, and the same eight compiled here for
+  `bmg-g31` by the build's own command (`/tmp/opencode/kvar/`) declare the same 32,768 B. IGC 2.44.5 spills about
+  300 B of registers; the 32 KB is private memory of the tree path, which walks a tile's last rows one at a time in a
+  loop over the rows. So 2.1.0's own invariant fails, on any die built with this toolchain, and the port changes
+  nothing for it: for the pull request it is a finding to tell the maintainer. On this machine the consequence is
+  plain: compute-runtime 26.44 is before 26.48, where a scratch buffer that grows under lists still using it is the
+  fault shape of `scratch_reserve_test`'s header, so until it is fixed upstream, `run-b70-inkling` (a drafter by
+  default, `SPEC=dflash`) is not to be started on this build; every kernel Qwen3.8 launches is under the reserve.
+- **Qwen3.8-27B's own tests on one card** (`ctest/v3/qwen38-one-card.txt`, the 19 of the day before; `OUT=ctest/v3
+  BUDGET=5400 TIMEOUT=1500 SAMPLE=2`, `pool_gpu.sh`; 14:40-15:11 on mains, 1,888 s; `qwen38-suite.out`): 14 passed, 4
+  skipped, 1 failed, no kernel fault line; the lowest `MemAvailable` 3.77 GiB (`gpu_memory-qwen38.log`): a family copy
+  with its drafter takes the more of the card on 2.1.0. `golden_server_test` passes with the port's caps, the server
+  25.8 GB by the limit and a decoder 21.5 GB: prose, code and cjk with the prompt ids identical and 32/32 generated ids
+  `b70-decode`'s (94 s). The failure is `family_copy_drafts_qwen38_2_1_test`, as at 2.0.0 and at the same place ("G:
+  request 0's 7 drafts at position 78, alone: 6 of 8 ids"). The four skips are new to this list:
+  `family_drafts_qwen38_1_test` and the three `family_judge_qwen38_1_{l0,kv8,int8}_test` now need reference data
+  (`build/no-reference-data/qwen38/df2-drafts/own/code.txt`, `qwen38/golden/prose.golden.safetensors`), not here.
+- **The launcher check** (`run-b70-qwen38` with its defaults, `b390_launcher_check.sh`; 15:11-15:12 on mains;
+  `ctest/v3/launcher_check.out`): the card line "42.9 GB, of the host's memory, by the VRAM limit"; the plan as on 2.0.0
+  (weights 17.2 GB, KV 9.9, drafter 1.4, prefill scratch 11.6); the warning that `--prefix-cache-gb 4` takes more than
+  the limit leaves (38.8 GiB of the 40 on the card); `spec: auto -> dflash`, and still "draft trees are on in the
+  model's settings, but this build has no kernels that verify them here": the `_TREE` kernels 2.1.0 adds are Inkling's,
+  so Qwen3.8's drafts run as one chain, as on 2.0.0. The host is left 8.28 GiB with the server idle (9.31 the day
+  before), ready after 54 s (15 s then: the first start after the suites, the files cold); one request, http 200;
+  stopped on one SIGTERM, gone in 3 s; no fault line.
+- **The fault shape** (`restore_tail_served.sh`; 15:12-15:13; `ctest/v3/restore_tail.out`): ready in 15 s; A of 8,910
+  ids answered in 17 s (the prompt read at 527 t/s), B in 4 s, A2 of 8,610 with "restore restart 4096 of 8610" in 8 s;
+  no fault line.
+- **The runtime, on your question "how to update the runtime?"** (read 14:5x): `intel-compute-runtime 26.44.40734.8`
+  (CachyOS's build of Arch's package, 2026-12-06), `intel-graphics-compiler 2.44.5`, `intel-gmmlib 22.10.2`,
+  `level-zero-loader 1.34.0`. Nothing newer is to be had: `checkupdates` lists nothing (CachyOS's and Arch's
+  repositories both at 26.44), Intel's newest public release is the same 26.44.40734.8 (published 2026-11-26), and the
+  AUR's binary package is at it too. The 26.48 of `scratch_reserve_test`'s header is not published yet. When it is:
+  `arch-update` with no engine running and memory to spare (`memory.md`'s checklist, item 7); a new compiler moves the
+  toolchain stamp, so the kernels are rebuilt (about nine minutes), and `scratch_size_test`, `prefill_scratch_test`, the
+  model-free suite and the launcher check run again.
+- **The speeds** (15:14-15:46 on mains; `t19.out`, `t20-2k8k32k.out`, `t19/`, `t20-2k8k32k/`, `t19-plain/`;
+  `benchmarks.md`, "The port on 2.1.0 on this B390"). By `--ids`, 128 ids, two passes each: plain 6.32/7.33 on prose,
+  6.49/7.21 on code, 6.69/7.30 on cjk, the first pass the machine's first minute after the suite; two more passes of
+  the plain runs alone (15:40-15:46): 7.09 and 7.16, 7.23 and 6.89, 7.15 and 7.18, every run's ids pass 2's. The MTP
+  head 9.88/10.10, 15.60/15.77, 9.55/9.60; the DFlash 2 drafter 15.71/15.71, 31.52/30.99, 9.66/9.36; the drafter's ids
+  the plain run's in all twelve comparisons. The prompt pass by `--bench --prefill-length 2000,8000,32000 --max-len
+  40000 --max-vram-gb 40`: bf16 407, 648 and 573 tokens/s at 2,000, 8,000 and 32,000 (4,920, 12,349, 55,875 ms), int8
+  1,001, 1,048 and 924 (1,997, 7,632, 34,618 ms). Against 2.0.0: plain and the drafters level, the bf16 prompt pass a
+  tenth faster from 8,000 tokens, int8 11 % faster at 2,000 and 3 % slower from 8,000. No kernel fault line in the
+  whole GPU half.
+- **The fifth commit**, `df2cfec5` (15:52): `docs/01-hardware.md`'s figures made 2.1.0's from these logs (plain
+  7.1-7.3, 6.9-7.2 and 7.2-7.3, three passes each; the MTP head 9.9-10.1, 15.6-15.8, 9.6; the DFlash 2 drafter 15.7,
+  31.0-31.5, 9.4-9.7; the prompt pass 407, 648, 573 and 1,001, 1,048, 924). It stands on top of the four rather than
+  folded into the gate commit, so that the fork's `b390-port-2.1` takes it as a fast-forward, which it did at 15:55
+  on your word; it is to be folded at the next rebase, before the pull request.
+- **The comment on #38, edited in place** (15:55, on your word "update the Issue comment"; the issue still had the one
+  comment and no answer): the text of 13:48 made the 2.1.0 state's, with a note at its head saying it was edited: the
+  five commits on `bce73ee4` and the fork's `b390-port-2.1`; both host counts; the GPU counts of the GPU half, with
+  `scratch_size_test` as upstream's on the B70's die too; and the question of one pull request or two as before. The
+  text in `/tmp/opencode/issue38-comment.md`,
+  https://github.com/urakozz/intel-arc-inference-server/issues/38#issuecomment-8279262828 (2,665 characters).
+- **The launchers' headers** (comments only; `bash -n` clean on all four): `run-b70-qwen38`, `run-b70-inkling`,
+  `run-b70-muse` and `run-b70-qwen4` name `b390-port-2.0` and 2.1.0 since today; the Qwen3.8 one notes 2.1.0's plan
+  under 40 (above); the Inkling one warns off its drafter on this build (the `scratch_size_test` bullet). The refusal
+  path of each, with a copy of `sleep` named `b70-serve` (15:48): exit 1 in half a second, nothing started.
+
 ## Two of upstream's GPU tests fail on a B390 at 1.15.0 (2026-12-27)
 
 Neither file is touched by the branch.

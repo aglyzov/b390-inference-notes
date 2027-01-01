@@ -5,8 +5,9 @@
 # The model is meta-models/Muse-Glimmer-1.5-30B-INT4 (15 GB of safetensors,
 # not a GGUF), shared under ~/local/models; the drafter is
 # Muse-Glimmer-1.5-30B-INT4-assistant beside it (1.7 GB). The engine is the
-# B390 port on branch b390-port of ~/local/src/intel-arc-inference-server,
-# built for this GPU (~/local/inference/port-b390-notes.md).
+# B390 port on branch b390-port-2.0 of ~/local/src/intel-arc-inference-server (2.1.0
+# since 2027-01-01; b390-port keeps 1.15.0), built for this GPU
+# (~/local/inference/port-b390-notes.md).
 # Memory: the engine holds whatever the host has available when it starts -
 # nothing is kept back - within MAX_VRAM_GB if set, which bounds the video
 # memory it holds (on this GPU that is the host's RAM): weights, KV cache,

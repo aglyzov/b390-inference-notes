@@ -1,0 +1,11 @@
+card 0: Intel Arc B390 (0xB080), 12 Xe-cores, 96 EUs, 2500 MHz, 57.5 GB, of the host's memory, GuC interface 1.46.0
+note: Intel Arc B390 support is experimental
+parallel: auto -> 1 (one card visible)
+card memory: the weights without the driver's compression (they are quantised and do not shrink, and a step reads them faster so), all other memory with it
+load: Qwen3.8-27B from /home/smart/local/models/hf-cache/hub/models--urakozz--Qwen3.8-27B-W4A16-g64-AutoRound-GPTQ/snapshots/84575a18f209992ef96d819b31f924b489e3d55d/: 1266 tensors, 19.0 GB, 1 card, 10.2 s
+  checks 0.5 s; read 4.3 s (4.4 GB/s); packed on 11 threads, 0.0 s waiting for a buffer; sent 0.6 s; together 4.3 s
+  card 0    18023598080 B: 2-bit head 0.36 GB, bf16 0.91 GB, int4 12.92 GB, int8 1.27 GB, rows 2.56 GB; host 0 B
+  skipped   333 tensors: the image tower (model.visual.*)
+Qwen3.8-27B, card 0 of 1: weights 18.024 GB, kv 1.141 GB, state 0.285 GB, scratch 16.059 GB, max_len 16384
+drafts: MTP, up to 3 a round; copies of the text's own ids beside them
+--ids: 38 prompt ids in 229.0 ms, 127 ids behind the first, 9.60 t/s, 74 rounds, 1.72 ids a round, 53 of 124 drafts kept

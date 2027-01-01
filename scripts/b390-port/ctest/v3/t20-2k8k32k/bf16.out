@@ -1,0 +1,6 @@
+| b70-decode unknown | 2000 | 256 | 6.96 | 143.67 |
+| b70-decode unknown l0 pp | 2000 | 2000 | 4919.5 | 406.55 |
+| b70-decode unknown | 8000 | 256 | 6.83 | 146.49 |
+| b70-decode unknown l0 pp | 8000 | 3904 | 12349.4 | 647.80 |
+| b70-decode unknown | 32000 | 256 | 6.19 | 161.64 |
+| b70-decode unknown l0 pp | 32000 | 3328 | 55875.1 | 572.71 |
