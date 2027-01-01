@@ -1,6 +1,6 @@
 # The matrix unit (XMX) on this card, and the engines read for it
 
-Read on 2027-01-01 between 20:36 and 21:25, on the word to look into the code of several engines for XMX and, for
+Read on 2027-01-01 between 20:36 and 21:36, on the word to look into the code of several engines for XMX and, for
 those that have it without naming this card, to say what it would take to run here. Nothing was run on the GPU and no
 engine was started. The card was read by one device query and by the offline compiler; every kernel named below was
 compiled with `ocloc` on the CPU. Each engine's section is in `engines.md`, "Engines evaluated and not installed".
@@ -63,6 +63,7 @@ says so.
 | Engine | Stack | The matrix instruction in its code | Names this card | To run here |
 |---|---|---|---|---|
 | Strata | SYCL, ESIMD, oneMKL | `joint_matrix` in 58 files, ESIMD `dpas` in 78; its int8 DPAS prefill off on this die by its own issue 8448 | yes, with two records measured on a B390 | nothing to port: the Terminal's package, a run config by hand, `STRATA_PREFILL_MMQ=0` |
+| xe-serve | Level Zero; OpenCL C by `ocloc`, or JIT from SPIR-V | the intrinsics in 38 of 51 kernel files (1,994 calls); 2,656 kernels built here for this die | yes: `ptl`, a guide, two records measured on a B390 | nothing to port; but under this machine's IGC 2.44.5 its zero-spill gate refuses every Qwen4 load (`XE_ALLOW_KERNEL_SPILLS=1` lifts it) |
 | Tessera | Level Zero; OpenCL C through `ocloc` | `intel_sub_group_bf16_bf16_matrix_mad_k16` in four kernels; eight `dpas.8x8` when built here | no: `intel 0xe2*` | a platform row, a bandwidth row, a preset; then the planner on 12 cores |
 | TensorFold, XPU path | Level Zero; OpenCL C by `ocloc`, nGEN | the intrinsics in 20 kernel files, nGEN for the prompt GEMMs | no | a port: a build target, nGEN for Xe3, a memory rule, a card class, two spilling kernels |
 | TensorFold, Vulkan path | Vulkan | cooperative matrices, 16×16×16 only | no | its SIMD kernels as shipped; the 8-row fragment to write for XMX |
@@ -76,10 +77,11 @@ says so.
 
 ## Not done
 
-No engine built or run from this list; no kernel executed on the GPU; the Triton, CUTLASS and oneDNN code that three of
-them depend on not read beyond the names in their binaries; SGLang's and vLLM's memory rules not read; the query's
-source and output not kept in this repository.
+No engine built or run from this list, xe-serve's kernels excepted: its 63 modules were compiled with `ocloc` on the CPU
+for this die (`engines.md`, the xe-serve section); no kernel executed on the GPU; the Triton, CUTLASS and oneDNN code
+that three of them depend on not read beyond the names in their binaries; SGLang's and vLLM's memory rules not read; the
+query's source and output not kept in this repository.
 
 Evidence: `/tmp/opencode/cmquery/` (the query and its output of 20:54), `/tmp/opencode/ocloc-tessera/` (Tessera's and
-TensorFold's compiles, binaries and disassembly), and the clones named in each section of `engines.md`. `/tmp` is a
-tmpfs here, so none of this is durable.
+TensorFold's compiles, binaries and disassembly), `/tmp/opencode/xeserve/` (xe-serve's builds, readings and scripts),
+and the clones named in each section of `engines.md`. `/tmp` is a tmpfs here, so none of this is durable.

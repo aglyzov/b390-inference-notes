@@ -1455,6 +1455,124 @@ round, Qwen4-35B-A3B first, on its own record.
 
 Evidence: clone at `/tmp/opencode/strata` (`0ad1f3d`). `/tmp` is a tmpfs here, so it is not durable.
 
+### SergiioB/xe-serve (inspected 2027-01-01)
+
+A C++20 engine on Level Zero with no oneAPI, SYCL, Python or PyTorch: on Linux it links `ze_loader` and the threads
+library and nothing else (`CMakeLists.txt`), and compiles its OpenCL C kernels ahead of time for the Battlemage cards
+(`bmg_g21`, `bmg_g31`) or through Level Zero's JIT elsewhere (Apache-2.0, 234 stars, created 2026-12-03; version 0.20.1,
+read at `c80a33c` of 2027-01-01, one commit behind `origin/main` at 21:21; 292,828 lines under `src/`, 145,486 under
+`kernels/`). Twelve model families, among them Qwen4-35B-A3B (text and vision), Muse Glimmer 1.5, Gemma-4, Qwen3.5 and
+3.8, Inkling-2, Llama 3.1 and 3.3 and NemotronH; three APIs (OpenAI Chat, Anthropic Messages, OpenAI Responses);
+drafting by three heads (`--mtp-k`, DFlash-2, ngram PLE tables), "lossless" by its own check (`ndiff = 0`); and
+continuous batching, `--max-concurrent` 1..32 on Qwen4, which neither engine installed here has run with on this card
+(B-Line one slot, its section in this file; "more than one slot in either" under Not measured, `benchmarks.md`). Weights
+as Hugging Face EXL3 safetensors read as downloaded, its own KroQ, XeBit and XeFITQ formats, and INT4 QAT: no GGUF, and
+no pack on this disk in a form it reads. Not installed, and nothing of it run on the GPU.
+
+**This card: named in 26 files, with a guide, a profile and two fixes for it.** The B390 in 11 files, Panther Lake
+in 23, `0xB080` in 7: `install.sh`, `kernels/build_all.sh` and eight under `src/`, the rest its docs, tests and READMEs.
+`classify_intel_gpu_arch` (`src/l0_runtime.cpp`): family 30 of `ipVersion >> 22`, or PCI `0xB080..0xB0BF`, is `ptl`,
+"Intel Panther Lake Xe3-LPG iGPU (Arc B390)"; an integrated GPU of any other family is refused at startup.
+`docs/LAPTOP-IGPU-GUIDE.md` is written for Lunar Lake and Panther Lake laptops. `classify_single_card`
+(`src/quickstart_advisor.hpp`) puts a host of more than 40 GiB in `ptl_64g`, this machine among them: EXL3 4.17
+(17.19 GiB), the LM4 PLE table (9.54 GiB), the 1207 MTP head at `--mtp-k 2`, `--kv-quant int8 --max-seq 262144`.
+`gpu_bandwidth_gbps` (`src/device_topology.hpp`) gives the card 136 GB/s, the figure `arc-ecosystem.md` borrows, against
+the 108–115 GB/s implied here. The README still sends "Intel AI PCs (Panther Lake, Lunar Lake, or Arrow Lake iGPU/NPU)"
+to Cascadia, the first section above. Its CHANGELOG for 0.20.0 holds two corrections found on this die: a Qwen4 snapshot
+restore wrote wrong bytes "on Arc B390" when a parked request resumed, because buffers packed back to back shared a
+64-byte line; and the prefill fix in `arc-ecosystem.md`, "What the Xe3 compiler did".
+
+**XMX: yes, in 38 of its 51 kernel files.** 1,994 calls of the matrix intrinsics:
+`intel_sub_group_bf16_bf16_matrix_mad_k16` 1,320, `intel_sub_group_i8_i8_matrix_mad_k32` 594, the f16 one 166, `i8_u8`
+10; 1,382 kernel declarations and 1,264 lines declaring the sub-group width; `dg2_dpas.h` swaps the intrinsics for
+scalar DPAS on DG2 only. The prompt pass is where it spends the unit: "full `M > 8` XMX prefill" on `ptl` (the guide),
+and `--prefill-precision int8`: "367 TOPS s8 x s8 INT8 prefill" (its usage text).
+
+**Memory: the rule the port arrived at, with more kept back.** On an integrated GPU `uma_safe_total_vram_bytes`
+(`src/vram_reserve.hpp`) caps the device at `MemAvailable` less 2 GiB (`kUmaOsHeadroomBytes`), and
+`mem_available_from_meminfo` (`src/host_util.hpp`) reads "MemAvailable plus GPUReclaim", as the port and Strata do; the
+engine's reserve is then 256 MiB (`kUmaVramReserveDefaultMb`), `XE_VRAM_CAP_GIB` caps harder, and a Qwen4 prefill chunk
+is 1,024 tokens on an iGPU, never raised to 4,096 or 8,192 (`kUmaQwen4DefaultPrefillChunk`,
+`qwen4_allow_large_prefill_upgrade`). A second budget, for pinned host memory, is sized from its own reading: 4 GiB kept
+back by default and 1 GiB on a UMA GPU (`HostPinBudget::apply_uma_default`), not coordinated with the first, as their
+audit says (item 5). With `MemAvailable` at 41.2 GiB (21:23) the engine would have found 39.2 GiB allocatable of
+this machine's 62; the port's rule keeps nothing back and is capped by hand (`MAX_VRAM_GB`, "Memory rules on a B390").
+
+**Stopping it:** one SIGINT or SIGTERM sets a flag and wakes the accept loop (`serve_signal`,
+`src/http_worker_pool.hpp`): "First signal requests graceful cancellation of all in-flight generations (#266); a
+second signal restores the default disposition and exits immediately". A prefill loop polls for it at most two chunks
+ahead of the GPU (`PrefillAbortGate`, `src/prefill_abort_gate.hpp`); at the end the listening socket is closed and the
+worker threads are joined before "[http] Shutdown complete." So the rule here would be the port's: one signal, and never
+a second while work is in flight. `--idle-exit <duration>` stops an idle server by itself.
+
+**Kernels on this die: JIT by default, behind a gate that fails closed.** `load_module` (`src/l0_runtime.cpp`) takes
+`<stem>_ptl.bin` from the kernel directory if there is one, else `<stem>.spv` through `zeModuleCreate`, with
+`-cl-intel-256-GRF-per-thread` rewritten to `-ze-opt-large-register-file` for every module but the "pure 128" ones
+(`src/l0_module_path.hpp`); it switches on the NEO persistent cache under `~/.cache/xe-serve/neo_compiler_cache`, so
+the cold compile is paid once (their guide: over 120 s cold on the full EXL3 module). After `zeKernelCreate`,
+`register_kernel_props` reads `spillMemSize`: a required kernel (`get_kernel`) that spills throws at once, "zero-spill
+kernel contract violated for required kernel ... (set XE_ALLOW_KERNEL_SPILLS=1 only for diagnostics)", and an optional
+one (`try_get_kernel`) at its first dispatch. The kernel build, `kernels/build_all.sh`, has gates of its own: an exact
+kernel count per module, 0 B of spill everywhere, and exactly 128 GRF for the kernels dispatched from the filtered
+`_decode128` modules.
+
+**The kernels under this machine's compiler** (`ocloc` 26.44, IGC 2.44.5; 21:26–21:36; the script's own command, target
+table and gate functions, on the CPU only: with `-device ptl`, then with `-device 0xb080`, then once from the shipped
+SPIR-V as the driver's JIT would; nothing on the GPU):
+
+- All 63 modules build (44 sources, 19 built a second time with a filter), 2,656 kernels, every module with the count
+  the script expects; 182 s at six jobs and 155 MiB of binaries; the slowest module `qwen4_exl3`, 208 kernels in 163 s
+  on one core. The two device names agree on every module: kernel count, register count and spill byte (63 of 63).
+- 45 modules pass the script's gates. The two whole-file modules that fail are XeFITQ v4's, the KroQ kernels:
+  `xefitq_v4_prefill` (2 of 55 kernels spill, two epilogues at 1,472 B a thread) and `xefitq_v4_moe` (9 of 66, up to
+  1,088 B).
+- None of the 16 filtered modules passes, 11 of them on the register count alone: where the gate wants 128 GRF, this
+  compiler gives their 803 dispatched kernels 64 (337), 96 (350), 128 (104), 32 (4) or 160 (8). That half of the gate is
+  a contract of the build; the engine at run time never looks at the register count.
+- 24 kernels in 7 modules spill, at most 1,472 B a thread. Those on the Qwen4 path: `qwen4_gdn_step_pipelined_f32`
+  (256 B) in `qwen4_ops_decode128`, and seven `exl3_mul1_moe_dec_*` in `qwen4_exl3_decode128` (`_b5` and `_b7` 512 B,
+  `_b6` and `_nk2_b6` 192 B, `_nk1_b6`, `_slab_b6` and `_slab_b10` 64 B). For that last module the three routes gave
+  the same 115 kernels with the same register count and the same spill bytes (the JIT route in 17 s).
+- **So a Qwen4 load would stop here, by the engine's own rule.** `Qwen4Engine::load_kernels` requires
+  `qwen4_gdn_step_pipelined_f32` for every Qwen4 model, whatever the quant (`src/qwen4_model.cpp:6536`); the EXL3
+  loaders of Qwen4, Gemma-4, Inkling-2 and Llama require `exl3_mul1_moe_dec_b5`, `_b6` and `_b7` besides
+  (`qwen4_model.cpp:7044`, `gemma4_model.cpp:1208`, `inkling2_model.cpp:552`, `llama_model.cpp:784`); DeepSeek-V4.1's
+  requires its two slab kernels (`deepseek_v41_model.cpp:1512`). The Muse Glimmer path requires none of the spilling
+  names. On the authors' compiler these kernels hold 0 B on this die (their Gemma-4 receipt: "SPIR-V JIT, `0 B` spill
+  after `gemma4_attn_prefill_xmx_su_bf16_d512` fix"); the IGC of their runs on this die is not stated, and their
+  install script knows that the gate moves with the toolchain ("IGC 0-spill gate failure on some toolchains such as
+  IGC 2.42.6").
+
+**What running it would take:** a clone on disk and `./install.sh --install-bin` (cmake 4.5.2, g++ 16.2.1, ninja 1.13.2
+and the Level Zero headers 1.34 are here; the script builds the Battlemage kernel pack with the local `ocloc` or
+downloads it, ends by running `--list-devices`, and links `~/.local/bin/xe-serve` to its build); a model to download,
+`turboderp/Qwen4-35B-A3B-exl3` at 13.40 GiB (3.17 bpw) or 17.19 GiB (4.17), with the PLE table and the MTP head if
+wanted; `--port 8000`, free here (8080 is the launcher's default and is taken on this machine); `--no-update-check`,
+since a server otherwise asks `api.github.com` for the latest release once in 24 hours (`XE_SERVE_NO_UPDATE_CHECK=1`
+and `DO_NOT_TRACK=1` also silence it); and then one of two things, because the Qwen4 load fails closed under IGC 2.44.5:
+`XE_ALLOW_KERNEL_SPILLS=1`, which the engine marks as diagnostics, or kernels that hold 0 B on this compiler, which are
+its authors' to write. An AOT `ptl` pack would cut the start, but its own script stops at the first failed gate here
+(`ALLOW_MISSING_KERNELS=1` with `KERNEL_GATE_FREE_DEVS=ptl` relaxes them), and a pack built that way still spills.
+Before a model: `xe-serve --list-devices` and `xe-serve doctor`, both driver queries.
+
+**Known speed on the B390: theirs, on another machine** (`docs/LAPTOP-IGPU-GUIDE.md`, section 3; `arc-ecosystem.md` has
+the table): Qwen4-35B-A3B EXL3 3.17, 7.54–9.5 GiB of UMA with the experts streamed from 1 GiB of host memory: decode
+20.22 tok/s serial and 34.69 with the 1207 MTP head at K2, the prompt pass 657.9 tok/s median on 775 tokens; Gemma-4 12B
+EXL3 4.00 bpw resident at 6.31 GiB: 9.87 and 589.7. This machine on the model (`README.md`): the port 34–36 plain and
+2,200–2,500 on the prompt pass, B-Line 28.8–32.6 and 2,000–2,600; on another pack (EXL3 against GPTQ), another prompt
+and a host with 20 GiB held: a placement, not a round.
+
+**Against the two engines installed:** not a candidate as it stands. By its own receipt it is behind the port on this
+card at both ends, its first start compiles for minutes, and under this machine's compiler its own gate would refuse
+every Qwen4 load. What it has that the port and B-Line lack is continuous batching to 32 slots, the Anthropic and
+Responses APIs, and EXL3 read as downloaded; a run worth making only for the first, and only on a Muse Glimmer INT4 or
+EXL3 pack, whose required kernels spill nothing here. The spill reading under IGC 2.44.5, with the kernel names above,
+is what an issue to the project would carry.
+
+Evidence: clone at `/tmp/opencode/xe-serve` (`c80a33c`); the builds, their logs and readings under
+`/tmp/opencode/xeserve/` (`build_ptl.py`, `analyze.py`, `ptl/`, `b080/`, `spv/`). `/tmp` is a tmpfs here, so none of
+this is durable.
+
 ### SGLang on XPU: sgl-project/sglang with sgl-project/sgl-kernel-xpu (inspected 2027-01-01)
 
 The serving framework (Apache-2.0, 40,370 stars; read at `840f2538`, 15,732 files). `arc-ecosystem.md` already has Sybil
