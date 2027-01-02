@@ -1,0 +1,194 @@
+{
+ "name": "strata-0102-auto",
+ "base": "http://127.0.0.1:8095",
+ "model": "inkling-2-mini-sq-20",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 214,
+    "prompt_tokens": 50,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.8800168089801446,
+    "e2e_s": 11.42728173499927,
+    "decode_tok_s": 12.04146151527895,
+    "text": " By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 226,
+    "prompt_tokens": 76,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 1.242979873000877,
+    "e2e_s": 11.561769394000294,
+    "decode_tok_s": 12.307984657735977,
+    "text": "\n\ndef normalize_weights(values):\n    total = 0.0\n    for v in values:\n        if v > 0:\n            total += v\n    if total <= 0:\n        return [1.0 / len(values)] * len(values)\n    return [v / total for v in values]\n\ndef weighted_average(values, weights):\n    total = 0.0\n    for v, w in zip(values, weights):\n        total += v * w\n    return total\n\ndef clamp_score"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 64,
+    "prompt_tokens": 46,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.8552158479869831,
+    "e2e_s": 11.3820204109943,
+    "decode_tok_s": 12.064839124393039,
+    "text": "️\n\n我把行李放在座位上，打开手机看了一眼航班时间。不是飞机，是渡轮。这种小小的差异，让整个旅程的气质都变了。\n\n“你准备好了吗？”我问旁边的人。\n\n“准备好了。”他说，声音很轻，像是在回答一个很久以前的问题。\n\n渡轮缓缓离开码头，岸边的灯光一点点退远。海面很平，像一面被擦过的镜子。"
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "tokens": 512,
+    "window_s": 42.85972981498344,
+    "aggregate_tok_s": 11.945945581323022,
+    "all_decoding_s": -1.185557227989193,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 214,
+      "prompt_tokens": 50,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.8985912640055176,
+      "e2e_s": 21.550203323015012,
+      "decode_tok_s": 12.347978647767107,
+      "text": " By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 226,
+      "prompt_tokens": 76,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 22.73530179198133,
+      "e2e_s": 43.75879035398248,
+      "decode_tok_s": 12.129561245162904,
+      "text": "\n\ndef normalize_weights(values):\n    total = 0.0\n    for v in values:\n        if v > 0:\n            total += v\n    if total <= 0:\n        return [1.0 / len(values)] * len(values)\n    return [v / total for v in values]\n\ndef weighted_average(values, weights):\n    total = 0.0\n    for v, w in zip(values, weights):\n        total += v * w\n    return total\n\ndef clamp_score(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_confidence(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_risk(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_confidence_score(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_risk_score"
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "tokens": 1024,
+    "window_s": 85.98114033800084,
+    "aggregate_tok_s": 11.90958849783277,
+    "all_decoding_s": -43.92605207901215,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 214,
+      "prompt_tokens": 50,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 43.50033382102265,
+      "e2e_s": 64.566560620995,
+      "decode_tok_s": 12.104959788452097,
+      "text": " By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 226,
+      "prompt_tokens": 76,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 65.78236367698992,
+      "e2e_s": 86.85518061899347,
+      "decode_tok_s": 12.101088936120334,
+      "text": "\n\ndef normalize_weights(values):\n    total = 0.0\n    for v in values:\n        if v > 0:\n            total += v\n    if total <= 0:\n        return [1.0 / len(values)] * len(values)\n    return [v / total for v in values]\n\ndef weighted_average(values, weights):\n    total = 0.0\n    for v, w in zip(values, weights):\n        total += v * w\n    return total\n\ndef clamp_score(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_confidence(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_risk(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_confidence_score(value):\n    return clamp([value], 0.0, 1.0)[0]\n\ndef clamp_risk_score"
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 64,
+      "prompt_tokens": 46,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.8737070919887628,
+      "e2e_s": 21.8569162269996,
+      "decode_tok_s": 12.152924100876806,
+      "text": "️\n\n我把行李放在座位上，打开手机看了一眼航班时间。不是飞机，是渡轮。这种小小的差异，让整个旅程的气质都变了。\n\n“你准备好了吗？”我问旁边的人。\n\n“准备好了。”他说，声音很轻，像是在回答一个很久以前的问题。\n\n渡轮缓缓离开码头，岸边的灯光一点点退远。海面很平，像一面被擦过的镜子。我看着那些灯光，忽然觉得自己也在某个地方离开。\n\n不是离开一个城市，而是离开一种习惯。\n\n渡轮上的风很凉，带着海水的味道。我把外套拉紧，坐在窗边，看着海面上的波纹。有时候，最安静的时候，反而最容易想明白。\n\n我想起了很多事情。有些是想忘掉的，有些是必须带走的。\n\n渡轮继续前进，岸边的轮廓越"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 214,
+      "prompt_tokens": 50,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 22.72532816597959,
+      "e2e_s": 43.35052424899186,
+      "decode_tok_s": 12.363828024240515,
+      "text": " By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to"
+     }
+    ]
+   }
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2421,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 33.663417229021434,
+    "e2e_s": 34.271042069012765,
+    "decode_tok_s": 11.526162552943463,
+    "text": "/examples/` are not a us",
+    "prompt_tok_s": 71.91783245085533
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 9003,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 133.13083717602422,
+    "e2e_s": 133.8658513330156,
+    "decode_tok_s": 9.534417166174702,
+    "text": "nell that cannot be made stateless.",
+    "prompt_tok_s": 67.62520382934517
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107870,
+    "prompt_tokens": 33898,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 666.632325248007,
+    "e2e_s": 667.3921912490041,
+    "decode_tok_s": 9.221579482840255,
+    "text": " is\n`sha256:`.",
+    "prompt_tok_s": 50.849619372101316
+   }
+  ]
+ }
+}

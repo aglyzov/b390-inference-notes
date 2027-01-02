@@ -1,0 +1,21 @@
+=== 2027-01-01 23:24:12, ornith-0101-recipe: http://127.0.0.1:8000, served as ornith-1.5-35b-a3b; on mains, battery 100 %; GPUActive 34.19 GiB, pool 0.00 GiB, MemAvailable 11.93 GiB
+23:24:12 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 86 pieces (usage) | first token   0.182 s | decode 44.2 tok/s | e2e 3.06 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  code     prompt     62 tok | gen 128 tok in 72 pieces (usage) | first token   0.256 s | decode 52.8 tok/s | e2e 2.66 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  cjk      prompt     39 tok | gen 128 tok in 110 pieces (usage) | first token   0.241 s | decode 34.3 tok/s | e2e 3.94 s | begins: '我坐在长椅上，看着远处海平线上那抹淡淡的灰蓝，心里却想着昨天那个电话。\n"你妈住院了，情况不太好。"\n我放下手中的咖啡，'
+23:24:25 --- 2 streams at once, 256 tokens each: 70.4 tok/s aggregate over 7.27 s; 73.6 tok/s while all decode (478.1714285714286 tokens in 6.49 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 160 pieces (usage) | first token   0.421 s | decode 35.4 tok/s | e2e 7.63 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  stream1  prompt     62 tok | gen 256 tok in 140 pieces (usage) | first token   0.359 s | decode 38.9 tok/s | e2e 6.92 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+23:24:32 --- 4 streams at once, 256 tokens each: 91.2 tok/s aggregate over 11.22 s; 101.8 tok/s while all decode (872.9556369000909 tokens in 8.58 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 159 pieces (usage) | first token   0.743 s | decode 25.8 tok/s | e2e 10.63 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  stream1  prompt     62 tok | gen 256 tok in 138 pieces (usage) | first token   0.743 s | decode 29.7 tok/s | e2e 9.32 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  stream2  prompt     39 tok | gen 256 tok in 196 pieces (usage) | first token   0.743 s | decode 22.9 tok/s | e2e 11.90 s | begins: '我坐在长椅上，看着远处海平线上那艘缓缓驶来的渡轮，心里却想着另一件事。\n我今年35岁，已经结婚十年。\n这十年里，我做过很'
+  stream3  prompt     43 tok | gen 256 tok in 158 pieces (usage) | first token   0.674 s | decode 25.7 tok/s | e2e 10.58 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+23:24:44 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the text's beginning again (overlapping), the cache flushed before each)
+  2000     prompt   2392 tok | first token   2.128 s | prompt pass 1124 tok/s
+  8000     prompt   8754 tok | first token   5.080 s | prompt pass 1723 tok/s
+  32000    prompt  32768 tok | first token  16.986 s | prompt pass 1929 tok/s
+=== 2027-01-01 23:25:09; on mains, battery 100 %; GPUActive 34.80 GiB, pool 0.00 GiB, MemAvailable 11.28 GiB

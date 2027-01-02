@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Launch lunatic-local (lunaroute/lunatic-local 0.9.0: one Rust binary, its release archive under
+# ~/.local/share/lunatic-local/0.9.0, serving GGUFs on Vulkan through Mesa's ANV, "Xe2 and Xe3, including Panther
+# Lake") on Qwen4-35B-A3B Unsloth UD-IQ4_XS, as its recipe for this card runs it: the model's first shard, the PLE
+# table found beside it as the second, the context 131,072, DFlash-2 drafting from the file beside the model.
+# It has no cap of its own: its `info` plans 21.65 GiB for this at the default context, against a Vulkan heap it
+# reads as 46.7 GiB (memory.md, its section); run it in a unit of its own, as its recipe does.
+# Environment overrides: MODEL (the first shard), CTX (131072), PORT (8096; its default, 8080, is taken on this
+# machine), DRAFT (1: the DFlash-2 file beside the model; 0: none, the control), SLOTS (1; more: its concurrent
+# decode on Linux Vulkan). Extra arguments go to `lunatic-local serve`.
+# Run one engine at a time: this refuses while an engine is running (engine-running). Ready is GET /health = 200.
+# Stop: one SIGTERM when idle, ~/local/bin/stop-engine (the server takes the engine lock first, so a generation in
+# flight finishes before it goes).
+set -euo pipefail
+
+MODEL="${MODEL:-$HOME/local/models/Qwen4-35B-A3B-GGUF-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf}"
+DRAFTER="${DRAFTER:-$HOME/local/models/Qwen4-35B-A3B-GGUF-UD-IQ4_XS/MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf}"
+CTX="${CTX:-131072}"
+PORT="${PORT:-8096}"
+DRAFT="${DRAFT:-1}"
+SLOTS="${SLOTS:-1}"
+bin=$HOME/.local/share/lunatic-local/0.9.0/lunatic-local
+
+# One engine at a time on this GPU: refuse while one runs. set -e stops here if ~/local/bin/engine-running itself
+# cannot run, before anything is started.
+running=$("$HOME/local/bin/engine-running")
+if [[ -n "$running" ]]; then
+  echo "run-lunatic: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+
+[ -x "$bin" ] || { echo "run-lunatic: no binary at $bin (the release archive lunatic-local-v0.9.0-x86_64-unknown-linux-gnu.tar.gz)" >&2; exit 1; }
+[ -f "$MODEL" ] || { echo "run-lunatic: no model at $MODEL" >&2; exit 1; }
+MODEL="$(readlink -f "$MODEL")"
+draft=(--draft "$(readlink -f "$DRAFTER")")
+if [ "$DRAFT" = 0 ]; then draft=(--no-draft); fi
+
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (run-bline)
+exec "$bin" serve "$MODEL" --host 127.0.0.1 --port "$PORT" --ctx "$CTX" --slots "$SLOTS" "${draft[@]}" "$@"

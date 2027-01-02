@@ -1,0 +1,28 @@
+Running as unit: run-p3222104-i7362067.scope; invocation ID: d860f8e3fc1c4d4ebb1430bce6eb4f75
+=== 2027-01-02 01:34:03, strata-0102: run-strata (), port 8095, variants fast; on mains, battery 100%
+end:   MemAvailable 49.42 GiB, GPUReclaim 0.43 GiB (freed 25856 MiB)
+=== 2027-01-02 01:34:11, strata-0102.fast: on mains, battery 100%; before the start GPUActive 1.57 GiB, pool 0.43 GiB, MemAvailable 49.42 GiB
+ready after 40 s: GPUActive 21.26 GiB, pool 0.05 GiB, MemAvailable 10.76 GiB; the engine's processes keep 19.61 GiB resident on the GPU
+5 s idle: GPUActive 21.29 GiB, pool 0.00 GiB, MemAvailable 10.71 GiB; resident 19.61 GiB
+=== 2027-01-02 01:34:57, strata-0102-fast: http://127.0.0.1:8095, served as inkling-2-mini-sq-20-plain; on mains, battery 100 %; GPUActive 21.29 GiB, pool 0.00 GiB, MemAvailable 10.67 GiB
+01:34:58 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2421 tok | first token  22.720 s | prompt pass 107 tok/s
+  8000     prompt   9003 tok | first token  89.709 s | prompt pass 100 tok/s
+  32000    prompt  33903 tok | first token 511.731 s | prompt pass 66 tok/s
+=== 2027-01-02 01:45:24; on mains, battery 100 %; GPUActive 21.36 GiB, pool 0.01 GiB, MemAvailable 29.73 GiB
+after the round GPUActive 21.36 GiB, pool 0.01 GiB, MemAvailable 29.75 GiB; resident 19.67 GiB
+the server's /metrics: /home/smart/local/inference/scripts/b390-strata/logs/strata-0102.fast.metrics.json (10246 bytes)
+--- the server's lines on memory, the plan and the drafter ---
+7:ready: http://127.0.0.1:8095/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, images on)
+strata-serve (pid 3222220) gone 3 s after one SIGTERM at 01:45:27; kernel fault lines since: 0; the pool holds 19.7 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 6 s by the clock
+the server's last lines:
+[strata] reading the prompt: 33,902 of 33,903 tokens, 512 s so far
+[strata] done: 8 tokens in 512 s (11.3 tok/s) (length, cancel=False) [request b3b4d1534353, 2027-01-02 01:45:24]
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped
+after the stop GPUActive 1.63 GiB, pool 19.67 GiB, MemAvailable 30.23 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-02 01:45:33, on mains, battery 100%
+chain exit 0

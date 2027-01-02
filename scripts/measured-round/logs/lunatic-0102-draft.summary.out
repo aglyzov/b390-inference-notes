@@ -1,0 +1,21 @@
+=== 2027-01-02 02:14:05, lunatic-0102-draft: http://127.0.0.1:8096, served as Qwen4-35B-A3B; on mains, battery 100 %; GPUActive 23.09 GiB, pool 0.00 GiB, MemAvailable 27.61 GiB
+02:14:05 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 115 pieces (usage) | first token   0.005 s | decode 32.1 tok/s | e2e 3.96 s | begins: '      The ship was called the Meridian. It was not a warship'
+  code     prompt     62 tok | gen  64 tok in 27 pieces (usage) | first token   0.421 s | decode 59.3 tok/s | e2e 1.49 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  cjk      prompt     39 tok | gen 128 tok in 97 pieces (usage) | first token   0.255 s | decode 31.4 tok/s | e2e 4.30 s | begins: '\t\n📍 地点：上海十六铺码头\n📅 时间：2024年10月13日 清晨6:00\n📷 设备：iPhone 15 Pro Ma'
+02:14:18 --- 2 streams at once, 256 tokens each: 35.6 tok/s aggregate over 9.00 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 218 pieces (usage) | first token   1.151 s | decode 32.5 tok/s | e2e 9.01 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok in 27 pieces (usage) | first token   0.006 s | decode 55.3 tok/s | e2e 1.15 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+02:14:27 --- 4 streams at once, 256 tokens each: 33.3 tok/s aggregate over 24.97 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 216 pieces (usage) | first token   0.005 s | decode 33.4 tok/s | e2e 7.63 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok in 27 pieces (usage) | first token  23.865 s | decode 56.7 tok/s | e2e 24.98 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  stream2  prompt     39 tok | gen 256 tok in 208 pieces (usage) | first token  15.122 s | decode 29.2 tok/s | e2e 23.86 s | begins: '\t\n📍 地点：上海十六铺码头\n📅 时间：2024年10月13日 清晨6:00\n📷 设备：iPhone 15 Pro Ma'
+  stream3  prompt     43 tok | gen 256 tok in 217 pieces (usage) | first token   7.636 s | decode 34.1 tok/s | e2e 15.12 s | begins: '      The ship was called the Meridian. It was not a warship'
+02:14:52 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   2.411 s | prompt pass 992 tok/s
+  8000     prompt   8754 tok | first token   8.399 s | prompt pass 1042 tok/s
+  32000    prompt  32824 tok | first token  30.409 s | prompt pass 1079 tok/s
+=== 2027-01-02 02:15:37; on mains, battery 100 %; GPUActive 23.91 GiB, pool 0.00 GiB, MemAvailable 26.55 GiB

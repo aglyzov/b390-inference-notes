@@ -1,0 +1,80 @@
+Running as unit: run-p3338181-i7565386.scope; invocation ID: eeec184f286f4984a4d6022254d209cc
+=== 2027-01-02 02:15:58, lunatic-0102: run-lunatic, port 8096, variants plain slots4; on mains, battery 100%
+end:   MemAvailable 49.83 GiB, GPUReclaim 0.00 GiB (freed 28928 MiB)
+=== 2027-01-02 02:16:09, lunatic-0102.plain: on mains, battery 100%; before the start GPUActive 1.63 GiB, pool 0.00 GiB, MemAvailable 49.83 GiB
+ready after 32 s: GPUActive 22.50 GiB, pool 0.00 GiB, MemAvailable 28.38 GiB; the engine's processes keep 20.86 GiB resident on the GPU
+5 s idle: GPUActive 22.51 GiB, pool 0.00 GiB, MemAvailable 28.36 GiB; resident 20.86 GiB
+=== 2027-01-02 02:16:47, lunatic-0102-plain: http://127.0.0.1:8096, served as Qwen4-35B-A3B; on mains, battery 100 %; GPUActive 22.50 GiB, pool 0.00 GiB, MemAvailable 28.35 GiB
+02:16:48 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok (usage) | first token   0.174 s | decode 30.8 tok/s | e2e 4.30 s | begins: '      The ship was called the Meridian. It was not a warship'
+  code     prompt     62 tok | gen  64 tok (usage) | first token   0.362 s | decode 33.0 tok/s | e2e 2.30 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  cjk      prompt     39 tok | gen 128 tok in 110 pieces (usage) | first token   0.221 s | decode 32.9 tok/s | e2e 4.08 s | begins: '\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点'
+02:17:01 --- 2 streams at once, 256 tokens each: 33.4 tok/s aggregate over 9.59 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.005 s | decode 33.0 tok/s | e2e 7.73 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok (usage) | first token   7.729 s | decode 33.8 tok/s | e2e 9.62 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+02:17:11 --- 4 streams at once, 256 tokens each: 33.4 tok/s aggregate over 24.92 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   7.540 s | decode 32.7 tok/s | e2e 15.35 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok (usage) | first token  15.350 s | decode 33.6 tok/s | e2e 17.26 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  stream2  prompt     39 tok | gen 256 tok in 220 pieces (usage) | first token  17.257 s | decode 33.3 tok/s | e2e 24.92 s | begins: '\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点'
+  stream3  prompt     43 tok | gen 256 tok (usage) | first token   0.004 s | decode 33.8 tok/s | e2e 7.54 s | begins: '      The ship was called the Meridian. It was not a warship'
+02:17:36 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   2.472 s | prompt pass 968 tok/s
+  8000     prompt   8754 tok | first token   8.594 s | prompt pass 1019 tok/s
+  32000    prompt  32826 tok | first token  30.761 s | prompt pass 1067 tok/s
+=== 2027-01-02 02:18:18; on mains, battery 100 %; GPUActive 23.31 GiB, pool 0.00 GiB, MemAvailable 26.87 GiB
+after the round GPUActive 23.31 GiB, pool 0.00 GiB, MemAvailable 26.87 GiB; resident 21.68 GiB
+--- the server's lines on memory, the plan and the drafter ---
+1:resident; non-pool 31383 MiB, safe budget 40869 MiB
+lunatic-local (pid 3338277) gone 0 s after one SIGTERM at 02:18:22; kernel fault lines since: 0; the pool holds 21.6 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 3 s by the clock
+the server's last lines:
+lunatic: request 1798845459028 /v1/completions agent=-
+lunatic: done 1798845467845 agent=- prompt=8754 cached=0 first_ms=8583 gen=8 total_ms=8806
+lunatic: request 1798845467846 /v1/completions agent=-
+lunatic: done 1798845498840 agent=- prompt=32826 cached=0 first_ms=30728 gen=8 total_ms=30962
+lunatic-local serve: received shutdown signal, flushing MoE profile & kv snapshot, exiting cleanly...
+after the stop GPUActive 1.64 GiB, pool 21.62 GiB, MemAvailable 27.78 GiB
+kernel GPU fault lines since the start: 0
+end:   MemAvailable 49.34 GiB, GPUReclaim 0.20 GiB (freed 26112 MiB)
+=== 2027-01-02 02:18:34, lunatic-0102.slots4: on mains, battery 100%; before the start GPUActive 1.63 GiB, pool 0.20 GiB, MemAvailable 49.33 GiB
+ready after 38 s: GPUActive 28.59 GiB, pool 0.00 GiB, MemAvailable 22.20 GiB; the engine's processes keep 26.95 GiB resident on the GPU
+5 s idle: GPUActive 28.59 GiB, pool 0.00 GiB, MemAvailable 22.18 GiB; resident 26.95 GiB
+=== 2027-01-02 02:19:18, lunatic-0102-slots4: http://127.0.0.1:8096, served as Qwen4-35B-A3B; on mains, battery 100 %; GPUActive 28.59 GiB, pool 0.00 GiB, MemAvailable 22.15 GiB
+02:19:18 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 115 pieces (usage) | first token   0.187 s | decode 29.5 tok/s | e2e 4.49 s | begins: '      The ship was called the Meridian. It was not a warship'
+  code     prompt     62 tok | gen  64 tok in 31 pieces (usage) | first token   0.400 s | decode 60.1 tok/s | e2e 1.51 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  cjk      prompt     39 tok | gen 128 tok in 98 pieces (usage) | first token   0.317 s | decode 31.2 tok/s | e2e 4.39 s | begins: '\t\n📍 地点：上海十六铺码头\n📅 时间：2024年10月13日 清晨6:00\n📷 设备：iPhone 15 Pro Ma'
+02:19:32 --- 2 streams at once, 256 tokens each: 38.6 tok/s aggregate over 8.29 s; 53.6 tok/s while all decode (127 tokens in 2.37 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.541 s | decode 30.8 tok/s | e2e 8.83 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok (usage) | first token   0.541 s | decode 26.6 tok/s | e2e 2.95 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+02:19:41 --- 4 streams at once, 256 tokens each: 56.8 tok/s aggregate over 13.95 s; 71.9 tok/s while all decode (90 tokens in 1.25 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.647 s | decode 18.3 tok/s | e2e 14.60 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  24 tok (usage) | first token   0.646 s | decode 18.3 tok/s | e2e 1.95 s | begins: 'def main():\n    print("ok")\n\nif __name__ == "__main__":\n    '
+  stream2  prompt     39 tok | gen 256 tok in 220 pieces (usage) | first token   0.646 s | decode 18.3 tok/s | e2e 14.60 s | begins: '\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点'
+  stream3  prompt     43 tok | gen 256 tok (usage) | first token   0.647 s | decode 18.3 tok/s | e2e 14.60 s | begins: '      The ferry was a 1960s design, a double-ender with a sh'
+02:19:55 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   2.391 s | prompt pass 1001 tok/s
+  8000     prompt   8754 tok | first token   8.292 s | prompt pass 1056 tok/s
+  32000    prompt  32826 tok | first token  30.151 s | prompt pass 1089 tok/s
+=== 2027-01-02 02:20:37; on mains, battery 100 %; GPUActive 28.60 GiB, pool 0.00 GiB, MemAvailable 21.89 GiB
+after the round GPUActive 28.60 GiB, pool 0.00 GiB, MemAvailable 21.90 GiB; resident 26.95 GiB
+--- the server's lines on memory, the plan and the drafter ---
+1:resident; non-pool 28982 MiB, safe budget 40869 MiB
+lunatic-local (pid 3348485) gone 1 s after one SIGTERM at 02:20:40; kernel fault lines since: 0; the pool holds 26.8 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 3 s by the clock
+the server's last lines:
+lunatic: request 1798845598355 /v1/completions agent=-
+lunatic: done 1798845607008 agent=- prompt=8754 cached=0 first_ms=8270 gen=8 total_ms=8633
+lunatic: request 1798845607010 /v1/completions agent=-
+lunatic: done 1798845637450 agent=- prompt=32826 cached=0 first_ms=30113 gen=8 total_ms=30404
+lunatic-local serve: received shutdown signal, flushing MoE profile & kv snapshot, exiting cleanly...
+after the stop GPUActive 1.63 GiB, pool 26.81 GiB, MemAvailable 23.06 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-02 02:20:44, on mains, battery 100%
+chain exit 0

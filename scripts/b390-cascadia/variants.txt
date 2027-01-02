@@ -1,0 +1,9 @@
+# cascadia's variants for scripts/measured-round/chain.sh: the launcher, the port, the name engine-running gives the
+# server (the binary's own name), the port's three golden prompts (the Qwen4 tests: the only ones the port has for a
+# raw prompt; Qwen3.8-27B reads the same text), and what goes before the launcher.
+launcher run-cascadia
+port 8097
+engine cascadia
+golden ~/local/src/intel-arc-inference-server/tests/golden/prompts
+# Intel's Qwen3.8-27B int4 through its default engine, ov-genai: the one configuration it published for the B390
+variant ovgenai

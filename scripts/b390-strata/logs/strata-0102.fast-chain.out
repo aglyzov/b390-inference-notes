@@ -1,0 +1,29 @@
+Running as unit: run-p3197961-i7416358.scope; invocation ID: 7b91a30fc13e4df788437bd156f15d71
+=== 2027-01-02 01:30:54, strata-0102: run-strata (), port 8095, variants fast; on mains, battery 100%
+end:   MemAvailable 49.28 GiB, GPUReclaim 0.49 GiB (freed 29184 MiB)
+=== 2027-01-02 01:31:05, strata-0102.fast: on mains, battery 100%; before the start GPUActive 1.53 GiB, pool 0.49 GiB, MemAvailable 49.28 GiB
+ready after 43 s: GPUActive 21.15 GiB, pool 0.00 GiB, MemAvailable 29.84 GiB; the engine's processes keep 19.60 GiB resident on the GPU
+5 s idle: GPUActive 21.19 GiB, pool 0.00 GiB, MemAvailable 29.76 GiB; resident 19.60 GiB
+=== 2027-01-02 01:31:54, strata-0102-fast: http://127.0.0.1:8095, served as inkling-2-mini-sq-20-plain; on mains, battery 100 %; GPUActive 21.18 GiB, pool 0.00 GiB, MemAvailable 29.74 GiB
+01:31:55 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     50 tok | gen 128 tok (usage) | first token   1.216 s | decode 17.1 tok/s | e2e 8.63 s | begins: ' By eight the ferry would be full. By nine the whole town wo'
+  code     prompt     76 tok | gen 128 tok (usage) | first token   1.139 s | decode 17.0 tok/s | e2e 8.61 s | begins: '\n\ndef lerp(a, b, t):\n    return a + (b - a) * t\n\ndef lerp_co'
+  cjk      prompt     46 tok | gen 128 tok (usage) | first token   0.711 s | decode 16.2 tok/s | e2e 8.56 s | begins: '️\n\n我把行李放在座位上，打开手机看了一眼航班和船期。没有赶时间，也没有急着到达某个地方，只是想把一天过成自己的节奏。\n'
+=== 2027-01-02 01:32:24; on mains, battery 100 %; GPUActive 21.28 GiB, pool 0.06 GiB, MemAvailable 29.60 GiB
+after the round GPUActive 21.28 GiB, pool 0.06 GiB, MemAvailable 29.60 GiB; resident 19.67 GiB
+the server's /metrics: /home/smart/local/inference/scripts/b390-strata/logs/strata-0102.fast.metrics.json (7179 bytes)
+--- the server's lines on memory, the plan and the drafter ---
+8:ready: http://127.0.0.1:8095/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, images on)
+strata-serve (pid 3198057) gone 2 s after one SIGTERM at 01:32:27; kernel fault lines since: 0; the pool holds 19.7 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 5 s by the clock
+the server's last lines:
+[strata] answering: 124 of max 128 tokens, 16.3 tok/s, 8 s
+[strata] done: 128 tokens in 9 s (16.3 tok/s) (length, cancel=False) [request 75bc035dd8e3, 2027-01-02 01:32:23]
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped
+after the stop GPUActive 1.60 GiB, pool 19.72 GiB, MemAvailable 29.77 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-02 01:32:32, on mains, battery 100%
+chain exit 0

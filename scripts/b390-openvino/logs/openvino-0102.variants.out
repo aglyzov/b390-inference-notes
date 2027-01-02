@@ -1,0 +1,142 @@
+Running as unit: run-p3735431-i7951383.scope; invocation ID: b3c48302389443f3932a565e16602c15
+=== 2027-01-02 03:01:25, openvino-0102: run-openvino, port 8000, variants draft batch batchplain; on mains, battery 100%
+end:   MemAvailable 49.85 GiB, GPUReclaim 0.00 GiB (freed 27904 MiB)
+=== 2027-01-02 03:01:33, openvino-0102.draft: on mains, battery 100%; before the start GPUActive 1.65 GiB, pool 0.00 GiB, MemAvailable 49.84 GiB
+ready after 19 s: GPUActive 23.21 GiB, pool 0.00 GiB, MemAvailable 26.35 GiB; the engine's processes keep 21.52 GiB resident on the GPU
+5 s idle: GPUActive 23.08 GiB, pool 0.00 GiB, MemAvailable 26.68 GiB; resident 21.27 GiB
+=== 2027-01-02 03:01:58, openvino-0102-draft: http://127.0.0.1:8000, served as Qwen4-35B-A3B-int4-ov; on mains, battery 100 %; GPUActive 22.95 GiB, pool 0.00 GiB, MemAvailable 26.79 GiB
+03:02:01 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 81 pieces (usage) | first token   1.294 s | decode 33.9 tok/s | e2e 5.04 s | begins: '      The ship was called the Meridian. It was not large, bu'
+  code     prompt     62 tok | gen 126 tok in 59 pieces (usage) | first token   0.305 s | decode 42.9 tok/s | e2e 3.22 s | begins: 'def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, '
+  cjk      prompt     39 tok | gen 128 tok in 78 pieces (usage) | first token   0.139 s | decode 33.9 tok/s | e2e 3.89 s | begins: '\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了'
+03:02:16 --- 2 streams at once, 256 tokens each: 35.8 tok/s aggregate over 10.68 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 163 pieces (usage) | first token   3.256 s | decode 33.3 tok/s | e2e 10.92 s | begins: '      The ship was called the Meridian. It was not large, bu'
+  stream1  prompt     62 tok | gen 126 tok in 59 pieces (usage) | first token   0.242 s | decode 44.7 tok/s | e2e 3.04 s | begins: 'def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, '
+03:02:27 --- 4 streams at once, 256 tokens each: 35.5 tok/s aggregate over 25.16 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 163 pieces (usage) | first token  10.656 s | decode 35.3 tok/s | e2e 17.88 s | begins: '      The ship was called the Meridian. It was not large, bu'
+  stream1  prompt     62 tok | gen 126 tok in 59 pieces (usage) | first token   7.647 s | decode 44.5 tok/s | e2e 10.45 s | begins: 'def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, '
+  stream2  prompt     39 tok | gen 256 tok in 147 pieces (usage) | first token  17.977 s | decode 34.5 tok/s | e2e 25.36 s | begins: '\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了'
+  stream3  prompt     43 tok | gen 256 tok in 163 pieces (usage) | first token   0.205 s | decode 35.3 tok/s | e2e 7.42 s | begins: '      The ship was called the Meridian. It was not large, bu'
+03:02:52 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   3.009 s | prompt pass 795 tok/s
+  8000     prompt   8754 tok | first token   9.012 s | prompt pass 971 tok/s
+  32000    prompt  32822 tok | first token  31.022 s | prompt pass 1058 tok/s
+=== 2027-01-02 03:03:36; on mains, battery 100 %; GPUActive 34.62 GiB, pool 5.31 GiB, MemAvailable 8.28 GiB
+after the round GPUActive 34.62 GiB, pool 5.31 GiB, MemAvailable 8.29 GiB; resident 32.93 GiB
+--- the server's lines on memory, the plan and the drafter ---
+1:=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for mor
+2:VLMPipeline loaded Qwen4-35B-A3B-int4-ov in 18.0 s; draft model on; one sequence at a time
+openvino-serve (pid 3735518) gone 2 s after one SIGTERM at 03:03:39; kernel fault lines since: 0; the pool holds 18.1 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 143, 4 s by the clock
+the server's last lines:
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more 
+VLMPipeline loaded Qwen4-35B-A3B-int4-ov in 18.0 s; draft model on; one sequence at a time
+serving on http://127.0.0.1:8000 (openvino 2027.0.0-24604-84287e3261e, genai 2027.0.0.0)
+after the stop GPUActive 1.62 GiB, pool 18.08 GiB, MemAvailable 31.84 GiB
+kernel GPU fault lines since the start: 0
+end:   MemAvailable 31.90 GiB, GPUReclaim 18.05 GiB (freed 28672 MiB)
+end:   MemAvailable 31.69 GiB, GPUReclaim 18.05 GiB (freed 28672 MiB)
+end:   MemAvailable 31.67 GiB, GPUReclaim 18.05 GiB (freed 28672 MiB)
+=== 2027-01-02 03:04:13, openvino-0102.batch: on mains, battery 100%; before the start GPUActive 1.64 GiB, pool 18.05 GiB, MemAvailable 31.67 GiB
+ready after 20 s: GPUActive 23.21 GiB, pool 0.00 GiB, MemAvailable 26.61 GiB; the engine's processes keep 21.52 GiB resident on the GPU
+5 s idle: GPUActive 23.21 GiB, pool 0.00 GiB, MemAvailable 26.62 GiB; resident 21.52 GiB
+Exception in thread Thread-1 (one):
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 182, in one
+    res[i] = srv.complete(model, list(golden.values())[i % 3], args.stream_tokens, f'stream{i}')
+             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 85, in complete
+    pieces, first, t0, t1 = self.post('/v1/completions', body, lambda text, t: got.append((t, text)))
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 70, in post
+    raise RuntimeError(f'{path}: {json.dumps(piece["error"])[:300]}')
+RuntimeError: /v1/completions: {"message": "RuntimeError(\"Check 'm_position_ids.get_shape()[2] == inputs_embeds_size' failed at /home/jenkins/agent/workspace/private-ci/ie/build-linux-manylinux_2_28/b/repos/openvino.genai/src/cpp/src/visual_language/qwen4/classes.cpp:201:\\nQwen4Exp prompt positions must match the input embeddin
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 304, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 300, in main
+    run(args.name, args)
+    ~~~^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 187, in run
+    a = aggregate(res)
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 136, in aggregate
+    live = [r for r in results if r['times']]
+                                  ~^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+after the round GPUActive 28.54 GiB, pool 0.08 GiB, MemAvailable 21.16 GiB; resident 26.84 GiB
+--- the server's lines on memory, the plan and the drafter ---
+1:=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for mor
+2:VLMPipeline loaded Qwen4-35B-A3B-int4-ov in 19.2 s; draft model on; continuous batching, KV cache 6.0 GB, 4 sequences
+4:generation failed: RuntimeError("Check 'm_position_ids.get_shape()[2] == inputs_embeds_size' failed at /home/jenkins/agent/workspace/private-ci/ie/build-linux-manylinux_2_28/b/repos/openvino.genai/src/cpp/src/visual_language/qwe
+openvino-serve (pid 3747621) gone 2 s after one SIGTERM at 03:05:12; kernel fault lines since: 0; the pool holds 7.6 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 143, 4 s by the clock
+the server's last lines:
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more 
+VLMPipeline loaded Qwen4-35B-A3B-int4-ov in 19.2 s; draft model on; continuous batching, KV cache 6.0 GB, 4 sequences
+serving on http://127.0.0.1:8000 (openvino 2027.0.0-24604-84287e3261e, genai 2027.0.0.0)
+generation failed: RuntimeError("Check 'm_position_ids.get_shape()[2] == inputs_embeds_size' failed at /home/jenkins/agent/workspace/private-ci/ie/build-linux-manylinux_2_28/b/repos/openvino.genai/src/cpp/src/visual_language/qwen4
+after the stop GPUActive 1.63 GiB, pool 7.57 GiB, MemAvailable 42.32 GiB
+kernel GPU fault lines since the start: 0
+end:   MemAvailable 46.81 GiB, GPUReclaim 3.00 GiB (freed 44032 MiB)
+end:   MemAvailable 46.85 GiB, GPUReclaim 3.03 GiB (freed 44032 MiB)
+end:   MemAvailable 46.64 GiB, GPUReclaim 3.00 GiB (freed 44032 MiB)
+=== 2027-01-02 03:06:06, openvino-0102.batchplain: on mains, battery 100%; before the start GPUActive 1.65 GiB, pool 3.00 GiB, MemAvailable 46.64 GiB
+ready after 20 s: GPUActive 22.31 GiB, pool 3.00 GiB, MemAvailable 23.25 GiB; the engine's processes keep 20.64 GiB resident on the GPU
+5 s idle: GPUActive 22.31 GiB, pool 2.99 GiB, MemAvailable 23.38 GiB; resident 20.64 GiB
+Exception in thread Thread-1 (one):
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1083, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1025, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 182, in one
+    res[i] = srv.complete(model, list(golden.values())[i % 3], args.stream_tokens, f'stream{i}')
+             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 85, in complete
+    pieces, first, t0, t1 = self.post('/v1/completions', body, lambda text, t: got.append((t, text)))
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 70, in post
+    raise RuntimeError(f'{path}: {json.dumps(piece["error"])[:300]}')
+RuntimeError: /v1/completions: {"message": "RuntimeError(\"Check 'm_position_ids.get_shape()[2] == inputs_embeds_size' failed at /home/jenkins/agent/workspace/private-ci/ie/build-linux-manylinux_2_28/b/repos/openvino.genai/src/cpp/src/visual_language/qwen4/classes.cpp:201:\\nQwen4Exp prompt positions must match the input embeddin
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 304, in <module>
+    return selftest()
+         ^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 300, in main
+    ap.add_argument('--only', type=lambda s: set(s.split(',')), default={'golden', 'streams', 'long'})
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 187, in run
+    'error': str(e)[:300]}
+    
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 136, in aggregate
+    live = [r for r in results if r['times']]
+                                  ~^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+after the round GPUActive 27.54 GiB, pool 0.04 GiB, MemAvailable 22.66 GiB; resident 25.84 GiB
+--- the server's lines on memory, the plan and the drafter ---
+1:=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for mor
+2:VLMPipeline loaded Qwen4-35B-A3B-int4-ov in 18.8 s; draft model off; continuous batching, KV cache 6.0 GB, 4 sequences
+4:generation failed: RuntimeError("Check 'm_position_ids.get_shape()[2] == inputs_embeds_size' failed at /home/jenkins/agent/workspace/private-ci/ie/build-linux-manylinux_2_28/b/repos/openvino.genai/src/cpp/src/visual_language/qwe
+openvino-serve (pid 3758225) gone 2 s after one SIGTERM at 03:07:02; kernel fault lines since: 0; the pool holds 7.4 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 143, 4 s by the clock
+the server's last lines:
+=== Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for more 
+VLMPipeline loaded Qwen4-35B-A3B-int4-ov in 18.8 s; draft model off; continuous batching, KV cache 6.0 GB, 4 sequences
+serving on http://127.0.0.1:8000 (openvino 2027.0.0-24604-84287e3261e, genai 2027.0.0.0)
+generation failed: RuntimeError("Check 'm_position_ids.get_shape()[2] == inputs_embeds_size' failed at /home/jenkins/agent/workspace/private-ci/ie/build-linux-manylinux_2_28/b/repos/openvino.genai/src/cpp/src/visual_language/qwen4
+after the stop GPUActive 1.65 GiB, pool 7.43 GiB, MemAvailable 42.39 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-02 03:07:07, on mains, battery 100%
+chain exit 0

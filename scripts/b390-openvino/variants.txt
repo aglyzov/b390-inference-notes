@@ -1,0 +1,13 @@
+# OpenVINO GenAI's variants for scripts/measured-round/chain.sh: the launcher, the port, the name engine-running
+# gives the server (the link's name), the port's three golden prompts (the server takes raw text), and what goes
+# before the launcher.
+launcher run-openvino
+port 8000
+engine openvino-serve
+golden ~/local/src/intel-arc-inference-server/tests/golden/prompts
+# Intel's Qwen4-35B-A3B int4: one sequence at a time, without and with the folder's MTP draft model; then the
+# continuous-batching pipeline with a bounded cache, for the streams
+variant plain DRAFT=0
+variant draft DRAFT=1
+variant batch DRAFT=1 KV_GB=6
+variant batchplain DRAFT=0 KV_GB=6

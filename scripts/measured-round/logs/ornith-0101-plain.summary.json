@@ -1,0 +1,199 @@
+{
+ "name": "ornith-0101-plain",
+ "base": "http://127.0.0.1:8000",
+ "model": "ornith-1.5-35b-a3b",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.18948225700296462,
+    "e2e_s": 3.80630145399482,
+    "decode_tok_s": 35.11399689836355,
+    "text": "The morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooft"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 210,
+    "prompt_tokens": 62,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.23913324499153532,
+    "e2e_s": 3.805945134983631,
+    "decode_tok_s": 35.60630973024883,
+    "text": "print(clamp([1,2,3,4,5], 2, 4))\nprint(clamp([1,2,3,4,5], 0, 10))\nprint(clamp([1,2,3,4,5], 0, 1))\nprint(clamp([1,2,3,4,5], 4, 5))\nprint(clamp([1,2,3,4,5], 5, 10))\nprint(clamp([1,2,3,4,5], 10, 20"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 126,
+    "counts": "usage",
+    "tokens_per_piece": 1.0158730158730158,
+    "first_s": 0.1966671189875342,
+    "e2e_s": 3.7557190519873984,
+    "decode_tok_s": 35.68390368003407,
+    "text": "我坐在长椅上，看着远处海平线上那艘熟悉的船缓缓驶来。🚢\n它来了，带着我所有的思念。\n我站起身，拍了拍裤子上的褶皱，整理了一下衣领。\n我深吸一口气，努力让自己看起来更精神一些。\n我走到码头最前端，站在栏杆旁，望着那艘船。\n船靠岸了。\n舱门打开，一个熟悉的身影从楼梯上走下来。\n是妈妈。\n她老了，头发白了一些，眼角有了皱纹。\n她看见我，笑了，笑得那么开心。\n我跑过去，一把抱住她。"
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "tokens": 512,
+    "window_s": 9.196072433027439,
+    "aggregate_tok_s": 55.675942499231105,
+    "all_decoding_s": 9.03052217597724,
+    "tokens_while_all_decode": 510.0,
+    "tok_s_while_all_decode": 56.47513953918288,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.3596943419834133,
+      "e2e_s": 9.555340663995594,
+      "decode_tok_s": 27.730581949433137,
+      "text": "The morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour was quiet, the water still.\nThe morning sun crept over the rooftops, warming the stone. The harbour"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.5247959890111815,
+      "e2e_s": 9.555796772008762,
+      "decode_tok_s": 28.23616707910468,
+      "text": "print(clamp([1,2,3,4,5], 2, 4))\nprint(clamp([1,2,3,4,5], 0, 10))\nprint(clamp([1,2,3,4,5], 0, 1))\nprint(clamp([1,2,3,4,5], 4, 5))\nprint(clamp([1,2,3,4,5], 5, 10))\nprint(clamp([1,2,3,4,5], 10, 20))\nprint(clamp([1,2,3,4,5], 5, 0))\nprint(clamp([1,2,3,4,5], 0, 0))\nprint(clamp([1,2,3,4,5], 10, 10))\nprint(clamp([1,2,3,4,5], -10, -5))\nprint(clamp([1,2,3,4,5], -5, 10))\nprint(clamp([1,2,3,4,5], -10"
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "tokens": 1024,
+    "window_s": 11.928383205027785,
+    "aggregate_tok_s": 85.84566595482835,
+    "all_decoding_s": 11.763473664992489,
+    "tokens_while_all_decode": 1018.0,
+    "tok_s_while_all_decode": 86.53906396964335,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.8161722749937326,
+      "e2e_s": 12.580017683998449,
+      "decode_tok_s": 21.676635841744964,
+      "text": "The morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried on the breeze. The smell of fresh bread and saltwater filled the air.\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried on the breeze. The smell of fresh bread and saltwater filled the air.\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried on the breeze. The smell of fresh bread and saltwater filled the air.\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.6525040139968041,
+      "e2e_s": 12.580001674010418,
+      "decode_tok_s": 21.37920595269124,
+      "text": "print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4, 5], 0, 10))\nprint(clamp([1, 2, 3, 4, 5], -1, 6))\nprint(clamp([1, 2, 3, 4, 5], 1, 5))\nprint(clamp([1, 2, 3, 4, 5], 5, 1))\nprint(clamp([1, 2, 3, 4, 5], 3, 3))\nprint(clamp([1, 2, 3, 4, 5], 0, 0))\nprint(clamp([1, 2, 3, 4, 5], 10, 20))\nprint(clamp([1, 2, 3, 4, 5], -10, -20))\nprint(clamp([1, 2, 3, 4, 5], 2.5, 4."
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.8162903880001977,
+      "e2e_s": 12.580025081988424,
+      "decode_tok_s": 21.67684724588519,
+      "text": "我坐在长椅上，看着远处海平线上那抹淡淡的灰蓝，心里却想着昨天那个问题。\n\"你愿意和我在一起吗？\"\n我低头看着手里的咖啡，纸杯壁上的水珠顺着指缝流下来，凉凉的。\n\"我……\"我张了张嘴，却什么也说不出来。\n我该怎么回答？\n我该怎么回答？\n我该怎么回答？\n我该怎么回答？\n\"你愿意和我在一起吗？\"\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"问题像一块石头，沉进了我心里。\n我该怎么回答？\n我该怎么回答？\n\"你愿意和我在一起吗？\"\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"你愿意和我在一起吗？\n\"问题像一块石头，沉进了我心里。\n我该怎么回答"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.8165079440223053,
+      "e2e_s": 12.58091022100416,
+      "decode_tok_s": 21.675601749923224,
+      "text": "The morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried on the breeze. The smell of fresh bread and saltwater filled the air.\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried on the breeze. The smell of fresh bread and saltwater filled the air.\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried on the breeze. The smell of fresh bread and saltwater filled the air.\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the\nThe morning sun crept over the rooftops, and the harbour came to life. Boats bobbed gently on the water, their hulls painted in bright colours. Fishermen hauled in their nets, their laughter carried"
+     }
+    ]
+   }
+  ],
+  "flush_status": [
+   200,
+   200,
+   200
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 2.065340539003955,
+    "e2e_s": 2.2662383560091257,
+    "decode_tok_s": 34.84806366180604,
+    "text": "/` are therefore **fp16",
+    "prompt_tok_s": 1158.1625183968847
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 4.560380224022083,
+    "e2e_s": 4.744643907004502,
+    "decode_tok_s": 37.99622067078292,
+    "text": "fuffle that never happened: a single",
+    "prompt_tok_s": 1919.5767830690447
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107795,
+    "prompt_tokens": 32768,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 16.343700302997604,
+    "e2e_s": 16.547325491002994,
+    "decode_tok_s": 34.38331225454796,
+    "text": "56 is\n`026",
+    "prompt_tok_s": 2004.931526674532
+   }
+  ]
+ }
+}

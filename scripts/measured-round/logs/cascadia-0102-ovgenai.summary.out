@@ -1,0 +1,21 @@
+=== 2027-01-02 03:15:14, cascadia-0102-ovgenai: http://127.0.0.1:8097, served as Qwen3.8-27B-int4-ov; on mains, battery 100 %; GPUActive 17.11 GiB, pool 0.00 GiB, MemAvailable 33.99 GiB
+03:15:15 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 1 pieces (usage) | first token  19.084 s | decode none | e2e 19.08 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+  code     prompt     62 tok | gen   0 tok (usage) | first token  -1.000 s | decode no token: ended at once | e2e 0.56 s | begins: ''
+  cjk      prompt     39 tok | gen 128 tok in 1 pieces (usage) | first token  18.709 s | decode none | e2e 18.71 s | begins: ' \n我站在船尾，看着对岸的轮廓一点点清晰。风从海面上来，带着咸味，吹得衣角翻起来。\n \n“你确定要回去？”\n \n声音从身'
+03:15:56 --- 2 streams at once, 256 tokens each: no stream got a token
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 1 pieces (usage) | first token  36.594 s | decode none | e2e 36.59 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+  stream1  prompt     62 tok | gen   0 tok (usage) | first token  -1.000 s | decode no token: ended at once | e2e 0.16 s | begins: ''
+03:16:33 --- 4 streams at once, 256 tokens each: 10.4 tok/s aggregate over 73.98 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 1 pieces (usage) | first token  73.696 s | decode none | e2e 73.70 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+  stream1  prompt     62 tok | gen   0 tok (usage) | first token  -1.000 s | decode no token: ended at once | e2e 0.20 s | begins: ''
+  stream2  prompt     39 tok | gen 256 tok in 1 pieces (usage) | first token  37.163 s | decode none | e2e 37.16 s | begins: ' \n我站在船尾，看着对岸的轮廓一点点清晰。风从海面上来，带着咸味，吹得衣角翻起来。\n \n“你确定要回去？”\n \n声音从身'
+  stream3  prompt     43 tok | gen 256 tok in 1 pieces (usage) | first token 111.139 s | decode none | e2e 111.14 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+03:18:24 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   5.121 s | prompt pass 467 tok/s
+  8000     prompt   8754 tok | first token  11.690 s | prompt pass 749 tok/s
+  32000    prompt  32828 tok | first token  58.885 s | prompt pass 557 tok/s
+=== 2027-01-02 03:19:40; on mains, battery 100 %; GPUActive 19.76 GiB, pool 5.63 GiB, MemAvailable 25.03 GiB

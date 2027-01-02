@@ -1,0 +1,51 @@
+{
+ "name": "strata-0102-fast",
+ "base": "http://127.0.0.1:8095",
+ "model": "inkling-2-mini-sq-20-plain",
+ "steps": {
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2421,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 22.719550789013738,
+    "e2e_s": 23.234243234008318,
+    "decode_tok_s": 13.610921492044081,
+    "text": "/examples/` are all `#",
+    "prompt_tok_s": 106.56020545840626
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 9003,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 89.70898100998602,
+    "e2e_s": 90.24224668898387,
+    "decode_tok_s": 13.141840027631645,
+    "text": "nell that cannot be made position-independent",
+    "prompt_tok_s": 100.35784487394662
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107870,
+    "prompt_tokens": 33903,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 511.73086626201984,
+    "e2e_s": 512.437552554009,
+    "decode_tok_s": 9.915986169767491,
+    "text": " is\n`sha256:2b",
+    "prompt_tok_s": 66.2516221615617
+   }
+  ]
+ }
+}

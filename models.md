@@ -1,6 +1,6 @@
 # Models and storage on this machine
 
-Last updated: 2026-12-30.
+Last updated: 2027-01-02.
 
 > **2026-12-28: the GGUFs are gone.** xpu-serve, inferzero and XeMaya were removed at the user's request with every
 > model only they read (`Qwen3.8-27B-GGUF/`, `Qwen4-35B-A3B-GGUF/`, `gemma-4-26B-A4B-it-qat-GGUF/`,
@@ -8,6 +8,14 @@ Last updated: 2026-12-30.
 > remains is what the port and B-Line read. The GGUF sections and the pack cache section below are history, and the
 > scripts they name went too; `~/local/models` was about 248G until 2026-12-30 16:40, when every model moved to the
 > store (next section): it is 212 KB of links and the cache layout now.
+
+> **2027-01-02 12:33: the packs of the engines evaluated are gone**, removed at the user's request with only the two
+> champion engines in mind: the six of "The store" below (`Ornith-1.5-35B-A3B-EXL3-4bpw`, the two
+> `Qwen4-35B-A3B-GGUF-UD-*`, `Inkling-2-Mini-Strata-SQ-20` and the two `*-int4-ov`), Strata's packs under
+> `~/local/packs/` and cascadia's import cache. Those paragraphs are history; their revisions and hashes stay, so the
+> two fetch scripts bring each back. The whole account, the engines' binaries, the caches and the temporary files
+> included, is "The cleanup of 2027-01-02" at the end of the store section. The store holds what the port and B-Line
+> read: 23 directories, 239 GB.
 
 ## The store `/opt/ml-models` (every model since 2026-12-30 16:40)
 
@@ -24,6 +32,41 @@ a link left at its path. `~/local/models/<name>` is a link to `/opt/ml-models/<n
 launchers, the chains and the 240 places that name the old paths find their files unchanged; the HF cache layout's
 fifteen `snapshots/<revision>` links point at the store (the z-lab DFlash 2 one had been dangling since the 12:15 move,
 and four of the day's tests aborted on it, "snapshot incomplete (no config.json)").
+
+**For an engine evaluated, 2027-01-01:** `Ornith-1.5-35B-A3B-EXL3-4bpw` in the store (19.83 GB, 19 files;
+`ultimatechris/Ornith-1.5-35B-A3B-EXL3-4bpw` at `6507c778b466b78eaaad0d7d552f98625bd97881`, fetched by
+`scripts/b390-bline/fetch_pack.sh` from 22:14 to 22:44, every file by the Hub's own hash;
+`~/local/models/Ornith-1.5-35B-A3B-EXL3-4bpw` links to it): Qwen4-35B-A3B's family (`qwen3_5_moe`: 40 layers, 256
+experts with 8 active, full attention every fourth layer, a vocabulary of 248,320) and its tokenizer, another
+fine-tune in EXL3 at 4 bits with a 6-bit head and a one-layer MTP. Neither engine kept here reads it; SGLang does,
+through trellis-serve's exl3xpu (`engines.md`, "Sybil Solutions' SGLang XPU recipe"; `benchmarks.md`, its section).
+
+**The same night, for the engines evaluated after Strata** (2027-01-01 23:35 to 2027-01-02 02:57), each with its link
+in `~/local/models/`:
+
+- `Qwen4-35B-A3B-GGUF-UD-Q4_K_XL`: `unsloth/Qwen4-35B-A3B-GGUF` at `e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda`, its
+  root's files (the three vision projectors and the imatrix, 3.7 GB) and `UD-Q4_K_XL/` (two shards, 25.1 and 11.5 GB;
+  34.10 GiB), by `scripts/b390-bline/fetch_pack.sh`, 23:35–00:12, 9 of 9 by the Hub's hashes. Strata's engine for this
+  card does not read it (`engines.md`, "Niko1221/Strata").
+- `Qwen4-35B-A3B-GGUF-UD-IQ4_XS`: the same repository and revision; `UD-IQ4_XS/` (the model, 20.5 GB, and the PLE
+  table in its second shard, 11.5 GB) and `MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf` (0.24 GB), three named files by
+  `scripts/models-store/fetch_files.py` (which takes a list where the other script would take a whole root), each by
+  the Hub's hash, 00:52–01:46. lunatic-local's first load wrote a re-laid-out copy of the weights beside the shard
+  (`…-00001-of-00002.qsc`, 20.5 GB) and one of the drafter (229 MB): the same weights in another layout, so the disk
+  holds them twice. For lunatic-local (`engines.md`, its section).
+- `Inkling-2-Mini-Strata-SQ-20`: Strata's own pack (`strata-engine/Inkling-2-Mini-Strata` at `5623ceb47d7a…`:
+  `Inkling-2-Mini-SQv2-20.strata`, 19.37 GB, "bit-exact lossless native SF4+MX8", and `Inkling-2-Mini-Vision-v2.strata`,
+  0.64 GB) with `dflash2.safetensors` (0.55 GB; `strata-engine/Inkling-2-Mini-DFlash2` at `04ecd36faef7…`), each by
+  the size and the SHA-256 that Strata pins (`strata_control/inkling_family.py`), 00:26–00:43. Not the release's pack
+  as the port and B-Line serve it.
+
+- `Qwen4-35B-A3B-int4-ov`: Intel's `OpenVINO/Qwen4-35B-A3B-int4-ov` at `229407d7251ede6aee358a1bc2930b81673905eb`
+  (modified 2026-12-18), 29 files, 31.7 GB: the language model 19.69 GB, the n-gram embeddings 10.56, the text
+  embeddings 0.51, an MTP draft model 0.47, the vision tower and merger 0.44; by `scripts/b390-bline/fetch_pack.sh`,
+  02:19–02:42, 29 of 29 by the Hub's hashes. For OpenVINO GenAI 2027.0 on its own (`engines.md`, its section).
+- `Qwen3.8-27B-int4-ov`: Intel's `OpenVINO/Qwen3.8-27B-int4-ov` at `52254644d633bf2b9feb93d4468f59ecb615b466`
+  (modified 2026-12-21), 26 files, 15.97 GB; the same script, 02:44–02:57, 26 of 26 by the Hub's hashes. For cascadia's
+  default engine (`engines.md`, its section).
 
 **Nothing is stored twice** (`model_dedupe.py` over the inventory; `inventory-20261230-after.tsv` is the proof: no file
 of 1 MB or more shares its bytes with another path except as one inode). Fifteen paths whose bytes were in more than
@@ -60,6 +103,50 @@ while the six store originals they point at (6.68 GB) did not come back at once:
 holds them until the cleanup drops it (not looked into: listing the snapshots wants root). `/home` has no snapper
 config, so the port's old copies are gone. `scripts/models-store/` holds the four tools: the inventory, the duplicates
 report, the move, the dedupe.
+
+## The cleanup of 2027-01-02
+
+At the user's request, 12:33–12:39, in two steps: first the temporary files, the build caches, the clones and the packs
+that only the engines evaluated read, then those engines' images and binaries. The port and B-Line were left as they
+were, no engine ran, and each path was checked for what it was and who owned it before it went. What went:
+
+- **The six packs only the engines evaluated read**, from the store, with their six links in `~/local/models/`: 172 GB
+  by `du` (`Ornith-1.5-35B-A3B-EXL3-4bpw` 19G, `Qwen4-35B-A3B-GGUF-UD-Q4_K_XL` 38G, `Qwen4-35B-A3B-GGUF-UD-IQ4_XS` 50G
+  with its `.qsc` copy, `Inkling-2-Mini-Strata-SQ-20` 20G, `Qwen4-35B-A3B-int4-ov` 30G, `Qwen3.8-27B-int4-ov` 15G). No
+  file of them shared an inode or a link with a kept one (read before: none with a second link, no link out of the six,
+  none into them). The store went from 408G to 239G: the 23 directories the port and B-Line read, each named by a
+  launcher, by the port's sources or by B-Line's links.
+- **Strata's two converted packs** under `~/local/packs/` (459 MB: `qwen4-35b-a3b-ud-q4_k_xl`, `inkling-2-mini-sq-20`;
+  the directory went with them) and its profile under `~/local/models/qwen4-35b-a3b/`.
+- **The five engines' images and installs:** in Kiri, `ornith-b390-recipe` (10.3 GB by its count) on SGLang's
+  `lmsysorg/sglang@sha256:e4e10d66…` (10.2 GB), and `kiri-buildtest` on `alpine:3.21` (10 MB, test images of the same
+  builder session); `~/.local/share/strata` (1.3 GB, with the links `~/.local/bin/strata` and `~/.cache/strata-serve`),
+  `~/.local/share/openvino-notes` (543 MB, the nightly's private Python), `~/.local/share/cascadia` (322 MB) and
+  `~/.local/share/lunatic-local` (184 MB). Kiri's own count, which lags its deletions, read 26.6 GB for twenty minutes
+  after, then 261.7 MB at 13:00: its builder, the `moby/buildkit` image, a 1.7 MB state volume and a stopped container.
+  `kiri storage reclaim` has nothing to do on Linux, where Kiri writes to the host filesystem directly (its words).
+- **Caches:** cascadia's import cache `~/.cache/cascadia/` (15 GB, a second copy of its weights) and its build
+  directory `~/.cache/cascadia-target` (499 MB); SGLang's kernel cache `~/.cache/sglang-xpu` (1.3 GB); Kiri's build
+  cache for the recipe image (12.56 GB of records by `buildctl du`, pruned in Kiri's builder, whose state volume went
+  from 20.96 GB to 1.7 MB).
+- **Temporary files and clones:** everything under `/tmp/opencode` (5.0 GB on the tmpfs: the clones of every engine
+  evaluated, their builds, and such of the logs and clones as the Evidence lines of `engines.md`, `xmx.md`,
+  `arc-ecosystem.md` and `port-b390-notes.md` name; the directory stays, as
+  `bin/refusal-test` makes its own there), and 226 entries that test runs had left in `/tmp`, the port's for the most
+  part. Before it went, the one source of the port's that had no copy in this repository, `l0memlog.c`, was copied to
+  `scripts/b390-port/`.
+
+`/` had 299 GB free before and 504 GB after (`df`: 521G to 315G used); `/tmp` went from 5.2G to 36M. Left in place on
+purpose: Kiri and its builder (the machine's `docker build`: the `moby/buildkit` image, its container and state
+volume); the OpenVINO packages of the system, installed explicitly on 2026-12-21, before these notes, and
+`onednn-sycl-bin`, which B-Line links (`libdnnl.so.3`); the port's cache `~/.cache/b70-ocloc` (2.0G); the OpenVINO
+compiler cache `~/.cache/neo_compiler_cache` (426M, with entries from 2026-12-24 on, before any of the five ran); the
+package caches of the system (`~/.cache/paru` 4.9G, `pip` 205M, `zig` 61M); and the worktree of the port's closed pull
+request #46 (`~/local/src/intel-arc-inference-server-pr`, read closed on 2027-01-02). The two paragraphs above that
+name the six packs are history: their revisions and hashes stay, so `scripts/b390-bline/fetch_pack.sh` and
+`scripts/models-store/fetch_files.py` bring each back. The launchers of the five (`bin/run-sglang`, `run-strata`,
+`run-lunatic`, `run-openvino`, `run-cascadia`) and their scripts under `scripts/` stay as the record of how each was
+built and run, and run nothing: the engines they named are gone (`engines.md`).
 
 ## Qwen3.8-27B
 

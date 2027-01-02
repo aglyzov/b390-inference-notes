@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Launch SGLang on XPU by Sybil Solutions' recipe (sybil-solutions/local-ai-registry, data/sources/ornith-b390-exl3
+# at 17b1862f: SGLang 0.5.20's XPU image on Torch 2.13 with trellis-serve's exl3xpu at 0fab6452, its K4 MoE decode,
+# DPAS prefill and GPU sampler kernels, and oneDNN 2026.0.2) on Ornith-1.5-35B-A3B EXL3 4 bpw, in a container on Kiri
+# (docker's commands on this machine).
+# The recipe's arguments and environment, with two changes for this machine. The KV pool is 262,144 tokens by default
+# (2.75 GiB of FP8 KV): the recipe's 1,052,672 (MAX_TOKENS=1048576) went with a 37-38 GiB footprint on their 64 GB
+# machine, and this machine's desktop holds 17 GiB (~/local/inference/memory.md, "Pre-run checklist"). And the server
+# runs as this user, not as the container's root (scripts/b390-sglang/entry.sh), so bin/engine-running and
+# bin/stop-engine see it, by the name sglang-serve.
+# Environment overrides: MODEL (the weights; scripts/b390-bline/fetch_pack.sh brings them, models.md names the
+# revision), MAX_TOKENS, RUNNING (--max-running-requests, 4), PORT (8000, the recipe's; 8080 is taken on this
+# machine), DRAFT (1: the recipe's one NEXTN draft with the pruned head; 0: none, the control), CACHE (the compiler
+# caches, kept from start to start: the first compiles, the later ones load), IMAGE (ornith-b390-recipe, built by
+# scripts/b390-sglang/build.sh). Extra arguments go to the server.
+# Run one engine at a time: this refuses while an engine is running (engine-running).
+# Ready is GET /health = 200.
+# Stop: one SIGTERM when idle, ~/local/bin/stop-engine. The recipe's own rule: let requests finish first and never
+# kill an active worker (a forced stop during a long prefill faulted the xe GPU on their machine).
+set -euo pipefail
+
+MODEL="${MODEL:-$HOME/local/models/Ornith-1.5-35B-A3B-EXL3-4bpw}"
+MAX_TOKENS="${MAX_TOKENS:-262144}"
+RUNNING="${RUNNING:-4}"
+PORT="${PORT:-8000}"
+DRAFT="${DRAFT:-1}"
+CACHE="${CACHE:-$HOME/.cache/sglang-xpu}"
+IMAGE="${IMAGE:-ornith-b390-recipe}"
+here=$(dirname "$(readlink -f "$0")")
+MODEL="$(readlink -f "$MODEL")"   # ~/local/models/<name> is a link into the store (models.md): mount the directory itself
+
+# One engine at a time on this GPU: refuse while one runs. set -e stops here if ~/local/bin/engine-running itself
+# cannot run, before anything is started.
+running=$("$HOME/local/bin/engine-running")
+if [[ -n "$running" ]]; then
+  echo "run-sglang: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+
+[ -f "$MODEL/model-00003-of-00003.safetensors" ] || { echo "run-sglang: no model at $MODEL" >&2; exit 1; }
+docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "run-sglang: no image $IMAGE (scripts/b390-sglang/build.sh)" >&2; exit 1; }
+
+mkdir -p "$CACHE"/{home,sycl,neo,inductor,triton}
+draft=()
+if [ "$DRAFT" != 0 ]; then
+  draft=(--speculative-algorithm NEXTN --speculative-num-steps 1 --speculative-eagle-topk 1 --speculative-num-draft-tokens 2)
+fi
+
+# The caches the recipe keeps between starts (their run-best.sh), on this machine outside the repository. The server
+# is the container's command: the link of the engine's name that entry.sh makes to the environment's python3. TZ: the
+# container's clock is UTC, and the server's log lines are to read in this machine's time (a POSIX zone needs no tzdata).
+o=$(date +%z); tz="$(date +%-Z | tr -cd 'A-Za-z')$([ "${o:0:1}" = + ] && echo - || echo +)$((10#${o:1:2}))"
+exec docker run --rm --name sglang-ornith --init --shm-size 4g \
+  --device /dev/dri/renderD128 \
+  -p "127.0.0.1:$PORT:8000" \
+  -v "$MODEL:/models:ro" -v "$CACHE:/hc-cache" \
+  -v "$here/../scripts/b390-sglang/entry.sh:/usr/local/bin/sglang-entry:ro" \
+  -e "HOST_UID=$(id -u)" -e "HOST_GID=$(id -g)" -e ENGINE_NAME=sglang-serve -e HOME=/hc-cache/home -e "TZ=$tz" \
+  -e SYCL_CACHE_PERSISTENT=1 -e SYCL_CACHE_DIR=/hc-cache/sycl -e NEO_CACHE_PERSISTENT=1 -e NEO_CACHE_DIR=/hc-cache/neo \
+  -e TORCHINDUCTOR_CACHE_DIR=/hc-cache/inductor -e TRITON_CACHE_DIR=/hc-cache/triton \
+  -e EXL3_MOE_SLOTS=0 -e EXL3_MOE_CACHE=0 -e EXL3_MOE_STAGE_MIN_M=0 -e EXL3_INT8_PREFILL=1 -e EXL3_ONEDNN_ATTN=1 \
+  -e TORCHINDUCTOR_COMPILE_THREADS=1 -e OMP_NUM_THREADS=4 -e EXL3_SGL_SAMPLE_DEVICE=xpu2 \
+  -e VLLM_WORKER_MULTIPROC_METHOD=spawn -e PYTORCH_ALLOC_CONF=expandable_segments:True \
+  -e EXL3_DRAFT_VOCAB=/opt/ornith/dv256.json -e EXL3_LIB=/opt/trellis-serve/xpu/exl3xpu/_C_dnnl.so \
+  -e EXL3_TARGET_THREADS=256 -e EXL3_TARGET_THREADS_MB16=256 \
+  --entrypoint /usr/local/bin/sglang-entry "$IMAGE" \
+  /opt/venv/bin/sglang-serve -m sglang.launch_server \
+  --model-path /models --served-model-name ornith-1.5-35b-a3b --host 0.0.0.0 --port 8000 \
+  --quantization exl3 --device xpu --trust-remote-code \
+  --context-length 262144 --max-total-tokens "$MAX_TOKENS" --mem-fraction-static 0.35 \
+  --max-running-requests "$RUNNING" --chunked-prefill-size 4096 --max-prefill-tokens 4096 \
+  --max-mamba-cache-size 40 --mamba-ssm-dtype float16 --dtype bfloat16 --kv-cache-dtype fp8_e4m3 \
+  --attention-backend intel_xpu --disable-shared-experts-fusion --mamba-radix-cache-strategy extra_buffer \
+  --enable-cache-report "${draft[@]}" \
+  --cuda-graph-backend-decode full --cuda-graph-bs-decode 1 2 4 \
+  --reasoning-parser qwen3 --tool-call-parser qwen3_coder --enable-metrics "$@"

@@ -1120,7 +1120,8 @@ and the port's correctness suite passes with it in full (the needle at 32K, 128K
   (`scripts/b390-port/restore_tail_repro.sh`, then three sizes away from the shape it meant).
 - **The cause.** 50 KiB is one row of the DFlash tap staging (`5 taps x 5120 x bf16`, `pf_own_.df_taps`), and
   `0xd5613e000000` was its end: the device heap is a bump allocator, and in every start the staging, 200 MiB, sat at
-  `0xd56131800000` (`l0memlog.so` under `/tmp/opencode/`: a preload that logs the Level Zero memory calls).
+  `0xd56131800000` (`l0memlog.so`, then under `/tmp/opencode/`, its source kept as `scripts/b390-port/l0memlog.c`
+  since 2027-01-02: a preload that logs the Level Zero memory calls).
   `prefill_runs` stages a pass's rows at the pass's own row, and the wide projection reads them through `gemm_l0`,
   whose `M` is `pad256(n)`: a whole 4,096-row chunk whose projected rows end at the chunk's last row and are not
   a multiple of 256 reads up to 255 rows past the staging. On 11:06: the last whole chunk `[8192, 12288)`, the

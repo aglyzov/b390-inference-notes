@@ -1,0 +1,196 @@
+{
+ "name": "lunatic-0102-draft",
+ "base": "http://127.0.0.1:8096",
+ "model": "Qwen4-35B-A3B",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 115,
+    "counts": "usage",
+    "tokens_per_piece": 1.1130434782608696,
+    "first_s": 0.0046334580110851675,
+    "e2e_s": 3.9594791540002916,
+    "decode_tok_s": 32.13627083314551,
+    "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make one. Its hull was painted a dull grey, its decks clean, its crew efficient. It belonged to no flag anyone could name, but it had been welcomed anyway.\n      The admiral who met it on the dock was older than his rank. His uniform was plain, his medals few. He walked with the careful posture of a man who had spent too long under command.\n      “You are late,” he said.\n      “We were waiting for the tide,” the captain replied.\n      “The"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 211,
+    "prompt_tokens": 62,
+    "completion_tokens": 64,
+    "pieces": 27,
+    "counts": "usage",
+    "tokens_per_piece": 2.3703703703703702,
+    "first_s": 0.4213730980118271,
+    "e2e_s": 1.4900269230129197,
+    "decode_tok_s": 59.30157005491547,
+    "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 10\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 97,
+    "counts": "usage",
+    "tokens_per_piece": 1.3195876288659794,
+    "first_s": 0.2546055880084168,
+    "e2e_s": 4.296551825013012,
+    "decode_tok_s": 31.448815690566036,
+    "text": "\t\n📍 地点：上海十六铺码头\n📅 时间：2024年10月13日 清晨6:00\n📷 设备：iPhone 15 Pro Max\n🎨 后期：Lightroom + Snapseed\n📝 拍摄心得：\n清晨的码头有一种独特的美。\n没有游客的喧嚣，只有工作人员在忙碌。\n海鸥成了最活跃的\"居民\"，在晨光中自由飞翔。\n\t\n🌟 实用建议：\n1. 建议提前30分钟到达，光线最柔和\n2."
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "empty_streams": 0,
+    "tokens": 320,
+    "window_s": 8.999372260033851,
+    "aggregate_tok_s": 35.55803568890219,
+    "all_decoding_s": -0.004540413006907329,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 218,
+      "counts": "usage",
+      "tokens_per_piece": 1.1743119266055047,
+      "first_s": 1.1510411860072054,
+      "e2e_s": 9.008581441012211,
+      "decode_tok_s": 32.46508732224635,
+      "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make one. Its hull was painted a dull grey, its decks clean, its crew efficient. It belonged to no flag anyone could name, but it had come from the east with a hold full of crates and a captain with a voice like a door closing.\n      The man who stepped ashore was called Valtor. He was not tall, but he moved with the kind of precision that made people step aside. His coat was dark, his boots polished, his hands gloved. He did not look at the stalls or the children or the old men playing cards by the wall. He looked at the harbourmaster.\n      “I am here to speak with the council,” he said.\n      The harbourmaster blinked. “The council is not in session.”\n      “Then I will wait,” Valtor said. “I have time.”\n      By noon, the council had gathered in the old hall above the fish market. It was a room that smelled of salt and old paper, with a table that had seen better days and a window that looked out over the rooftops to the sea. The members were not scholars or priests."
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 211,
+      "prompt_tokens": 62,
+      "completion_tokens": 64,
+      "pieces": 27,
+      "counts": "usage",
+      "tokens_per_piece": 2.3703703703703702,
+      "first_s": 0.006260458991164342,
+      "e2e_s": 1.1494139719870873,
+      "decode_tok_s": 55.2515107788895,
+      "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 10\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "empty_streams": 0,
+    "tokens": 832,
+    "window_s": 24.971050747000845,
+    "aggregate_tok_s": 33.318581922305675,
+    "all_decoding_s": -16.233200104994467,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 216,
+      "counts": "usage",
+      "tokens_per_piece": 1.1851851851851851,
+      "first_s": 0.005020513985073194,
+      "e2e_s": 7.634536754980218,
+      "decode_tok_s": 33.435724702520425,
+      "text": "      The ship was called the Meridian. It was not a warship, but it had been built with war in mind. Its hull was long and narrow, its decks reinforced with steel ribs. The bridge sat high, with wide windows for visibility. The engine room was below, humming with a steady, mechanical pulse.\n      On the upper deck, a man stood with his hands clasped behind his back. He was tall, lean, with a face that seemed carved from patience. His uniform was simple, no medals, no insignia. Only a small compass pinned to his collar.\n      “Captain,” said a voice behind him. “We’re ready.”\n      The captain turned. “Good. Let’s not keep the schedule.”\n      He walked to the rail and looked out at the harbour. The city was waking. Lights still glowed in some windows, but most were dark. He could see the cranes, the warehouses, the narrow streets that led to the hills.\n      “We’ll be back before the sun is high,” he said, more to himself than to the officer.\n      The officer nodded. “Course set. Engines steady.”\n      The Meridian slid away from the dock, its wake curling behind"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 211,
+      "prompt_tokens": 62,
+      "completion_tokens": 64,
+      "pieces": 27,
+      "counts": "usage",
+      "tokens_per_piece": 2.3703703703703702,
+      "first_s": 23.864793760993052,
+      "e2e_s": 24.97869278298458,
+      "decode_tok_s": 56.6915104466746,
+      "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 10\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 208,
+      "counts": "usage",
+      "tokens_per_piece": 1.2307692307692308,
+      "first_s": 15.12159915099619,
+      "e2e_s": 23.86249777401099,
+      "decode_tok_s": 29.18315318068786,
+      "text": "\t\n📍 地点：上海十六铺码头\n📅 时间：2024年10月13日 清晨6:00\n📷 设备：iPhone 15 Pro Max\n🎨 后期：Lightroom + Snapseed\n📝 拍摄心得：\n清晨的码头有一种独特的美。\n没有游客的喧嚣，只有工作人员在忙碌。\n海鸥成了主角，它们比人类更早开始一天的工作。\n\t\n📌 实用建议：\n1. 清晨6点前到达，光线最柔和\n2. 带件外套，江边比较冷\n3. 三脚架是必须的，长曝光需要稳定\n4. 注意听海鸥的叫声，很有节奏感\n\t\n💭 思考：\n在这个快节奏的时代，\n能够早起看到这样的景色，\n是一种奢侈的享受。\n有时候，美好就在身边，\n只是我们起得太晚。\n\t\n🏷️ #上海摄影 #清晨码头 #城市探索 #摄影日常 #上海生活 #摄影爱好者 #城市风光 #早起打卡 #摄影技巧 #上海旅游 #周末去哪儿 #摄影学习 #城市记忆 #光影艺术 #手机摄影 #摄影日记 #上海打卡 #"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 217,
+      "counts": "usage",
+      "tokens_per_piece": 1.1797235023041475,
+      "first_s": 7.636324744991725,
+      "e2e_s": 15.121255390986335,
+      "decode_tok_s": 34.0811976628314,
+      "text": "      The ship was called the Meridian. It was not a warship, but it had been built with war in mind. Its hull was long and narrow, its decks reinforced with steel ribs. The bridge sat high, with wide windows for visibility. The engine room was below, humming with a steady, mechanical pulse.\n      On the upper deck, a man stood with his hands clasped behind his back. He was tall, lean, with a face that seemed carved from patience. His uniform was simple, no medals, no insignia. Only a small compass pinned to his collar.\n      “Captain,” said a voice behind him. “We’re ready.”\n      The captain turned. “Good. Let’s not keep the schedule.”\n      He walked to the rail and looked out at the harbour. The city was waking. Lights still glowed in some windows, but most were dark. He could see the cranes, the warehouses, the narrow streets that led to the hills.\n      “We’ll be back before the sun is high,” he said, more to himself than to the officer.\n      The officer nodded. “Course set. Engines steady.”\n      The Meridian slid away from the dock, its wake curling behind"
+     }
+    ]
+   }
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 2.4110816580068786,
+    "e2e_s": 3.147226043016417,
+    "decode_tok_s": 22.88803456696442,
+    "text": "/` are gated on `__GPU",
+    "prompt_tok_s": 992.0858516162192
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 8.398841212008847,
+    "e2e_s": 9.454824949993053,
+    "decode_tok_s": 17.19911380191997,
+    "text": "neled step whose shapes change per token",
+    "prompt_tok_s": 1042.2866415766189
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107872,
+    "prompt_tokens": 32824,
+    "completion_tokens": 8,
+    "pieces": 7,
+    "counts": "usage",
+    "tokens_per_piece": 1.1428571428571428,
+    "first_s": 30.408791410009144,
+    "e2e_s": 31.971101500006625,
+    "decode_tok_s": 24.408633641028697,
+    "text": "56 is\n`1d4",
+    "prompt_tok_s": 1079.4246820738783
+   }
+  ]
+ }
+}

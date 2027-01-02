@@ -1,0 +1,21 @@
+=== 2027-01-02 02:52:31, openvino-0102-plain: http://127.0.0.1:8000, served as Qwen4-35B-A3B-int4-ov; on mains, battery 100 %; GPUActive 21.50 GiB, pool 0.00 GiB, MemAvailable 28.53 GiB
+02:52:32 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 123 pieces (usage) | first token   0.188 s | decode 27.6 tok/s | e2e 4.79 s | begins: '      The ship was called the Meridian. It was not large, bu'
+  code     prompt     62 tok | gen 128 tok in 117 pieces (usage) | first token   0.215 s | decode 29.4 tok/s | e2e 4.53 s | begins: 'def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, '
+  cjk      prompt     39 tok | gen 128 tok in 119 pieces (usage) | first token   0.122 s | decode 28.9 tok/s | e2e 4.52 s | begins: '\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了'
+02:52:49 --- 2 streams at once, 256 tokens each: 28.5 tok/s aggregate over 17.95 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 247 pieces (usage) | first token   9.297 s | decode 28.7 tok/s | e2e 18.19 s | begins: '      The ship was called the Meridian. It was not large, bu'
+  stream1  prompt     62 tok | gen 256 tok in 237 pieces (usage) | first token   0.244 s | decode 28.8 tok/s | e2e 9.11 s | begins: 'def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, '
+02:53:07 --- 4 streams at once, 256 tokens each: 29.0 tok/s aggregate over 35.35 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 247 pieces (usage) | first token  18.125 s | decode 29.7 tok/s | e2e 26.72 s | begins: '      The ship was called the Meridian. It was not large, bu'
+  stream1  prompt     62 tok | gen 256 tok in 237 pieces (usage) | first token  26.924 s | decode 29.6 tok/s | e2e 35.54 s | begins: 'def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, '
+  stream2  prompt     39 tok | gen 256 tok in 245 pieces (usage) | first token   8.871 s | decode 28.1 tok/s | e2e 17.95 s | begins: '\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了'
+  stream3  prompt     43 tok | gen 256 tok in 247 pieces (usage) | first token   0.191 s | decode 29.7 tok/s | e2e 8.77 s | begins: '      The ship was called the Meridian. It was not large, bu'
+02:53:43 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   3.227 s | prompt pass 741 tok/s
+  8000     prompt   8754 tok | first token   8.971 s | prompt pass 976 tok/s
+  32000    prompt  32823 tok | first token  32.000 s | prompt pass 1026 tok/s
+=== 2027-01-02 02:54:28; on mains, battery 100 %; GPUActive 28.00 GiB, pool 3.84 GiB, MemAvailable 17.13 GiB

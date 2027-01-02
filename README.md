@@ -1,7 +1,7 @@
 # Intel Arc B390 local inference notes
 
 Working notes from installing, tuning, and benchmarking local LLM inference on this machine.
-Last updated: 2027-01-01.
+Last updated: 2027-01-02.
 
 ## Machine and stack
 
@@ -39,6 +39,28 @@ Last updated: 2027-01-01.
     longer run. So did the port's second worktree (`intel-arc-inference-server-recut`, a clean copy at the same
     commit with two build directories) and the empty `~/local/opt`.
 - The GPU shares RAM with the desktop and every process. Run **one large engine at a time**.
+- **The five engines evaluated beside the two kept were built or installed on 2027-01-01 and 2027-01-02 for measured
+  rounds and removed on 2027-01-02 with their packs, installs and images, so the bullets down to cascadia are history
+  (`models.md`, "The cleanup of 2027-01-02"). SGLang on XPU by Sybil Solutions' recipe** with trellis-serve's exl3xpu,
+  a container on Kiri (this machine's `docker`): the image `ornith-b390-recipe` (10.3 GB), the launcher
+  `~/local/bin/run-sglang`, the weights of Ornith-1.5-35B-A3B in EXL3 (`models.md`). It served four streams at
+  86–100 tok/s on this card, the first engine to do so here (`engines.md`, "Sybil Solutions' SGLang XPU recipe").
+  - **Strata** (its Terminal 0.2.49, `~/.local/bin/strata`, installed 2027-01-01 23:40; the launcher
+    `~/local/bin/run-strata`), on Inkling-2-Mini SQ-20: 12 tok/s plain by its default path and 17 by its fast Intel
+    Arc set (`STRATA_INK_INTELARC=1`), 39 / 32 / 15 on prose / code / cjk with DFlash 2 on that set, the prompt pass
+    at 66–107 tok/s; Qwen4-35B-A3B does not load here, and the drafter on the default path faulted the GPU once
+    (`engines.md`, the Strata section).
+- **lunatic-local 0.9.0** (its release binary under `~/.local/share/lunatic-local/0.9.0`; the launcher
+  `~/local/bin/run-lunatic`), on Qwen4-35B-A3B Unsloth UD-IQ4_XS: 31–33 tok/s plain, 32 / 59 / 31 with DFlash-2 on
+  prose / code / cjk, the prompt pass at about 1,000–1,090 tok/s, and with four slots 72 tok/s while four streams decode
+  together, on 27 GiB (`engines.md`, its section).
+- **OpenVINO GenAI 2027.0** (a nightly of 2026-12-31 in a private Python environment,
+  `~/.local/share/openvino-notes/venv`; the launcher `~/local/bin/run-openvino`, a server of this repository's own), on
+  Intel's Qwen4-35B-A3B int4 IR: 27.6–29.4 tok/s plain, 33.9–42.9 with the IR's MTP draft model, the prompt pass
+  741–1,058 tok/s; two requests at once fail inside it on this model (`engines.md`, its section).
+- **cascadia 0.2.7** (its Linux bundle under `~/.local/share/cascadia/0.2.7`; the launcher
+  `~/local/bin/run-cascadia`), on Intel's Qwen3.8-27B int4 IR through OpenVINO 2026.4.1: 6.7–7.0 tok/s plain, the prompt
+  pass 467–749 tok/s; its listener on every interface and its mDNS registration stay on (`engines.md`, its section).
 
 ## Quick recommendations
 
@@ -115,21 +137,32 @@ Last updated: 2027-01-01.
     is in force on this machine.
   - It needs no drain of the GPU's pool before starting (the engine counts it). Stop it with one Ctrl-C or SIGTERM.
 - **Gemma 4 26B-A4B ran on xpu-serve only: gone with it** (2026-12-28). Its measurements are in `benchmarks.md`.
+- **Engines evaluated beside the two kept (2027-01-01 and 2027-01-02):** five, each in `engines.md` and in one table
+  in `benchmarks.md`, "The engines evaluated beside the two kept, in one table". Worth a second look only for what
+  neither kept engine has, several streams decoding at once: Sybil's SGLang XPU recipe (four streams at 86–102 tok/s on
+  Ornith-1.5-35B-A3B; `~/local/bin/run-sglang`, a container on Kiri) and lunatic-local (four slots at 72 tok/s on a 20
+  GB Qwen4 GGUF; `~/local/bin/run-lunatic`). Strata, OpenVINO GenAI and cascadia are behind both kept engines at every
+  end. None replaces the port or B-Line on the four models. Do not run Strata with its drafter unless
+  `STRATA_INK_INTELARC=1` is set: on its default path the drafter faulted this GPU once. All five were removed on
+  2027-01-02 at the user's request, packs, installs and images included (`models.md`, "The cleanup of 2027-01-02"): the
+  two candidates are a fetch and a build away, by the scripts their sections name.
 
 ## Documentation index
 
-Since 2026-12-28 only the port and B-Line are installed; what these files say of xpu-serve, inferzero, XeMaya and
-the GGUFs is history. One lesson from xpu-serve is worth keeping: ending an engine while its GPU work is in flight
-faulted this GPU (kernel page fault, engine reset), so stop each engine by its own rule in `engines.md`.
+Since 2026-12-28 the port and B-Line are the engines kept here (five more were built or installed for measured rounds
+on 2027-01-01 and 2027-01-02, and removed with their packs on 2027-01-02: `models.md`, "The cleanup of
+2027-01-02"); what these files say of xpu-serve, inferzero, XeMaya and the GGUFs is history. One lesson from xpu-serve
+is worth keeping: ending an engine while its GPU work is in flight faulted this GPU (kernel page fault, engine reset),
+so stop each engine by its own rule in `engines.md`.
 
-- [models.md](models.md) — the models on disk (Qwen3.8-27B as the GPTQ export, Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini, B-Line's packs, the models the engine's tests name), hashes and drafters; the GGUF sections and the xpu-serve pack cache are history
-- [engines.md](engines.md) — the ported intel-arc-inference-server and B-Line: behavior, launchers, options, source findings; the xpu-serve, inferzero and XeMaya sections are history; engines evaluated and not installed (cascadia, arcint, lunatic-local, zml, Tessera, Strata, xe-serve, SGLang with sgl-kernel-xpu, vllm-xpu-kernels, Xenolith, TensorFold), each with its use of the matrix unit read in the code
+- [models.md](models.md) — the models on disk (Qwen3.8-27B as the GPTQ export, Qwen4-35B-A3B, Muse Glimmer 1.5, Inkling 2 Mini, B-Line's packs, the models the engine's tests name, the Ornith-1.5-35B-A3B EXL3 weights of 2027-01-01, the two Qwen4 GGUFs, Strata's Inkling pack and Intel's two int4 IRs of the night after), hashes and drafters; the GGUF sections and the xpu-serve pack cache are history, and the cleanup of 2027-01-02: the six packs of the engines evaluated, with their caches and installs, removed
+- [engines.md](engines.md) — the ported intel-arc-inference-server and B-Line: behavior, launchers, options, source findings; the xpu-serve, inferzero and XeMaya sections are history; engines evaluated and not installed (cascadia, arcint, lunatic-local, zml, Tessera, Strata, xe-serve, SGLang with sgl-kernel-xpu, vllm-xpu-kernels, Xenolith, TensorFold), each with its use of the matrix unit read in the code, and SGLang XPU by Sybil Solutions' recipe with trellis-serve's exl3xpu, built, installed in a container and run on 2027-01-01; Strata installed by its Terminal and run on 2027-01-02 (Qwen4-35B-A3B's engine for this card stops at the load; Inkling-2-Mini measured on both its paths); lunatic-local 0.9.0 from its release, OpenVINO GenAI 2027.0 on its own and cascadia 0.2.7 from its bundle, run on 2027-01-02 (Qwen4-35B-A3B UD-IQ4_XS; Intel's Qwen4-35B-A3B and Qwen3.8-27B int4 IRs); the five removed on 2027-01-02, their sections history and their launchers and scripts kept as the record
 - [port-b390-notes.md](port-b390-notes.md) — the intel-arc-inference-server port: where it is, its three commits (and the eight they replace, kept as a branch until 2026-12-28) and what each decides, what is verified, what is still open, its figures on the newer models
-- [benchmarks.md](benchmarks.md) — measured results of the port and B-Line on four models, then the xpu-serve, inferzero and XeMaya results (history), the Gemma 4 vs Qwen4 same-text comparison, upstream B390 reference numbers; `scripts/b390-bline/prompts/` and `scripts/` hold the benchmark inputs
-- [memory.md](memory.md) — UMA accounting, `GPUActive`/`GPUReclaim`, what the reclaimable pool does to a new load (measured), the port's memory rule, B-Line's memory rule, the three times the machine ran out of memory, the drain tool, the status tool; the inferzero budget formula is history
+- [benchmarks.md](benchmarks.md) — measured results of the port and B-Line on four models, then the xpu-serve, inferzero and XeMaya results (history), the Gemma 4 vs Qwen4 same-text comparison, upstream B390 reference numbers; SGLang XPU by Sybil's recipe on Ornith-1.5-35B-A3B (2027-01-01); Strata on Inkling-2-Mini SQ-20 (2027-01-02); lunatic-local on Qwen4-35B-A3B UD-IQ4_XS (2027-01-02); OpenVINO GenAI 2027.0 on Intel's Qwen4-35B-A3B int4 (2027-01-02); cascadia on Intel's Qwen3.8-27B int4 (2027-01-02), the five engines since removed (2027-01-02); `scripts/b390-bline/prompts/` and `scripts/` hold the benchmark inputs
+- [memory.md](memory.md) — UMA accounting, `GPUActive`/`GPUReclaim`, what the reclaimable pool does to a new load (measured), the port's memory rule, B-Line's memory rule, SGLang's in Sybil's recipe, Strata's, lunatic-local's, OpenVINO GenAI's, cascadia's, the three times the machine ran out of memory, the drain tool, the status tool; the inferzero budget formula is history
 - [image-generation.md](image-generation.md) — image generation as of 2027-01-01, research only: the hyped local image models, the tools (sd.cpp, OpenVINO GenAI, SD.Next, AI Playground, Forge Neo, ComfyUI with Omni, xpu-fast-ops, ComfyUI-GGUF-XPU) and their Intel Arc paths, native engines with no Python (ncnn, OpenCL with Intel kernels, OpenVINO from C++, Rust, Zig, LocalMaxxer; not AmaFloat) and what the B390's Vulkan driver offers them, the optimizations that matter on Arc, other people's measurements on the B390 iGPU, what the issue trackers, the AUR and the boards say, what is installed here, the next steps; nothing installed or run
 - [arc-ecosystem.md](arc-ecosystem.md) — the Intel Arc inference ecosystem as read on 2027-01-01 through supernovae/intel-arc-inference-lab: its agent skill (checked and installed into OpenCode; what holds on this card), the ceiling of plain decode from the bytes a token (the two engines at 104–116 GB/s), other people's measurements of the B390 (Sybil's SGLang XPU hill-climb, xe-serve's iGPU guide), the Xe3 compiler lessons they met, the official stack, the B70 directory and which of its 35 repositories name this card
-- [xmx.md](xmx.md) — the matrix unit (XMX) on this card, read on 2027-01-01: how to see it in each stack's code, the six Vulkan matrix shapes the driver offers (all of eight rows), `ocloc` and oneDNN on this die, the number that names a die's family, what the unit buys on a machine whose plain decode is at the memory bus, and the twelve engines in one table
+- [xmx.md](xmx.md) — the matrix unit (XMX) on this card, read on 2027-01-01: how to see it in each stack's code, the six Vulkan matrix shapes the driver offers (all of eight rows), `ocloc` and oneDNN on this die, the number that names a die's family, what the unit buys on a machine whose plain decode is at the memory bus, and the thirteen engines in one table
 
 ## Relevant scripts and files
 
@@ -143,13 +176,21 @@ faulted this GPU (kernel page fault, engine reset), so stop each engine by its o
 | `~/local/bin/run-bline` | B-Line on Qwen4-35B-A3B: context and KV pool 1,048,576 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), `--kv int8-v4`, the DBlaze-V4 drafter by default (`DRAFTER=` the pack's MTP head at `MTP_DEPTH`, default 2; `MTP_DEPTH=0` none); port 8092; since 2026-12-29 it advertises `SERVED` (default: the model folder's name; `xenithium` stays an alias) |
 | `~/local/bin/run-bline-muse` | B-Line on Muse Glimmer 1.5: W4-g32 with the QAT g256 overlay, int8 KV, context and KV pool 1,048,576 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), the DBlaze-P8 drafter (`DRAFTER=0` off); port 8092; since 2026-12-29 it advertises `SERVED` (default: the model folder's name; `xenithium` stays an alias) |
 | `~/local/bin/run-bline-qwen38` | B-Line on Qwen3.8-27B: a W4A16 AutoRound pack it serves (18 GiB), the uncensored one since 2026-12-29 (noon-at-cgn's int4 of orcarouter's refusal-removed build, `models.md`; `MODEL=` the stock dbirks pack), context and KV pool 262,144 by default since 2026-12-29 (the trained length; 40,960 until then, still the comparison's by `CONTEXT=40960`), `--kv int8`, Tencent's DSpine b16 drafter by default (`DRAFTER=` the pack's MTP layer at `MTP_DEPTH`, `MTP_DEPTH=0` none, `DRAFTER=<folder>` z-lab's DFlash 2 or another block drafter); port 8092; since 2026-12-29 it advertises `SERVED` (default: the model folder's name; `xenithium` stays an alias) |
+| `~/local/bin/run-strata` | Strata's server (`strata serve` of its Terminal) on the run config its installer wrote for Inkling-2-Mini SQ-20 (`PROFILE` names another): the engine package its signed feed gives this card, the server as this user under the name `strata-serve`, `STRATA_UMA_HEADROOM_GIB` 10 and `STRATA_PREFILL_MMQ` 0 by default, port 8095 (`PORT`); the fast Intel Arc set by `STRATA_INK_INTELARC=1`; one SIGTERM when idle stops it (`stop-engine`); `engines.md`, the Strata section |
+| `~/local/bin/run-sglang` | SGLang on XPU by Sybil Solutions' recipe, a container on Kiri (the image `ornith-b390-recipe`, built by `scripts/b390-sglang/build.sh`), on Ornith-1.5-35B-A3B EXL3 4 bpw (`MODEL`): the recipe's one NEXTN draft with the pruned head (`DRAFT=0`: none, the control), a KV pool of 262,144 tokens (`MAX_TOKENS`; the recipe's own 1,052,672), up to 4 requests at once (`RUNNING`), port 8000 (`PORT`), the server as this user under the name `sglang-serve`; one SIGTERM when idle stops it (`stop-engine`); `engines.md`, its section |
+| `~/local/bin/run-lunatic` | lunatic-local 0.9.0 (its release binary under `~/.local/share/lunatic-local/0.9.0`) on Qwen4-35B-A3B Unsloth UD-IQ4_XS (`MODEL`: the first shard; the PLE table is the second beside it), the context 131,072 (`CTX`), DFlash-2 drafting from the file beside the model (`DRAFT=0`: none), one slot (`SLOTS`), port 8096 (`PORT`); no cap of its own, so run it in a unit of its own; one SIGTERM when idle stops it (`stop-engine`); `engines.md`, its section |
+| `~/local/bin/refusal-test` | The refusal test of every launcher, the safe way: a copy of `sleep` named like an engine is started, no launcher runs unless `engine-running` lists it, and each must refuse within 5 s; one that fails to refuse is reported, never killed (2027-01-02) |
+| `~/local/bin/run-openvino` | OpenVINO GenAI (2027.0.0 nightlies of 2026-12-31 in `~/.local/share/openvino-notes/venv`) on a folder of Intel's OpenVINO IR (`MODEL`; default Qwen4-35B-A3B int4), through `scripts/b390-openvino/serve.py`: a `VLMPipeline` behind `/v1/completions` (raw prompts, streamed), the folder's MTP draft model by default (`DRAFT=0`; `DRAFT_TOKENS`), a continuous-batching pipeline with `KV_GB=N`, port 8000 (`PORT`); the server named `openvino-serve`; one SIGTERM when idle stops it (`stop-engine`); `engines.md`, its section |
+| `~/local/bin/run-cascadia` | cascadia 0.2.7 (its Linux bundle under `~/.local/share/cascadia/0.2.7`) on a whole-model OpenVINO IR (`MODEL`; default Intel's Qwen3.8-27B int4) with its default engine `ov-genai` on the GPU, on loopback port 8097 (`PORT`); its probe listener on 0.0.0.0:9100 and its mDNS registration stay on; one SIGTERM when idle stops it (`stop-engine`); `engines.md`, its section |
 | `~/local/bin/gpu-reclaim-pressure` | Drains a stale `GPUReclaim` pool with stepped, guarded memory pressure (heavy; see `memory.md`) |
-| `~/local/bin/engine-running` | Lists the engines running (`b70-serve`, `b70-decode`, `xenithium-server`) with their pids, nothing if none; every launcher calls it and refuses while it prints a line (2026-12-28) |
+| `~/local/bin/engine-running` | Lists the engines running (`b70-serve`, `b70-decode`, `xenithium-server`, `sglang-serve`, `strata-serve`, `lunatic-local`, `openvino-serve` and `cascadia`) with their pids, nothing if none; every launcher calls it and refuses while it prints a line (2026-12-28; the five later names since 2027-01-01 and 2027-01-02) |
 | `~/local/bin/gpu-mem-status` | Read-only RAM and GPU memory overview |
 
-The ten scripts of this table are in [`bin/`](bin/) (since 2026-12-28), and `~/local/bin` holds a link to each, so
-the paths above hold. `gpu-reclaim-pressure` is a binary built from `scripts/b390-port/pressure_test.c`, and stays in
-`~/local/bin` only.
+The sixteen scripts of this table are in [`bin/`](bin/) (since 2026-12-28; `run-sglang` since 2027-01-01; the other five
+since 2027-01-02), and `~/local/bin` holds a link to each, so the paths above hold. `gpu-reclaim-pressure` is a binary
+built from `scripts/b390-port/pressure_test.c`, and stays in `~/local/bin` only. The five launchers of the engines
+removed on 2027-01-02 (`run-sglang`, `run-strata`, `run-lunatic`, `run-openvino`, `run-cascadia`) stay as the record
+of how each was built and run, and run nothing.
 
 This directory is the GitHub repository `aglyzov/b390-inference-notes` (2026-12-28). It holds the notes, the scripts,
 the prompt sets and the reports of the runs: the benchmark reports under `scripts/b390-bline/bench-runs/`, the `.out`

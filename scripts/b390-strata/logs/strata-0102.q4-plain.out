@@ -1,0 +1,21 @@
+Running as unit: run-p3052846-i7237210.scope; invocation ID: 97ddd0b36b1747cfb679747b1e7db280
+=== 2027-01-02 00:22:17, strata-0102: run-strata (), port 8095, variants plain; on mains, battery 100%
+=== 2027-01-02 00:22:17, strata-0102.plain: on mains, battery 100%; before the start GPUActive 1.53 GiB, pool 0.03 GiB, MemAvailable 49.89 GiB
+strata-0102.plain: the launcher exited before the server was ready; its last lines:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smart/.local/share/strata/terminal/0.1.101/serve/server.py", line 1612, in __init__
+    raise EngineDied(why + (f" (see {log})" if log else "") + note + err_suffix +
+serve.server_parts.engines.EngineDied: the engine exited before it was ready (see /home/smart/.local/share/strata/install/strata-qwen4-35b-a3b-ud-q4_k_xl.log)
+the engine process ended: exit code 1
+the engine log's last lines:
+  [strata] 2027-01-02 00:22:20 engine started: /home/smart/.local/share/strata/components/shapes/q4_lite/engine/0.1.84-linux-x86_64-sycl/strata --serve --pack /home/smart/local/packs/qwen4-35b-a3b-ud-q4_k_xl --native /home/smart/l
+  === Rusticl warning: Patched Mesa libclc not detected. Upstream libclc may contain known bugs or breaking changes and isn't guaranteed to work reliably. Please visit https://gitlab.freedesktop.org/karolherbst/mesa-libclc for mor
+  strata generate: PCIe probe: 15.9 GB/s host->device (best of 15.5 15.9 15.9 15.5) -> pcie_frac 0.44 (default 0.55)
+  strata generate: xe driver without --stream-experts: the GPU faults on pageable host memory, so --pcie-frac defaults to 0 here (the CPU computes the experts outside VRAM). Use --stream-experts, as setup configures it, to let the
+  strata generate: this CPU has no AVX512-VNNI: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+  strata: native embedding: placed directly in VRAM (515 MiB in VRAM)
+  strata generate: native pack: /home/smart/local/packs/qwen4-35b-a3b-ud-q4_k_xl experts (largest blob 2.30 MB), token embedding Q8_0 in mapped host memory (515 MiB, 0.9 s)
+  strata generate: 439 MiB of weights loaded from /home/smart/local/packs/qwen4-35b-a3b-ud-q4_k_xl in 0.1 s (199 canonical tensors skipped: served natively)
+  strata generate: native dense projections: native dense: tensor absent from canonical table: blk.40.attn_k.weight
+END 2027-01-02 00:22:25, on mains, battery 100%
+chain exit 0

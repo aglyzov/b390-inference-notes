@@ -1,0 +1,6 @@
+=== 2027-01-02 01:34:57, strata-0102-fast: http://127.0.0.1:8095, served as inkling-2-mini-sq-20-plain; on mains, battery 100 %; GPUActive 21.29 GiB, pool 0.00 GiB, MemAvailable 10.67 GiB
+01:34:58 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2421 tok | first token  22.720 s | prompt pass 107 tok/s
+  8000     prompt   9003 tok | first token  89.709 s | prompt pass 100 tok/s
+  32000    prompt  33903 tok | first token 511.731 s | prompt pass 66 tok/s
+=== 2027-01-02 01:45:24; on mains, battery 100 %; GPUActive 21.36 GiB, pool 0.01 GiB, MemAvailable 29.73 GiB

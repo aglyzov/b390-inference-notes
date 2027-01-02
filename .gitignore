@@ -10,6 +10,9 @@ scripts/b390-bline/compare/*/fig-before-the-plain-rerun/
 scripts/b390-bline/compare/*/text/
 scripts/b390-bline/compare/*/gen/
 scripts/b390-port/logs/restore-tail-repro-*/
+# The answers and per-request figures of a measured round (scripts/measured-round/round.py) are raw: logs/NAME/*/.
+# The summaries beside them, logs/NAME.summary.{out,json}, are tracked.
+scripts/measured-round/logs/*/
 *.log
 !scripts/b390-bline/logs/build-igc-2.44.5-failed.log
 !scripts/b390-port/ctest/**/launcher_check.log

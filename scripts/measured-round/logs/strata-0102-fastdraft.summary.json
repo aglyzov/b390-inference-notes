@@ -1,0 +1,48 @@
+{
+ "name": "strata-0102-fastdraft",
+ "base": "http://127.0.0.1:8095",
+ "model": "inkling-2-mini-sq-20-dflash2",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 214,
+    "prompt_tokens": 50,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.7553713009983767,
+    "e2e_s": 4.042909998999676,
+    "decode_tok_s": 38.63446013900179,
+    "text": " By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the breakwater while the ferry warmed its engines. By seven the market would be loud again. By eight the ferry would be full. By nine the whole town would be moving at the speed of gossip.\n\nThe harbour at dawn was quiet enough to hear the ropes creak against the bollards. Gulls traded places on the"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 226,
+    "prompt_tokens": 76,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 1.007141693989979,
+    "e2e_s": 4.953754685993772,
+    "decode_tok_s": 32.182326480251646,
+    "text": "\n\ndef lerp(a, b, t):\n    return a + (b - a) * t\n\ndef lerp_color(c1, c2, t):\n    return (\n        lerp(c1[0], c2[0], t),\n        lerp(c1[1], c2[1], t),\n        lerp(c1[2], c2[2], t),\n    )\n\ndef lerp_vec3(v1, v2, t):\n"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 64,
+    "prompt_tokens": 46,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.7216417510062456,
+    "e2e_s": 9.233389004017226,
+    "decode_tok_s": 14.921297408843541,
+    "text": "️\n\n我把行李放在座位上，打开手机看了一眼航班和船期。没有赶时间，也没有急着到达某个地方，只是想把一天过成自己的节奏。\n\n船开了以后，风从舷外灌进来，把头发吹得乱七八糟。我靠在栏杆边，看着水面上的光一点点变化。远处有渔船，近处有几只海鸥，空气里有咸味和淡淡的海盐。\n\n我没有急着看"
+   }
+  ]
+ }
+}

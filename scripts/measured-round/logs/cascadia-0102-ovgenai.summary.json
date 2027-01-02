@@ -1,0 +1,196 @@
+{
+ "name": "cascadia-0102-ovgenai",
+ "base": "http://127.0.0.1:8097",
+ "model": "Qwen3.8-27B-int4-ov",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 1,
+    "counts": "usage",
+    "tokens_per_piece": 128.0,
+    "first_s": 19.084182937978767,
+    "e2e_s": 19.084214314003475,
+    "decode_tok_s": null,
+    "text": "I had come to buy a fish. Not a metaphor, not a symbol, not a line in a poem. A fish. A whole, silver, still-cold fish that a woman in a blue apron would scale, gut, and wrap in paper for me to carry home.\nI had not bought a fish in years. I had not bought a fish in a long time. I had not bought a fish at all, not since the last time I had stood in a place like this, with the smell of salt and diesel and the particular damp that gets into your shoes and stays.\nI told myself it was practical"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 210,
+    "prompt_tokens": 62,
+    "completion_tokens": 0,
+    "pieces": 0,
+    "counts": "usage",
+    "tokens_per_piece": 0,
+    "first_s": null,
+    "e2e_s": 0.5616002829920035,
+    "decode_tok_s": null,
+    "text": ""
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 1,
+    "counts": "usage",
+    "tokens_per_piece": 128.0,
+    "first_s": 18.70921983901644,
+    "e2e_s": 18.709259556024335,
+    "decode_tok_s": null,
+    "text": " \n我站在船尾，看着对岸的轮廓一点点清晰。风从海面上来，带着咸味，吹得衣角翻起来。\n \n“你确定要回去？”\n \n声音从身后传来。我回头，看见他靠在栏杆上，手里还攥着那杯没喝完的咖啡。\n \n“确定。”\n \n“为什么？”\n \n“因为这里不是我的地方。”\n \n他笑了一下，没再问。\n \n渡轮开始动了。船身轻轻晃了一下，像被什么东西推了一下。对岸的轮廓开始后退，越来越远。\n \n我"
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "empty_streams": 2,
+    "tokens": 0,
+    "window_s": null,
+    "aggregate_tok_s": null,
+    "all_decoding_s": null,
+    "tokens_while_all_decode": 0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 1,
+      "counts": "usage",
+      "tokens_per_piece": 256.0,
+      "first_s": 36.59418566900422,
+      "e2e_s": 36.594225678010844,
+      "decode_tok_s": null,
+      "text": "I had come to buy a fish. Not a metaphor, not a symbol, not a line in a poem. A fish. A whole, silver, still-cold fish that a woman in a blue apron would scale, gut, and wrap in paper for me to carry home.\nI had not bought a fish in years. I had not bought a fish in a long time. I had not bought a fish at all, not since the last time I had stood in a place like this, with the smell of salt and diesel and the particular damp that gets into your shoes and stays.\nI told myself it was practical. I told myself I needed to learn. I told myself I was not afraid.\nI was afraid.\nThe woman behind the counter looked at me the way people look at someone who has made a small, strange decision. Not unkindly. Not with pity. Just with the mild surprise of someone who has seen a hundred versions of a thing and is trying to place the one in front of them.\n“Fresh catch,” she said. “Cod, haddock, mackerel. What do you want?”\nI did not know. I had not known. I had come to the harbour because I had read somewhere"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 0,
+      "pieces": 0,
+      "counts": "usage",
+      "tokens_per_piece": 0,
+      "first_s": null,
+      "e2e_s": 0.15821663799579255,
+      "decode_tok_s": null,
+      "text": ""
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "empty_streams": 1,
+    "tokens": 768,
+    "window_s": 73.9758450340014,
+    "aggregate_tok_s": 10.381767178827163,
+    "all_decoding_s": -73.9758450340014,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 1,
+      "counts": "usage",
+      "tokens_per_piece": 256.0,
+      "first_s": 73.69576859098743,
+      "e2e_s": 73.69582087898743,
+      "decode_tok_s": null,
+      "text": "I had come to buy a fish. Not a metaphor, not a symbol, not a line in a poem. A fish. A whole, silver, still-cold fish that a woman in a blue apron would scale, gut, and wrap in paper for me to carry home.\nI had not bought a fish in years. I had not bought a fish in a long time. I had not bought a fish at all, not since the last time I had stood in a place like this, with the smell of salt and diesel and the particular damp that gets into your shoes and stays.\nI told myself it was practical. I told myself I needed to learn. I told myself I was not afraid.\nI was afraid.\nThe woman behind the counter looked at me the way people look at someone who has made a small, strange decision. Not unkindly. Not with pity. Just with the mild surprise of someone who has seen a hundred versions of a thing and is trying to place the one in front of them.\n“Fresh catch,” she said. “Cod, haddock, mackerel. What do you want?”\nI did not know. I had not known. I had come to the harbour because I had read somewhere"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 0,
+      "pieces": 0,
+      "counts": "usage",
+      "tokens_per_piece": 0,
+      "first_s": null,
+      "e2e_s": 0.1950750339892693,
+      "decode_tok_s": null,
+      "text": ""
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 1,
+      "counts": "usage",
+      "tokens_per_piece": 256.0,
+      "first_s": 37.163322759006405,
+      "e2e_s": 37.163375173986424,
+      "decode_tok_s": null,
+      "text": " \n我站在船尾，看着对岸的轮廓一点点清晰。风从海面上来，带着咸味，吹得衣角翻起来。\n \n“你确定要回去？”\n \n声音从身后传来。我回头，看见他靠在栏杆上，手里还攥着那杯没喝完的咖啡。\n \n“确定。”\n \n“为什么？”\n \n“因为这里不是我的地方。”\n \n他笑了一下，没再问。\n \n渡轮开始动了。船身轻轻晃了一下，像被什么东西推了一下。对岸的轮廓开始后退，越来越远。\n \n我站在船尾，看着那个地方一点点变小。\n \n风还在吹。\n \n我把手插进口袋，摸到一张纸。\n \n是那张照片。\n \n我把它拿出来，对着晨光看。\n \n照片里的人，已经不在那个地方了。\n \n风还在吹。\n \n我把它折好，放回口袋。\n \n渡轮还在走。\n \n对岸越来越远。\n \n我站在船尾，看着那个地方一点点变小。\n \n风还在吹。\n \n我把手插进口袋，摸到一张纸。\n \n是那张照片。\n \n我"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 1,
+      "counts": "usage",
+      "tokens_per_piece": 256.0,
+      "first_s": 111.1391677930078,
+      "e2e_s": 111.13922488800017,
+      "decode_tok_s": null,
+      "text": "I had come to buy a fish. Not a metaphor, not a symbol, not a line in a poem. A fish. A whole, silver, still-cold fish that a woman in a blue apron would scale, gut, and wrap in paper for me to carry home.\nI had not bought a fish in years. I had not bought a fish in a long time. I had not bought a fish at all, not since the last time I had stood in a place like this, with the smell of salt and diesel and the particular damp that gets into your shoes and stays.\nI told myself it was practical. I told myself I needed to learn. I told myself I was not afraid.\nI was afraid.\nThe woman behind the counter looked at me the way people look at someone who has made a small, strange decision. Not unkindly. Not with pity. Just with the mild surprise of someone who has seen a hundred versions of a thing and is trying to place the one in front of them.\n“Fresh catch,” she said. “Cod, haddock, mackerel. What do you want?”\nI did not know. I had not known. I had come to the harbour because I had read somewhere"
+     }
+    ]
+   }
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 1,
+    "counts": "usage",
+    "tokens_per_piece": 8.0,
+    "first_s": 5.120522407989483,
+    "e2e_s": 5.120551830972545,
+    "decode_tok_s": null,
+    "text": "/` are therefore **not runnable on",
+    "prompt_tok_s": 467.1398364096199
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 1,
+    "counts": "usage",
+    "tokens_per_piece": 8.0,
+    "first_s": 11.68985485198209,
+    "e2e_s": 11.689884132996667,
+    "decode_tok_s": null,
+    "text": "\n```\n\n## The capture-safety",
+    "prompt_tok_s": 748.8544649051569
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107875,
+    "prompt_tokens": 32828,
+    "completion_tokens": 8,
+    "pieces": 1,
+    "counts": "usage",
+    "tokens_per_piece": 8.0,
+    "first_s": 58.884727903991006,
+    "e2e_s": 58.88475640499382,
+    "decode_tok_s": null,
+    "text": "56 is\n`196",
+    "prompt_tok_s": 557.49599545615
+   }
+  ]
+ }
+}

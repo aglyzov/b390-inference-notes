@@ -63,7 +63,7 @@
 #   PREFIX_SPLIT_LAST (default 0; 1 for coding agents that drop the model's
 #   reasoning from the history - leave off for benchmarks).
 # Extra arguments are passed to b70-serve.
-# Run one engine at a time: this refuses while b70-serve, b70-decode or B-Line's xenithium-server is running
+# Run one engine at a time: this refuses while an engine is running (engine-running)
 # (~/local/bin/engine-running).
 # Stop it with ONE Ctrl-C or SIGTERM (pkill -TERM -x b70-serve): the server
 # ends every request at its next step and shuts its GPU work down in order.
@@ -82,7 +82,7 @@ PREFIX="${PREFIX:-4}"
 PREFILL="${PREFILL:-l0}"
 PREFIX_SPLIT_LAST="${PREFIX_SPLIT_LAST:-0}"
 
-running=$("$HOME/local/bin/engine-running")   # b70-serve, b70-decode, B-Line's xenithium-server; set -e stops here if the helper cannot run
+running=$("$HOME/local/bin/engine-running")   # whichever engine it names; set -e stops here if the helper cannot run
 if [[ -n "$running" ]]; then
   echo "run-b70-qwen38: another engine is running ($running); run one at a time on this GPU" >&2
   exit 1

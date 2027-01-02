@@ -1,12 +1,15 @@
 # Memory, GPU pools, and inferzero budgeting
 
-Last updated: 2027-01-01.
+Last updated: 2027-01-02.
 
 > **2026-12-28: inferzero, xpu-serve and XeMaya are removed** (at the user's request). The inferzero budget formula,
 > the xpu-serve pack behaviour and the XeMaya figures below are history. Current: "UMA fundamentals", the pool
 > sections, the port's rule and B-Line's rule. `gpu-mem-status` still prints an "inferzero budget" line: an estimate
 > only. The log files the inferzero sections cite (`scripts/inferzero/logs/`, `scripts/q6/logs/`) were removed with
 > their scripts the same day.
+
+> **2027-01-02: the five engines evaluated are removed** at the user's request, their packs with them (`engines.md`;
+> `models.md`, "The cleanup of 2027-01-02"). Their rule sections below are history.
 
 ## UMA fundamentals
 
@@ -440,6 +443,26 @@ Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b3
   the build of 11:12 (the TP and Qwen4 stagings had them all along); that prompt and the restore shape answer on
   it with no fault line. The card came back without a reboot each time.
   `scripts/b390-port/restore_tail_repro.sh` makes the three requests on purpose.
+- **2027-01-02 01:53: three engines started at once, by a refusal test typed by hand.** The test of a new launcher
+  was one command line: a copy of `sleep` named `lunatic-local` was started, an edit that was to teach
+  `engine-running` its name failed its own check, and the line went on regardless. The lock listed nothing, and the
+  loop that was to show every launcher refusing ran `run-lunatic`, `run-strata` and `run-sglang` for real, each with
+  its output cut after one line, and stopped only when the SGLang server came up in the lock and the last two
+  launchers refused. lunatic-local died at once on its closed output; Strata loaded (25.5 GiB on the GPU) beside
+  SGLang's start and was stopped by its rule, gone 2 s after one signal; the SGLang server was signalled 1 s into its
+  load and went. No kernel fault line, the desktop untouched, `GPUActive` back to 1.6 GiB within the minute: luck, not
+  design. The rule of 2026-12-29 stands and now has a tool: `bin/refusal-test` runs no launcher unless the lock lists
+  its fake, and never kills one that fails to refuse.
+- **2027-01-02 00:16: a test copy of `sleep` overwrote Strata's private Python.** For a refusal test a copy of `sleep`
+  named like the engine was made at a path where a link of that name to the Terminal's Python stood from an earlier try,
+  and `cp` followed the link: the Terminal's `python3.12` became `sleep` (59 KB). Nothing of the GPU's; found by its
+  symptom at 00:17 and cured by its installer, which unpacks the archive anew. Refusal tests are made by
+  `bin/refusal-test`, in a directory of its own.
+- **2027-01-02 01:33–01:41: a file fetcher beside a running engine.** The first form of
+  `scripts/models-store/fetch_files.py` (under `/tmp` then) read each fetched file whole to hash it, and while Strata's
+  round ran it held 19.6 GiB of the host's: `MemAvailable` 10.7 GiB beside Strata's 22.4 on the GPU. No harm came, by
+  the same luck as at 01:53; it was stopped as soon as seen, and the script hashes in 8 MiB steps now. The rule of
+  2026-12-29 00:19 covers it: nothing heavy beside an engine.
 - **Qwen4's 42 GB pack is not all on the GPU.** The experts (16.7 GB, int4) and the trunk (6.7 GB) are, with the
   step's buffers and the recorded graphs; the 21.1 GB engram table stays on disk (`XEN_PLE_RESIDENT=0`, the
   launcher's default) and is read per step through the page cache. `XEN_PLE_RESIDENT=1` would copy it into host RAM,
@@ -456,6 +479,68 @@ Measured 2026-12-27/28 on mains, the pool drained before each start (`scripts/b3
   on the host), Inkling 2 Mini 0.34 GiB. The host was left 15.0, 17.8, 27.9 and 21.6 GiB after each image check
   (`MemAvailable`; `engines.md`, "Images" under B-Line). With the GPU tower the server says it disables its SYCL
   step/draft graphs; on Qwen3.8-27B the same prose prompt decoded at 10.8 tok/s with the tower off and 10.3-10.9 on.
+
+## SGLang's, in Sybil's recipe (`run-sglang`)
+
+Read on 2027-01-01 (`engines.md`, "Sybil Solutions' SGLang XPU recipe"). The server plans by nothing on this machine:
+its accounting on XPU is the device's total by torch's count (58.05 GB) less what torch allocated, and the driver's
+allocations, nearly all of the footprint, are outside it ("avail mem=42.45 GB" with the recipe's pool in, while 12 GiB
+were available). What sizes
+a start is `--max-total-tokens`, the launcher's `MAX_TOKENS` (262,144; the recipe's own 1,052,672), and the footprint
+is the kernel's to read:
+
+| KV pool | resident on the GPU | GPUActive | MemAvailable |
+|---|---|---|---|
+| 262,144 tokens, with the draft | 24.31 GiB | 25.90 GiB | 20.3 GiB, from 49.7 (23:13, 23:16, 23:26) |
+| 262,144, without the draft | 23.22 GiB | 24.80 GiB | 21.6 GiB, from 50.0 (23:29) |
+| 1,052,672, as pinned | not read | 34.2 GiB at ready, 34.8 after a round | 11.3 GiB (23:22–23:25) |
+
+"Resident" is the kernel's figure per DRM client (`drm-resident-gtt`), summed over the server and its workers from
+`/proc/<pid>/fdinfo` (`scripts/measured-round/host.sh`, `gtt`). Sybil's watchdog counted wider, GTT plus anonymous
+memory, and found 37.1–38.1 GiB at the last row on their machine. The pool the engine leaves behind at a stop (8.3–17.3
+GiB of `GPUReclaim`) this engine takes itself at its next start: three passes of `gpu-reclaim-pressure` left 8.64 GiB in
+place and the start went through (23:13). So no drain before this one. The recipe's rule for a stop, requests finished
+first, is in `engines.md`.
+
+## Strata's (`run-strata`)
+
+Read on 2027-01-02 (`engines.md`, "Niko1221/Strata"). The engine sizes an integrated GPU's room as `MemAvailable` plus
+`GPUReclaim` less `STRATA_UMA_HEADROOM_GIB` (6 by default; the launcher sets 10), and its own lines give the plan: on
+Inkling-2-Mini SQ-20 at a 131,072 context, `KV=4256.0 MiB ... DevAlloc=22.53 GiB` on the default path (fp16 KV) and
+`KV=2240.0 MiB ... DevAlloc=19.49 GiB` on its fast set (fp8 KV), 0.9 GiB more with the drafter; by the kernel's figure
+for the engine's processes, 22.64, 19.61 and 20.51 GiB resident, MemAvailable 26.8–29.8 GiB from about 49.8. No cap
+below the headroom. Its setup, asked for Qwen4-35B-A3B UD-Q4_K_XL, warned on its own: "needs about 47 GiB of memory in
+all ... this PC has less". The pool it leaves at a stop (19.7–23.6 GiB) it took back at its next start, drain or no
+drain, as SGLang does. Its stop is the server's: one SIGTERM, then a drain of up to 30 s for a request in flight.
+
+## lunatic-local's (`run-lunatic`)
+
+Read on 2027-01-02 (`engines.md`, "lunaroute/lunatic-local"). No cap and no flag of the `--max-vram-gb` kind. Its
+`probe` plans an Intel iGPU against the Vulkan heap ("effective GPU budget 46.7 GiB"; `ttm.pages_limit`, 31.12 GiB here,
+applied to AMD cards only) and `info` gives the plan: for Qwen4-35B-A3B UD-IQ4_XS at 131,072 tokens, one slot, "weights
+19.72 GiB, kv 1.46, state 0.18, fixed 0.29; total 21.65 GiB / card"; at a start it prints "non-pool 32125 MiB, safe
+budget 40869 MiB" with one slot and 28982 MiB with four, both wider than the kernel's figure. By the kernel
+(`drm-resident-gtt` of its one process): 20.86 GiB resident with no drafter, 21.44 with DFlash-2, 26.95 with four slots;
+MemAvailable 28.4, 27.6 and 22.2 GiB from about 49.8. A start takes 32–48 s. Its first load writes a re-laid-out copy of
+the weights beside the model (20.5 GB more on disk). The pool it leaves at a stop (21–27 GiB) it takes back at its next
+start, as SGLang and Strata do. Its stop is one SIGTERM, by its code after the engine lock, so a generation in flight
+finishes first.
+
+## OpenVINO GenAI's (`run-openvino`)
+
+Read on 2027-01-02 (`engines.md`, "OpenVINO GenAI 2027.0 on its own"). No rule and no cap: the pipeline takes what the
+folder and the context need, and the device's whole memory is what OpenVINO reports for it (62,350,426,112 B). By the
+kernel (`drm-resident-gtt` of its one process): 19.8–21.5 GiB resident at idle, 26.3 GiB after a 32K prompt without the
+draft model, 32.9–34.6 GiB with it (MemAvailable 8.3 GiB then, the least the host was left all night). A
+continuous-batching pipeline allocates its cache up front (`SchedulerConfig.cache_size`, 6 GB tried) and on this model
+fails on concurrent requests anyway. Its stop is one SIGTERM; the first form of the server had to be killed with the GPU
+still, one idle connection holding its exit.
+
+## cascadia's (`run-cascadia`)
+
+Read on 2027-01-02 (`engines.md`, "labscommunity/cascadia"). On Linux it reads no budget and caps nothing, as the first
+reading found. On Intel's Qwen3.8-27B int4 IR (15.97 GB): by the kernel 15.4–15.9 GiB resident at idle and 18.1 GiB
+after a 32K prompt, MemAvailable 33–34 GiB from 49; ready in 7–24 s. Its stop is one SIGTERM, a graceful close.
 
 ## Monitoring tool: `~/local/bin/gpu-mem-status`
 
@@ -503,7 +588,10 @@ Inferzero Linux-iGPU budget estimate
 2. Check `MemAvailable`, `GPUReclaim` and swap; keep memory for the desktop and the driver.
 3. Before every start of B-Line, drain the pool with `~/local/bin/gpu-reclaim-pressure`, not only when the budget
    looks low, and wait for its last line: B-Line plans on `MemAvailable`, which leaves the pool out. If a pass
-   stops early, run it again. The port needs no drain: its engine counts the pool.
+   stops early, run it again. The port needs no drain: its engine counts the pool. Nor does SGLang (`run-sglang`):
+   it took the pool left in it at its start, drain or no drain (2027-01-01, its section above). Nor does Strata
+   (`run-strata`, 2027-01-02, its section below), nor lunatic-local, OpenVINO GenAI or cascadia (`run-lunatic`,
+   `run-openvino`, `run-cascadia`: each took the pool back at its start, 2027-01-02).
 4. Give the port's server a cap (`MAX_VRAM_GB`) wherever the model is large or the context long. Every port launcher
    has one by default since 2026-12-29 (`PREFIX=4` too); an uncapped start, with the context or the prefix cache left
    to `auto`, has twice run this machine out of memory (`memory.md`, the two OOMs). On 2.0.0 the planner spends what

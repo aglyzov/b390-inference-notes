@@ -1,0 +1,21 @@
+=== 2027-01-02 00:53:43, strata-0102-auto: http://127.0.0.1:8095, served as inkling-2-mini-sq-20; on mains, battery 100 %; GPUActive 24.22 GiB, pool 0.00 GiB, MemAvailable 26.85 GiB
+00:53:44 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     50 tok | gen 128 tok (usage) | first token   0.880 s | decode 12.0 tok/s | e2e 11.43 s | begins: ' By eight the ferry would be full. By nine the whole town wo'
+  code     prompt     76 tok | gen 128 tok (usage) | first token   1.243 s | decode 12.3 tok/s | e2e 11.56 s | begins: '\n\ndef normalize_weights(values):\n    total = 0.0\n    for v i'
+  cjk      prompt     46 tok | gen 128 tok (usage) | first token   0.855 s | decode 12.1 tok/s | e2e 11.38 s | begins: '️\n\n我把行李放在座位上，打开手机看了一眼航班时间。不是飞机，是渡轮。这种小小的差异，让整个旅程的气质都变了。\n\n“你准'
+00:54:22 --- 2 streams at once, 256 tokens each: 11.9 tok/s aggregate over 42.86 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     50 tok | gen 256 tok (usage) | first token   0.899 s | decode 12.3 tok/s | e2e 21.55 s | begins: ' By eight the ferry would be full. By nine the whole town wo'
+  stream1  prompt     76 tok | gen 256 tok (usage) | first token  22.735 s | decode 12.1 tok/s | e2e 43.76 s | begins: '\n\ndef normalize_weights(values):\n    total = 0.0\n    for v i'
+00:55:05 --- 4 streams at once, 256 tokens each: 11.9 tok/s aggregate over 85.98 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     50 tok | gen 256 tok (usage) | first token  43.500 s | decode 12.1 tok/s | e2e 64.57 s | begins: ' By eight the ferry would be full. By nine the whole town wo'
+  stream1  prompt     76 tok | gen 256 tok (usage) | first token  65.782 s | decode 12.1 tok/s | e2e 86.86 s | begins: '\n\ndef normalize_weights(values):\n    total = 0.0\n    for v i'
+  stream2  prompt     46 tok | gen 256 tok (usage) | first token   0.874 s | decode 12.2 tok/s | e2e 21.86 s | begins: '️\n\n我把行李放在座位上，打开手机看了一眼航班时间。不是飞机，是渡轮。这种小小的差异，让整个旅程的气质都变了。\n\n“你准'
+  stream3  prompt     50 tok | gen 256 tok (usage) | first token  22.725 s | decode 12.4 tok/s | e2e 43.35 s | begins: ' By eight the ferry would be full. By nine the whole town wo'
+00:56:32 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2421 tok | first token  33.663 s | prompt pass 72 tok/s
+  8000     prompt   9003 tok | first token 133.131 s | prompt pass 68 tok/s
+  32000    prompt  33898 tok | first token 666.632 s | prompt pass 51 tok/s
+=== 2027-01-02 01:10:28; on mains, battery 100 %; GPUActive 24.28 GiB, pool 0.01 GiB, MemAvailable 26.75 GiB

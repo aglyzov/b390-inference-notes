@@ -4,7 +4,8 @@
 # kernel's fault lines, say what the pool holds. Never a second signal: an engine that does not go in 120 s is left
 # running (exit 1).
 #   stop-engine              the one engine that runs
-#   stop-engine NAME         b70-serve | xenithium-server | b70-decode, when engine-running names more than one
+#   stop-engine NAME         b70-serve | xenithium-server | b70-decode | sglang-serve, when engine-running names more
+#                            than one
 #   stop-engine --status     report only: what runs, whether its GPU work is still, the pool; signals nothing
 #   stop-engine --force      do not wait for idle: one SIGTERM now (the two servers cancel their own requests; that a
 #                            stop when idle is the safe one is their rule, and b70-decode's is not known)
@@ -36,7 +37,10 @@ fi
 line=$(grep "^$name, pid " <<< "$running") || { echo "stop-engine: $name is not running; engine-running says:" >&2; sed 's/^/  /' <<< "$running" >&2; exit 1; }
 pid=${line##* pid }
 
-cycles() { grep -h '^drm-cycles' "/proc/$pid"/fdinfo/* 2>/dev/null | awk '{s+=$2} END {print s+0}'; }
+desc() { local c; for c in $(pgrep -P "$1"); do echo "$c"; desc "$c"; done; }   # a process's children, and theirs
+# The GPU's work for an engine may sit in a child of the process engine-running names (SGLang's workers under its
+# server): the kernel's cycle counters are read from the file descriptors of every process under it.
+cycles() { local q; for q in "$pid" $(desc "$pid"); do grep -h '^drm-cycles' "/proc/$q"/fdinfo/* 2>/dev/null; done | awk '{s+=$2} END {print s+0}'; }
 pool() { awk '/^GPUReclaim:/ {printf "%.1f GiB", $2/1048576}' /proc/meminfo; }
 faults() { journalctl -k --since "@$1" --no-pager -o cat 2>/dev/null | grep -c -E 'PAGEFAULT|CAT error|GPU HANG|GPU reset|Engine reset'; }
 alive() { [[ -n "$("$helper" | grep "^$name, pid $pid\$")" ]]; }   # gone is what engine-running no longer names (a zombie has no exe)

@@ -1,0 +1,13 @@
+# Strata's variants for scripts/measured-round/chain.sh: the launcher, the port, the name engine-running gives the
+# server, the folder of the three golden prompts (this repository's Inkling ones), and what goes before the launcher.
+launcher run-strata
+port 8095
+engine strata-serve
+golden ~/local/inference/scripts/b390-bline/prompts/inkling
+# the run config the installer wrote (drafting decided by Strata's measurement at the first start) and copies of it
+variant auto
+variant dflash2 PROFILE=$HOME/.local/share/strata/install/strata-inkling-2-mini-sq-20-dflash2.json
+variant plain PROFILE=$HOME/.local/share/strata/install/strata-inkling-2-mini-sq-20-plain.json
+# the engine's fast Intel Arc set (it admits this die as "Core Ultra Arc UMA"), without and with the drafter
+variant fast PROFILE=$HOME/.local/share/strata/install/strata-inkling-2-mini-sq-20-plain.json STRATA_INK_INTELARC=1
+variant fastdraft PROFILE=$HOME/.local/share/strata/install/strata-inkling-2-mini-sq-20-dflash2.json STRATA_INK_INTELARC=1

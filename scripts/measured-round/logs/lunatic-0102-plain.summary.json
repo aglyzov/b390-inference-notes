@@ -1,0 +1,196 @@
+{
+ "name": "lunatic-0102-plain",
+ "base": "http://127.0.0.1:8096",
+ "model": "Qwen4-35B-A3B",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 128,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.17360102399834432,
+    "e2e_s": 4.298728994996054,
+    "decode_tok_s": 30.797739044145516,
+    "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make a blockade runner think twice. Its hull was painted the dull grey of a merchant vessel, its decks stacked with crates and barrels and sealed containers. Its crew moved with the easy confidence of men who had seen worse ports than this.\n      At the helm stood a woman in her late forties, tall and lean, with a face weathered by salt and sun. Her coat was old, her boots scuffed, her hair tied back with a strip of cloth. She did not look like a captain. She looked like"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 211,
+    "prompt_tokens": 62,
+    "completion_tokens": 64,
+    "pieces": 64,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 0.36226813998655416,
+    "e2e_s": 2.298435767996125,
+    "decode_tok_s": 33.03832741261845,
+    "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 15\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 110,
+    "counts": "usage",
+    "tokens_per_piece": 1.1636363636363636,
+    "first_s": 0.22111770801711828,
+    "e2e_s": 4.081997046014294,
+    "decode_tok_s": 32.90739460565673,
+    "text": "\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点\n📅 日期：2024年1月\n\t\n📸 拍摄技巧：\n\t\n1️⃣ 利用清晨柔和的光线，避免强烈对比\n2️⃣ 使用三脚架保持画面稳定，捕捉细节\n3️⃣ 尝试不同的角度，展现码头的独特视角\n4️⃣ 注意画面"
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "empty_streams": 0,
+    "tokens": 320,
+    "window_s": 9.58805526199285,
+    "aggregate_tok_s": 33.374859787102324,
+    "all_decoding_s": -0.003354335989570245,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.0052786430169362575,
+      "e2e_s": 7.726984220003942,
+      "decode_tok_s": 33.02913375083967,
+      "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make a blockade runner think twice. Its hull was painted the dull grey of a merchant vessel, its decks stacked with crates and barrels and sealed containers. Its crew moved with the easy confidence of men who had seen worse ports than this.\n      At the helm stood a woman in her late forties, tall and lean, with a face weathered by salt and sun. Her coat was old, her boots scuffed, her hair tied back with a strip of cloth. She did not look like a captain. She looked like someone who had simply refused to die until she became one.\n      Her name was Captain Elira Voss.\n      She had been born on a colony world that no longer existed. The records called it a “settling initiative.” The survivors called it a grave. When the colony fell, Elira was a child. She remembered smoke, running, and a ship that came too late. She remembered being pulled aboard by a marine who did not say a word, only handed her a blanket and told her to breathe.\n      That marine was dead now. So was everyone else who had tried to save them.\n      El"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 211,
+      "prompt_tokens": 62,
+      "completion_tokens": 64,
+      "pieces": 64,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 7.729089770989958,
+      "e2e_s": 9.623726750985952,
+      "decode_tok_s": 33.793857172641076,
+      "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 15\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "empty_streams": 0,
+    "tokens": 832,
+    "window_s": 24.91729229100747,
+    "aggregate_tok_s": 33.39046595766205,
+    "all_decoding_s": -9.718419513024855,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 7.540049109986285,
+      "e2e_s": 15.348662185977446,
+      "decode_tok_s": 32.656929883313175,
+      "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make a blockade runner think twice. Its hull was painted the dull grey of a merchant vessel, its decks stacked with crates and barrels and sealed containers. Its crew moved with the easy confidence of men who had seen worse ports than this.\n      At the helm stood a woman in her late forties, tall and lean, with a face weathered by salt and sun. Her coat was old, her boots scuffed, her hair tied back with a strip of cloth. She did not look like a captain. She looked like someone who had simply refused to die until she became one.\n      Her name was Captain Elira Voss.\n      She had been born on a colony world that no longer existed. The records called it a “settling initiative.” The survivors called it a grave. When the colony fell, Elira was a child. She remembered smoke, running, and a ship that came too late. She remembered being pulled aboard by a marine who did not say a word, only handed her a blanket and told her to breathe.\n      That marine was dead now. So was everyone else who had tried to save them.\n      El"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 211,
+      "prompt_tokens": 62,
+      "completion_tokens": 64,
+      "pieces": 64,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 15.350058572017588,
+      "e2e_s": 17.255685063020792,
+      "decode_tok_s": 33.58794377319759,
+      "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 15\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 220,
+      "counts": "usage",
+      "tokens_per_piece": 1.1636363636363636,
+      "first_s": 17.257254829019075,
+      "e2e_s": 24.921964028006187,
+      "decode_tok_s": 33.2740834561467,
+      "text": "\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点\n📅 日期：2024年1月\n\t\n📸 拍摄技巧：\n\t\n1️⃣ 利用清晨柔和的光线，避免强烈对比\n2️⃣ 使用三脚架保持画面稳定，捕捉细节\n3️⃣ 尝试不同的角度，展现码头的独特视角\n4️⃣ 注意画面中的线条和几何形状，增加视觉趣味\n\t\n🎨 后期处理：\n\t\n1️⃣ 调整色温，营造清晨的冷调氛围\n2️⃣ 增强对比度，突出主体\n3️⃣ 适度锐化，提升画面清晰度\n4️⃣ 添加暗角，引导视线聚焦主体\n\t\n📝 小贴士：\n\t\n1️⃣ 提前到达拍摄地点，抢占好位置\n2️⃣ 注意观察光线变化，抓住最佳拍摄时机\n3️⃣ 多拍几张，选择"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.0035845979873556644,
+      "e2e_s": 7.539061589981429,
+      "decode_tok_s": 33.840944321949465,
+      "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make a blockade runner think twice. Its hull was painted the dull grey of a merchant vessel, its decks stacked with crates and barrels and sealed containers. Its crew moved with the easy confidence of men who had seen worse ports than this.\n      At the helm stood a woman in her late forties, tall and lean, with a face weathered by salt and sun. Her coat was old, her boots scuffed, her hair tied back with a strip of cloth. She did not look like a captain. She looked like someone who had simply refused to die until she became one.\n      Her name was Captain Elira Voss.\n      She had been born on a colony world that no longer existed. The records called it a “settling initiative.” The survivors called it a grave. When the colony fell, Elira was a child. She remembered smoke, running, and a ship that came too late. She remembered being pulled aboard by a marine who did not say a word, only handed her a blanket and told her to breathe.\n      That marine was dead now. So was everyone else who had tried to save them.\n      El"
+     }
+    ]
+   }
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 2.4720766430255026,
+    "e2e_s": 2.702073486027075,
+    "decode_tok_s": 30.598554587519907,
+    "text": "/` are gated on `__GPU",
+    "prompt_tok_s": 967.6075403036457
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 8.594451898010448,
+    "e2e_s": 8.817477314994903,
+    "decode_tok_s": 31.544312377311467,
+    "text": "neled step whose shapes change per token",
+    "prompt_tok_s": 1018.5640810935816
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107872,
+    "prompt_tokens": 32826,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 30.760517934017116,
+    "e2e_s": 30.99492457701126,
+    "decode_tok_s": 30.010313475614193,
+    "text": "56 is\n`1d8",
+    "prompt_tok_s": 1067.1471810199505
+   }
+  ]
+ }
+}

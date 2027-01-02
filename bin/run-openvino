@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Launch OpenVINO GenAI's pipeline on Intel's OpenVINO IR of a model (scripts/b390-openvino/serve.py: an
+# OpenAI-compatible server over one pipeline, raw prompts, streamed pieces) in a private Python environment
+# (~/.local/share/openvino-notes/venv: OpenVINO, GenAI and Tokenizers 2027.0.0 nightlies of 2026-12-31, from Intel's
+# wheel index, as the Qwen4 model card asks). The server runs through a link named openvino-serve in that
+# environment's own bin (where Python finds its packages), so bin/engine-running lists it and bin/stop-engine can
+# read and signal it.
+# Environment overrides: MODEL (default: Intel's Qwen4-35B-A3B int4 in the store), PORT (default 8000), DRAFT (1: the
+# folder's MTP draft model; 0: none; DRAFT_TOKENS: the tokens it proposes a step, 1 by default), KV_GB (0, the default: one sequence at a time; a number: a continuous-batching
+# pipeline with a KV cache of that many GB), MAX_SEQS (4, with KV_GB), PREFIX (1: prefix caching on, with KV_GB).
+# Extra arguments go to serve.py.
+# Run one engine at a time: this refuses while an engine is running (engine-running). Ready is GET /health = 200.
+# Stop: one SIGTERM when idle, ~/local/bin/stop-engine (the server stops taking requests and lets those in flight
+# finish).
+set -euo pipefail
+
+MODEL="${MODEL:-$HOME/local/models/Qwen4-35B-A3B-int4-ov}"
+PORT="${PORT:-8000}"
+DRAFT="${DRAFT:-1}"
+KV_GB="${KV_GB:-0}"
+MAX_SEQS="${MAX_SEQS:-4}"
+PREFIX="${PREFIX:-0}"
+venv=$HOME/.local/share/openvino-notes/venv
+serve=$HOME/local/inference/scripts/b390-openvino/serve.py
+
+# One engine at a time on this GPU: refuse while one runs. set -e stops here if ~/local/bin/engine-running itself
+# cannot run, before anything is started.
+running=$("$HOME/local/bin/engine-running")
+if [[ -n "$running" ]]; then
+  echo "run-openvino: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+
+[ -x "$venv/bin/openvino-serve" ] || { echo "run-openvino: no $venv/bin/openvino-serve (python3 -m venv, pip install --pre the 2027.0.0 nightlies, a link named openvino-serve to its python3)" >&2; exit 1; }
+[ -f "$serve" ] || { echo "run-openvino: no server at $serve" >&2; exit 1; }
+[ -f "$MODEL/openvino_language_model.xml" ] || { echo "run-openvino: no OpenVINO IR at $MODEL" >&2; exit 1; }
+MODEL="$(readlink -f "$MODEL")"
+
+args=()
+if [ "$DRAFT" = 1 ]; then args+=(--draft --draft-tokens "${DRAFT_TOKENS:-1}"); fi
+if [ "$KV_GB" != 0 ]; then args+=(--kv-gb "$KV_GB" --max-seqs "$MAX_SEQS"); fi
+if [ "$PREFIX" = 1 ]; then args+=(--prefix-cache); fi
+
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (run-bline)
+exec "$venv/bin/openvino-serve" "$serve" "$MODEL" --host 127.0.0.1 --port "$PORT" "${args[@]}" "$@"

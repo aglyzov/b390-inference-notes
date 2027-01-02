@@ -1,0 +1,12 @@
+# lunatic-local's variants for scripts/measured-round/chain.sh: the launcher, the port, the name engine-running gives
+# the server (the binary's own name), the port's three golden prompts (its Qwen4 tests), and what goes before the
+# launcher.
+launcher run-lunatic
+port 8096
+engine lunatic-local
+golden ~/local/inference/scripts/b390-lunatic/prompts
+# its recipe for this card: Qwen4-35B-A3B UD-IQ4_XS, the context 131,072, the DFlash-2 file beside the model; then
+# without the drafter, and four slots (its "concurrent greedy decode" on Linux Vulkan)
+variant draft DRAFT=1
+variant plain DRAFT=0
+variant slots4 DRAFT=1 SLOTS=4

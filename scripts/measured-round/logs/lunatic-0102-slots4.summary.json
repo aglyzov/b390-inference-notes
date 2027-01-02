@@ -1,0 +1,196 @@
+{
+ "name": "lunatic-0102-slots4",
+ "base": "http://127.0.0.1:8096",
+ "model": "Qwen4-35B-A3B",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 115,
+    "counts": "usage",
+    "tokens_per_piece": 1.1130434782608696,
+    "first_s": 0.18669711297843605,
+    "e2e_s": 4.488416556996526,
+    "decode_tok_s": 29.52982051723493,
+    "text": "      The ship was called the Meridian. It was not a warship, but it had been built with war in mind. Its hull was long and narrow, its decks reinforced with steel ribs. The bridge sat high, with wide windows for visibility. The engine room was below, humming with a steady, mechanical pulse.\n      On the main deck, a crew of six moved with practiced ease. They were not soldiers, but they were not strangers to discipline either. Their captain, a woman in her fifties with sun-weathered skin and a calm voice, stood near the rail, watching the shore.\n      “"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 211,
+    "prompt_tokens": 62,
+    "completion_tokens": 64,
+    "pieces": 31,
+    "counts": "usage",
+    "tokens_per_piece": 2.064516129032258,
+    "first_s": 0.3998386920138728,
+    "e2e_s": 1.5080316009989474,
+    "decode_tok_s": 60.13220701466658,
+    "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 15\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 98,
+    "counts": "usage",
+    "tokens_per_piece": 1.3061224489795917,
+    "first_s": 0.3169428849942051,
+    "e2e_s": 4.393414438003674,
+    "decode_tok_s": 31.187431994923273,
+    "text": "\t\n📍 地点：上海十六铺码头\n📅 时间：2024年10月13日 清晨6:00\n📷 设备：iPhone 15 Pro Max\n🎨 后期：Lightroom + Snapseed\n📝 拍摄心得：\n清晨的码头有一种独特的美。\n没有游客的喧嚣，只有工作人员在忙碌。\n海鸥成了最活跃的\"居民\"，在晨光中自由飞翔。\n\t\n🌟 实用建议：\n1. 建议提前30分钟到达，光线最柔和\n2."
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "empty_streams": 0,
+    "tokens": 320,
+    "window_s": 8.288345282024238,
+    "aggregate_tok_s": 38.6084301644643,
+    "all_decoding_s": 2.3679403839923907,
+    "tokens_while_all_decode": 127.0,
+    "tok_s_while_all_decode": 53.63310700663658,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.5405682499986142,
+      "e2e_s": 8.829023315018276,
+      "decode_tok_s": 30.766092787307493,
+      "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make a blockade runner think twice. Its hull was painted the dull grey of a merchant vessel, its decks stacked with crates and barrels and sealed containers. Its crew moved with the easy confidence of men who had seen worse ports than this.\n      At the helm stood a woman in her late forties, tall and lean, with a face weathered by salt and sun. Her coat was old, her boots scuffed, her hair tied back with a strip of cloth. She did not look like a captain. She looked like someone who had simply refused to die until she became one.\n      Her name was Captain Elira Voss.\n      She had been born on a colony world that no longer existed. The records called it a “settling initiative.” The survivors called it a grave. When the colony fell, Elira was a child. She remembered smoke, running, and a ship that came too late. She remembered being pulled aboard by a marine who did not say a word, only handed her a blanket and told her to breathe.\n      That marine was dead now. So was everyone else who had tried to save them.\n      El"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 211,
+      "prompt_tokens": 62,
+      "completion_tokens": 64,
+      "pieces": 64,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.5406041890091728,
+      "e2e_s": 2.9464149140112568,
+      "decode_tok_s": 26.605399538725234,
+      "text": "def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    hi = 15\n    print(clamp(values, lo, hi))\n\nif __name__ == \"__main__\":\n    main()\n"
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "empty_streams": 0,
+    "tokens": 792,
+    "window_s": 13.953808427992044,
+    "aggregate_tok_s": 56.75869810647594,
+    "all_decoding_s": 1.2538160730327945,
+    "tokens_while_all_decode": 90.10909090909091,
+    "tok_s_while_all_decode": 71.86787029387048,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.6466290940006729,
+      "e2e_s": 14.59977193098166,
+      "decode_tok_s": 18.275632054484202,
+      "text": "      The ship was called the Meridian. It was not a warship, though it carried enough steel to make a blockade runner think twice. Its hull was painted the dull grey of a merchant vessel, its decks stacked with crates and barrels and sealed containers. Its crew moved with the easy confidence of men who had seen worse ports than this.\n      At the helm stood a woman in her late forties, tall and lean, with a face weathered by salt and sun. Her coat was old, her boots scuffed, her hair tied back with a strip of cloth. She did not look like a captain. She looked like someone who had simply refused to die until she became one.\n      Her name was Captain Elira Voss.\n      She had been born on a colony world that no longer existed. The records called it a “settling initiative.” The survivors called it a grave. When the colony fell, Elira was a child. She remembered smoke, running, and a ship that came too late. She remembered being pulled aboard by a marine who did not say a word, only handed her a blanket and told her to breathe.\n      That marine was dead now. So was everyone else who had tried to save them.\n      El"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 211,
+      "prompt_tokens": 62,
+      "completion_tokens": 24,
+      "pieces": 24,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.646254091989249,
+      "e2e_s": 1.9540496130066458,
+      "decode_tok_s": 18.3351099334879,
+      "text": "def main():\n    print(\"ok\")\n\nif __name__ == \"__main__\":\n    main()\n"
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 220,
+      "counts": "usage",
+      "tokens_per_piece": 1.1636363636363636,
+      "first_s": 0.6463354990119115,
+      "e2e_s": 14.598808656010078,
+      "decode_tok_s": 18.27654474829791,
+      "text": "\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点\n📅 日期：2024年1月\n\t\n📸 拍摄技巧：\n\t\n1️⃣ 利用清晨柔和的光线，避免强烈对比\n2️⃣ 使用三脚架保持画面稳定，捕捉细节\n3️⃣ 注意构图，利用码头线条引导视线\n4️⃣ 捕捉海鸥飞行的瞬间，增加画面动感\n\t\n🎨 后期处理：\n\t\n1️⃣ 调整色温，保持清晨的冷色调\n2️⃣ 增强对比度，突出主体\n3️⃣ 适度锐化，提升细节表现\n4️⃣ 添加暗角，引导视线聚焦主体\n\t\n📝 小贴士：\n\t\n1️⃣ 提前到达码头，抢占最佳拍摄位置\n2️⃣ 注意保暖，清晨海边温度较低\n3️⃣ 携带备用电池，低温环境下耗电快\n4️"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 256,
+      "counts": "usage",
+      "tokens_per_piece": 1.0,
+      "first_s": 0.6468619129736908,
+      "e2e_s": 14.60020513299969,
+      "decode_tok_s": 18.275376896103207,
+      "text": "      The ferry was a 1960s design, a double-ender with a shallow draft and a wheelhouse perched high above the cargo deck. It had carried cars, tractors, sacks of feed, and the occasional passenger for decades. The hull was steel, painted navy blue, with a white stripe along the rub rail. The name was still visible under the grime: MV Brannir.\n      The crew was small. Two men on deck, one in the engine room, and the captain, who preferred to stay in the wheelhouse unless something needed fixing. The captain was a quiet man, older than he looked, with a habit of chewing sunflower seeds while he steered. He had worked the route for years and knew the channel by heart.\n      The crossing usually took forty minutes. The sea was calm this morning, the kind of flat grey that made the horizon disappear. The ferry left the dock at 06:15, the engines rumbling low. The deckhands secured the last of the cargo, a trailer loaded with hay bales, and stepped back to watch the ropes slip free.\n      Halfway across, the captain noticed the water darkening ahead. At first he thought it was a shadow"
+     }
+    ]
+   }
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 2.390520379994996,
+    "e2e_s": 2.7425307249941397,
+    "decode_tok_s": 19.9489629711287,
+    "text": "/` are gated on `is_x",
+    "prompt_tok_s": 1000.6189531021723
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 8.291752935998375,
+    "e2e_s": 8.653971693012863,
+    "decode_tok_s": 19.381180341287855,
+    "text": "ne\n```\n\n</file>",
+    "prompt_tok_s": 1055.747809609087
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107873,
+    "prompt_tokens": 32826,
+    "completion_tokens": 8,
+    "pieces": 7,
+    "counts": "usage",
+    "tokens_per_piece": 1.1428571428571428,
+    "first_s": 30.150801345007494,
+    "e2e_s": 30.44176778200199,
+    "decode_tok_s": 24.159315612010396,
+    "text": "56 is\n`1d8",
+    "prompt_tok_s": 1088.72728205068
+   }
+  ]
+ }
+}

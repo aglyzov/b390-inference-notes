@@ -1,0 +1,21 @@
+=== 2027-01-02 02:19:18, lunatic-0102-slots4: http://127.0.0.1:8096, served as Qwen4-35B-A3B; on mains, battery 100 %; GPUActive 28.59 GiB, pool 0.00 GiB, MemAvailable 22.15 GiB
+02:19:18 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 115 pieces (usage) | first token   0.187 s | decode 29.5 tok/s | e2e 4.49 s | begins: '      The ship was called the Meridian. It was not a warship'
+  code     prompt     62 tok | gen  64 tok in 31 pieces (usage) | first token   0.400 s | decode 60.1 tok/s | e2e 1.51 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  cjk      prompt     39 tok | gen 128 tok in 98 pieces (usage) | first token   0.317 s | decode 31.2 tok/s | e2e 4.39 s | begins: '\t\n📍 地点：上海十六铺码头\n📅 时间：2024年10月13日 清晨6:00\n📷 设备：iPhone 15 Pro Ma'
+02:19:32 --- 2 streams at once, 256 tokens each: 38.6 tok/s aggregate over 8.29 s; 53.6 tok/s while all decode (127 tokens in 2.37 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.541 s | decode 30.8 tok/s | e2e 8.83 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok (usage) | first token   0.541 s | decode 26.6 tok/s | e2e 2.95 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+02:19:41 --- 4 streams at once, 256 tokens each: 56.8 tok/s aggregate over 13.95 s; 71.9 tok/s while all decode (90 tokens in 1.25 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.647 s | decode 18.3 tok/s | e2e 14.60 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  24 tok (usage) | first token   0.646 s | decode 18.3 tok/s | e2e 1.95 s | begins: 'def main():\n    print("ok")\n\nif __name__ == "__main__":\n    '
+  stream2  prompt     39 tok | gen 256 tok in 220 pieces (usage) | first token   0.646 s | decode 18.3 tok/s | e2e 14.60 s | begins: '\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点'
+  stream3  prompt     43 tok | gen 256 tok (usage) | first token   0.647 s | decode 18.3 tok/s | e2e 14.60 s | begins: '      The ferry was a 1960s design, a double-ender with a sh'
+02:19:55 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   2.391 s | prompt pass 1001 tok/s
+  8000     prompt   8754 tok | first token   8.292 s | prompt pass 1056 tok/s
+  32000    prompt  32826 tok | first token  30.151 s | prompt pass 1089 tok/s
+=== 2027-01-02 02:20:37; on mains, battery 100 %; GPUActive 28.60 GiB, pool 0.00 GiB, MemAvailable 21.89 GiB

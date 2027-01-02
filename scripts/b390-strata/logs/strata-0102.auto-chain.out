@@ -1,0 +1,32 @@
+Running as unit: run-p3069027-i7259837.scope; invocation ID: d4496882a94842bf9e5967cef3b7b64f
+=== 2027-01-02 00:46:17, strata-0102: run-strata (), port 8095, variants auto; on mains, battery 100%
+=== 2027-01-02 00:46:17, strata-0102.auto: on mains, battery 100%; before the start GPUActive 1.53 GiB, pool 0.01 GiB, MemAvailable 49.76 GiB
+ready after 33 s: GPUActive 24.22 GiB, pool 0.00 GiB, MemAvailable 27.02 GiB; the engine's processes keep 22.64 GiB resident on the GPU
+5 s idle: GPUActive 24.22 GiB, pool 0.00 GiB, MemAvailable 27.00 GiB; resident 22.64 GiB
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/b390-strata/../measured-round/round.py", line 284, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/smart/local/inference/scripts/b390-strata/../measured-round/round.py", line 280, in main
+    run(args.name, args)
+    ~~~^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/b390-strata/../measured-round/round.py", line 182, in run
+    f'{a["tok_s_while_all_decode"]:.1f} tok/s while all decode ({a["tokens_while_all_decode"]:.0f} tokens in {a["all_decoding_s"]:.2f} s)'))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__
+after the round GPUActive 24.26 GiB, pool 0.03 GiB, MemAvailable 26.89 GiB; resident 22.70 GiB
+the server's /metrics: /home/smart/local/inference/scripts/b390-strata/logs/strata-0102.auto.metrics.json (9088 bytes)
+--- the server's lines on memory, the plan and the drafter ---
+7:ready: http://127.0.0.1:8095/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, images on)
+strata-serve (pid 3069057) gone 3 s after one SIGTERM at 00:48:25; kernel fault lines since: 0; the pool holds 22.7 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 5 s by the clock
+the server's last lines:
+[strata] answering: 244 of max 256 tokens, 12.1 tok/s, 43 s
+[strata] done: 256 tokens in 44 s (12.1 tok/s) (length, cancel=False) [request 3ab4c8a7daf5, 2027-01-02 00:48:22]
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped
+after the stop GPUActive 1.51 GiB, pool 22.75 GiB, MemAvailable 27.24 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-02 00:48:31, on mains, battery 100%
+chain exit 0

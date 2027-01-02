@@ -1,0 +1,21 @@
+=== 2027-01-01 23:29:47, ornith-0101-plain: http://127.0.0.1:8000, served as ornith-1.5-35b-a3b; on mains, battery 100 %; GPUActive 24.81 GiB, pool 0.00 GiB, MemAvailable 21.51 GiB
+23:29:47 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok (usage) | first token   0.189 s | decode 35.1 tok/s | e2e 3.81 s | begins: 'The morning sun crept over the rooftops, warming the stone. '
+  code     prompt     62 tok | gen 128 tok (usage) | first token   0.239 s | decode 35.6 tok/s | e2e 3.81 s | begins: 'print(clamp([1,2,3,4,5], 2, 4))\nprint(clamp([1,2,3,4,5], 0, '
+  cjk      prompt     39 tok | gen 128 tok in 126 pieces (usage) | first token   0.197 s | decode 35.7 tok/s | e2e 3.76 s | begins: '我坐在长椅上，看着远处海平线上那艘熟悉的船缓缓驶来。🚢\n它来了，带着我所有的思念。\n我站起身，拍了拍裤子上的褶皱，整理了'
+23:30:02 --- 2 streams at once, 256 tokens each: 55.7 tok/s aggregate over 9.20 s; 56.5 tok/s while all decode (510 tokens in 9.03 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.360 s | decode 27.7 tok/s | e2e 9.56 s | begins: 'The morning sun crept over the rooftops, warming the stone. '
+  stream1  prompt     62 tok | gen 256 tok (usage) | first token   0.525 s | decode 28.2 tok/s | e2e 9.56 s | begins: 'print(clamp([1,2,3,4,5], 2, 4))\nprint(clamp([1,2,3,4,5], 0, '
+23:30:11 --- 4 streams at once, 256 tokens each: 85.8 tok/s aggregate over 11.93 s; 86.5 tok/s while all decode (1018 tokens in 11.76 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.816 s | decode 21.7 tok/s | e2e 12.58 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  stream1  prompt     62 tok | gen 256 tok (usage) | first token   0.653 s | decode 21.4 tok/s | e2e 12.58 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  stream2  prompt     39 tok | gen 256 tok (usage) | first token   0.816 s | decode 21.7 tok/s | e2e 12.58 s | begins: '我坐在长椅上，看着远处海平线上那抹淡淡的灰蓝，心里却想着昨天那个问题。\n"你愿意和我在一起吗？"\n我低头看着手里的咖啡，'
+  stream3  prompt     43 tok | gen 256 tok (usage) | first token   0.817 s | decode 21.7 tok/s | e2e 12.58 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+23:30:24 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the text's beginning again (overlapping), the cache flushed before each)
+  2000     prompt   2392 tok | first token   2.065 s | prompt pass 1158 tok/s
+  8000     prompt   8754 tok | first token   4.560 s | prompt pass 1920 tok/s
+  32000    prompt  32768 tok | first token  16.344 s | prompt pass 2005 tok/s
+=== 2027-01-01 23:30:47; on mains, battery 100 %; GPUActive 25.41 GiB, pool 0.01 GiB, MemAvailable 20.87 GiB

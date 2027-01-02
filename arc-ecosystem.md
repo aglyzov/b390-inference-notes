@@ -2,7 +2,8 @@
 
 Read on 2027-01-01 between 18:10 and 18:50. The lab (`https://github.com/supernovae/intel-arc-inference-lab`) links
 35 repositories, an agent skill and Intel's documentation; all of it was read, each README and the sources behind the
-figures that concern this card. Nothing was run on the GPU. One thing was installed: the skill, into OpenCode.
+figures that concern this card. Nothing was run on the GPU. One thing was installed: the skill, into OpenCode. (Later
+the same day, on the user's word, Sybil's recipe was built, installed in a container and run: `engines.md`.)
 
 ## The lab
 
@@ -143,6 +144,11 @@ Three of their findings match this repository's: a forced stop during a long pre
 requests finish before a stop; a long cold prefill starves the other requests (about one decode step a 4,096-token
 chunk); the driver's XPU allocations "are not reflected in the container's cgroup memory", so they sampled
 `drm-resident-gtt` over the container's processes.
+
+**Run here on 2027-01-01, on the user's word:** the recipe built as pinned, started on this machine and measured. One
+stream 34.3–55.4 tok/s with the draft (35 plain), four streams 90–102 tok/s aggregate (86 plain), the prompt pass
+1,886–2,075 tok/s at 32K tokens; level with their record. It holds 24 GiB for a 19.8 GB pack and was the first engine to
+serve four streams on this card (`engines.md`, "Sybil Solutions' SGLang XPU recipe"; `benchmarks.md`, its section).
 
 ### xe-serve: a laptop iGPU guide
 
@@ -301,12 +307,14 @@ or Arrow Lake iGPU/NPU)" to `cascadia`, which is in `engines.md`.
 ## Not done
 
 Nothing installed but the skill; nothing run on the GPU; `intel/gpu-ai-skills`, X-Forge and `unitrace` not installed;
-xe-serve's receipts on this card not reproduced here (its code is read in `engines.md`; nothing of it was run); this
+xe-serve's receipts on this card not reproduced here (its code is read in `engines.md`; nothing of it was run; Sybil's
+recipe was, later the same day: `engines.md`); this
 machine's bandwidth and memory speed not measured; the B70 projects not read beyond their READMEs; the 27 TensorFold
 and six Tessera pull requests the lab links, not opened.
 
 Evidence: the lab cloned to `/tmp/opencode/arc-lab` (`701261e`); the 35 READMEs, the metadata (`meta.json`), Sybil's
 recipe, Dockerfile and hill-climb notes, xe-serve's guide and `src/l0_runtime.cpp`, Intel's spec page and the vLLM page
 under `/tmp/opencode/arc-lab-links/`; xe-serve cloned to `/tmp/opencode/xe-serve` and Tessera to
-`/tmp/opencode/tessera` (depth 1 each). `/tmp` is a tmpfs here, so none of this is durable. The skill's copy in
+`/tmp/opencode/tessera` (depth 1 each). `/tmp` is a tmpfs here, so none of this was durable, and all of it went with
+`/tmp/opencode` on 2027-01-02 (`models.md`, "The cleanup of 2027-01-02"). The skill's copy in
 `~/.config/opencode/skills/` is.

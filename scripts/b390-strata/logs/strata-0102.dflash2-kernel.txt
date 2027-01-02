@@ -1,0 +1,105 @@
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: 
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] SIGID=107 (-EINVAL) Tile0: GT0: PAGEFAULT: Unsuccessful response
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine memory CAT error [18]: class=ccs, logical_mask: 0x1, guc_id=84
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Engine reset: engine_class=ccs, logical_mask: 0x1, guc_id=84, state=0x249
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Tile0: GT0: Timedout job: seqno=4294967174, lrc_seqno=4294967174, guc_id=84, flags=0x8 in strata-inkling [3105261]
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Xe device coredump has been created
+2027-01-02T01:12:06+03:00 thinkpad kernel: xe 0000:00:02.0: [drm] Check your /sys/class/drm/card1/device/devcoredump/data

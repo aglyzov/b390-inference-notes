@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Launch Strata's server on the run config the Terminal's installer wrote for Inkling-2-Mini SQ-20 (engines.md, the
+# Strata section): `strata serve` of the Terminal (Niko1221/Strata 0.2.49, Control 0.1.101), with the engine package
+# its signed feed gives this card for that model (strata-inkling 0.1.101 linux-x86_64-sycl: oneAPI 2026.2.1, JIT from
+# SPIR-V), on Strata's own .strata pack read where it is, the DFlash 2 drafter beside it. PROFILE names another run
+# config: the Qwen4-35B-A3B one (strata-qwen4-35b-a3b-ud-q4_k_xl.json), whose engine 0.1.84 stops at the load today.
+# The server runs through a link named strata-serve to the Terminal's private Python, so bin/engine-running lists it
+# and bin/stop-engine can read its GPU counters and stop it. The Terminal's entry script seals its runtime off the
+# user's site-packages only when it picks that Python itself, so this does it here.
+# Environment overrides: PROFILE (the run config), PORT (default 8095; 8080 is taken on this machine),
+# STRATA_UMA_HEADROOM_GIB (default 10: what the engine leaves the host when it sizes its expert cache from MemAvailable
+# plus the driver's pool; Strata's own default is 6), STRATA_PREFILL_MMQ (default 0: its int8 matrix prefill crashed
+# the compiler on this die, Strata's issue 8448; 1 tries it). Extra arguments go to `strata serve`.
+# Run one engine at a time: this refuses while an engine is running (engine-running).
+# Ready is GET /health = 200.
+# Stop: one SIGTERM when idle, ~/local/bin/stop-engine (the server tells the engine to quit, waits, exits).
+set -euo pipefail
+
+PROFILE="${PROFILE:-$HOME/.local/share/strata/install/strata-inkling-2-mini-sq-20.json}"
+PORT="${PORT:-8095}"
+link="$HOME/.cache/strata-serve"
+
+# One engine at a time on this GPU: refuse while one runs. set -e stops here if ~/local/bin/engine-running itself
+# cannot run, before anything is started.
+running=$("$HOME/local/bin/engine-running")
+if [[ -n "$running" ]]; then
+  echo "run-strata: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+
+[ -f "$PROFILE" ] || { echo "run-strata: no run config at $PROFILE (strata install --no-start writes one)" >&2; exit 1; }
+[ -x "$HOME/.local/bin/strata" ] || { echo "run-strata: no Terminal at ~/.local/bin/strata (its install.sh)" >&2; exit 1; }
+ln -sfn "$HOME/.local/share/strata/terminal/current/python/bin/python3" "$link"
+export PYTHONNOUSERSITE=1 STRATA_PYTHON="$link"
+export STRATA_UMA_HEADROOM_GIB="${STRATA_UMA_HEADROOM_GIB:-10}" STRATA_PREFILL_MMQ="${STRATA_PREFILL_MMQ:-0}"
+unset PYTHONHOME PYTHONPATH
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (run-bline)
+exec "$HOME/.local/bin/strata" serve --profile "$PROFILE" --host 127.0.0.1 --port "$PORT" "$@"

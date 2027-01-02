@@ -27,8 +27,10 @@ stay true by being checked against it again. [README.md](README.md) indexes them
 ## Scripts
 
 - The launchers and tools are in `bin/`, and `~/local/bin` holds a link to each. Edit them here.
-- After a change to a launcher: `bash -n`, then a refusal test with a copy of `sleep` named like an engine, never
-  with a real engine. The chains under `scripts/` start and stop engines by themselves.
+- After a change to a launcher: `bash -n`, then a refusal test with `bin/refusal-test` (a copy of `sleep` named
+  like an engine, never a real engine; it runs no launcher unless `engine-running` lists the fake), never a loop typed
+  by hand: one started three engines at once on 2027-01-02 (`memory.md`). The chains under `scripts/` start and stop
+  engines by themselves.
 - New run output lands under `scripts/*/logs`, `compare`, `bench-runs` and `ctest`; `.gitignore` keeps the raw
   dumps out and the reports in. Do not force-add.
 

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# The refusal test of every launcher, done the safe way. A copy of sleep named like an engine is started; the lock
+# (engine-running) must list that very process before any launcher is run; then each launcher is started with its
+# output to a file and must refuse within 5 s with "another engine is running". A launcher that is still running
+# then has started a real engine: it is reported and left alone (stop-engine stops it by its rule), never killed.
+# Why a script: on 2027-01-02 the same test done by hand ran real launchers while the lock did not list the fake,
+# and three engines started at once on this GPU.
+#   refusal-test COMM [PRINTED]   COMM: the engine's name as the kernel keeps it (the fake's name);
+#                                 PRINTED: the name the lock prints for it, when it differs (xenithium-serve,
+#                                 xenithium-server)
+# Exit 0 when the lock lists the fake and every launcher refuses, 1 otherwise. Nothing here touches the GPU.
+set -u
+helper=$HOME/local/bin/engine-running
+comm_name=${1:?the name the kernel keeps for the engine, e.g. lunatic-local}
+printed=${2:-$comm_name}
+[ -z "$("$helper")" ] || { echo "refusal-test: an engine is running ($("$helper")): not now" >&2; exit 1; }
+d=$(mktemp -d /tmp/opencode/refusal.XXXXXX); trap 'rm -rf "$d"' EXIT
+cp /usr/bin/sleep "$d/$comm_name"
+"$d/$comm_name" 120 & fake=$!
+sleep 0.5
+listed=$("$helper")
+case $listed in
+  *"$printed, pid $fake"*) echo "the lock lists the fake: $listed" ;;
+  *) echo "refusal-test: the lock does not list the fake as '$printed, pid $fake' (it says: [$listed]): no launcher is run" >&2
+     kill $fake 2>/dev/null; wait $fake 2>/dev/null; exit 1 ;;
+esac
+rc=0
+for launcher in "$HOME"/local/bin/run-*; do
+  l=$(basename "$launcher")
+  "$launcher" > "$d/$l.out" 2>&1 & pid=$!
+  for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "STARTED: $l did not refuse: a real engine is loading or serving; ~/local/bin/stop-engine stops it by its rule"; rc=1
+  elif grep -q 'another engine is running' "$d/$l.out"; then
+    echo "refuses: $l"
+  else
+    echo "UNEXPECTED: $l: $(head -1 "$d/$l.out" | cut -c1-120)"; rc=1
+  fi
+done
+kill $fake 2>/dev/null; wait $fake 2>/dev/null
+exit $rc

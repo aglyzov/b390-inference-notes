@@ -1,0 +1,123 @@
+Running as unit: run-p2966725-i7186324.scope; invocation ID: da98703ef57e4f27baeecbf69ba51396
+=== 2027-01-01 23:25:42, ornith-0101: run-sglang (the image abbe63e86ab7), port 8000, variants mtp plain; on mains, battery 100%
+end:   MemAvailable 32.56 GiB, GPUReclaim 17.29 GiB (freed 29440 MiB)
+end:   MemAvailable 32.49 GiB, GPUReclaim 17.29 GiB (freed 29440 MiB)
+end:   MemAvailable 32.68 GiB, GPUReclaim 17.29 GiB (freed 29440 MiB)
+=== 2027-01-01 23:26:17, ornith-0101.mtp: on mains, battery 100%; before the start GPUActive 1.53 GiB, pool 17.29 GiB, MemAvailable 32.68 GiB
+ready after 66 s: GPUActive 25.90 GiB, pool 0.00 GiB, MemAvailable 20.34 GiB; the engine's processes keep 24.31 GiB resident on the GPU
+--- the server's lines on memory, the pool and the draft ---
+680:[2027-01-01 23:26:36] Load weight begin. avail mem=58.05 GB
+681:[2027-01-01 23:26:36] exl3xpu: /models: 31747 EXL3 linears, by bits {4: 31746, 6: 1}, 776 in the MTP head
+685:Multi-thread loading shards:   0% Completed | 0/3 [00:00<?, ?it/s][2027-01-01 23:26:49] exl3xpu: expert store: 0 device slots x 1588224 B (0.00 GB)
+729:[2027-01-01 23:27:06] Load weight end. elapsed=30.17 s, type=Qwen3_5MoeForConditionalGeneration, quant=exl3, bits=4.0, avail mem=55.10 GB, mem usage=2.95 GB.
+733:[2027-01-01 23:27:07] Load weight begin. avail mem=55.06 GB
+734:[2027-01-01 23:27:07] exl3xpu: /models: 31747 EXL3 linears, by bits {4: 31746, 6: 1}, 776 in the MTP head
+740:[2027-01-01 23:27:13] Load weight end. elapsed=5.81 s, type=Qwen3_5ForCausalLMMTP, quant=exl3, bits=4.0, avail mem=55.04 GB, mem usage=0.02 GB.
+742:[2027-01-01 23:27:13] Mamba Cache is allocated. max_mamba_cache_size: 40, conv_state size: 0.06GB, ssm_state size: 1.20GB intermediate_ssm_state_cache size: 0.29GB intermediate_conv_window_cache size: 0.01GB 
+743:[2027-01-01 23:27:14] KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 262144, K size: 1.25 GB, V size: 1.25 GB
+744:[2027-01-01 23:27:14] Memory pool end. avail mem=50.98 GB
+745:[2027-01-01 23:27:14] KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 262144, K size: 0.13 GB, V size: 0.13 GB
+746:[2027-01-01 23:27:14] Memory pool end. avail mem=50.73 GB
+747:[2027-01-01 23:27:14] exl3xpu: MTP draft proposes from the pruned head (256 vocab blocks)
+755:[2027-01-01 23:27:14] Capture target verify XPU graph begin. backend=full, num_tokens_per_req=2, bs=[1, 2, 4], avail mem=50.72 GB
+758:[2027-01-01 23:27:16] Capture target verify XPU graph end. elapsed=1.72 s, mem usage=-0.02 GB, avail mem=50.74 GB.
+760:[2027-01-01 23:27:16] Capture draft extend CUDA graph begin. backend=full, num_tokens_per_req=2, bs=[1, 2, 4], avail mem=50.74 GB
+5 s idle: GPUActive 25.89 GiB, pool 0.00 GiB, MemAvailable 20.31 GiB; resident 24.31 GiB
+=== 2027-01-01 23:27:29, ornith-0101-mtp: http://127.0.0.1:8000, served as ornith-1.5-35b-a3b; on mains, battery 100 %; GPUActive 25.89 GiB, pool 0.00 GiB, MemAvailable 20.29 GiB
+23:27:29 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 86 pieces (usage) | first token   0.190 s | decode 47.2 tok/s | e2e 2.88 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  code     prompt     62 tok | gen 128 tok in 72 pieces (usage) | first token   0.236 s | decode 55.4 tok/s | e2e 2.53 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  cjk      prompt     39 tok | gen 128 tok in 110 pieces (usage) | first token   0.180 s | decode 36.5 tok/s | e2e 3.65 s | begins: '我坐在长椅上，看着远处海平线上那抹淡淡的灰蓝，心里却想着昨天那个电话。\n"你妈住院了，情况不太好。"\n我放下手中的咖啡，'
+23:27:41 --- 2 streams at once, 256 tokens each: 72.5 tok/s aggregate over 7.06 s; 75.9 tok/s while all decode (478 tokens in 6.30 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 160 pieces (usage) | first token   0.362 s | decode 36.1 tok/s | e2e 7.42 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  stream1  prompt     62 tok | gen 256 tok in 140 pieces (usage) | first token   0.456 s | decode 40.5 tok/s | e2e 6.76 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+23:27:49 --- 4 streams at once, 256 tokens each: 90.2 tok/s aggregate over 11.36 s; 99.5 tok/s while all decode (873 tokens in 8.78 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 159 pieces (usage) | first token   0.730 s | decode 25.3 tok/s | e2e 10.82 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  stream1  prompt     62 tok | gen 256 tok in 138 pieces (usage) | first token   0.730 s | decode 29.1 tok/s | e2e 9.51 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  stream2  prompt     39 tok | gen 256 tok in 196 pieces (usage) | first token   0.730 s | decode 22.6 tok/s | e2e 12.00 s | begins: '我坐在长椅上，看着远处海平线上那艘缓缓驶来的渡轮，心里却想着另一件事。\n我今年35岁，已经结婚十年。\n这十年里，我做过很'
+  stream3  prompt     43 tok | gen 256 tok in 158 pieces (usage) | first token   0.646 s | decode 25.2 tok/s | e2e 10.78 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+23:28:01 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the text's beginning again (overlapping), the cache flushed before each)
+  2000     prompt   2392 tok | first token   1.598 s | prompt pass 1497 tok/s
+  8000     prompt   8754 tok | first token   4.219 s | prompt pass 2075 tok/s
+  32000    prompt  32768 tok | first token  17.371 s | prompt pass 1886 tok/s
+=== 2027-01-01 23:28:25; on mains, battery 100 %; GPUActive 26.50 GiB, pool 0.00 GiB, MemAvailable 19.62 GiB
+after the round GPUActive 26.50 GiB, pool 0.00 GiB, MemAvailable 19.63 GiB; resident 24.91 GiB
+--- the server's own lines for each step of the round (medians; the least and the most in brackets) ---
+  23:27:29  the golden prompts, one stream (greedy, 128 tokens)
+      decode 36 [4..55] tok/s in 7 lines, accept len 1.38; prefill 16 [0..136] tok/s in 5 lines
+  23:27:41  2 streams at once, 256 tokens each: 72.5 tok/s aggregate over 7.06 s; 75.9 tok/s while all decode (478 tokens in 6.30 s)
+      decode 76 [38..77] tok/s in 3 lines, accept len 1.74; prefill 333 [9..658] tok/s in 2 lines
+  23:27:49  4 streams at once, 256 tokens each: 90.2 tok/s aggregate over 11.36 s; 99.5 tok/s while all decode (873 tokens in 8.78 s)
+      decode 93 [66..104] tok/s in 5 lines, accept len 1.63; prefill 872 [6..1738] tok/s in 2 lines
+  23:28:01  the prompt pass, one stream (the first token's delay; the server's count of the prompt; the text's beginning again (overlapping), the cache flushed be
+      decode none tok/s in 0 lines, accept len none; prefill 1868 [186..89502] tok/s in 12 lines
+sglang-serve (pid 2968253) gone 3 s after one SIGTERM at 23:28:27; kernel fault lines since: 0; the pool holds 9.0 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 5 s by the clock; the container now: gone (--rm)
+the server's last lines:
+[2027-01-01 23:28:29] INFO:     Waiting for application shutdown.
+[2027-01-01 23:28:29] INFO:     Application shutdown complete.
+[2027-01-01 23:28:29] INFO:     Finished server process [2]
+[2027-01-01 23:28:29] kill_process_tree called: parent_pid=2, include_parent=False, pid=2
+after the stop GPUActive 1.53 GiB, pool 8.99 GiB, MemAvailable 40.99 GiB
+kernel GPU fault lines since the start: 0
+end:   MemAvailable 50.00 GiB, GPUReclaim 0.00 GiB (freed 38144 MiB)
+=== 2027-01-01 23:28:48, ornith-0101.plain: on mains, battery 100%; before the start GPUActive 1.53 GiB, pool 0.00 GiB, MemAvailable 50.00 GiB
+ready after 53 s: GPUActive 24.80 GiB, pool 0.00 GiB, MemAvailable 21.55 GiB; the engine's processes keep 23.22 GiB resident on the GPU
+--- the server's lines on memory, the pool and the draft ---
+680:[2027-01-01 23:29:05] Load weight begin. avail mem=58.05 GB
+681:[2027-01-01 23:29:06] exl3xpu: /models: 31747 EXL3 linears, by bits {4: 31746, 6: 1}, 776 in the MTP head
+685:Multi-thread loading shards:   0% Completed | 0/3 [00:00<?, ?it/s][2027-01-01 23:29:15] exl3xpu: expert store: 0 device slots x 1588224 B (0.00 GB)
+729:[2027-01-01 23:29:29] Load weight end. elapsed=23.66 s, type=Qwen3_5MoeForConditionalGeneration, quant=exl3, bits=4.0, avail mem=55.10 GB, mem usage=2.95 GB.
+731:[2027-01-01 23:29:30] Mamba Cache is allocated. max_mamba_cache_size: 40, conv_state size: 0.06GB, ssm_state size: 1.20GB 
+732:[2027-01-01 23:29:31] KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 262144, K size: 1.25 GB, V size: 1.25 GB
+733:[2027-01-01 23:29:31] Memory pool end. avail mem=51.30 GB
+738:[2027-01-01 23:29:31] Capture target decode XPU graph begin. backend=full, num_tokens_per_req=1, bs=[1, 2, 4], avail mem=51.29 GB
+740:[2027-01-01 23:29:35] Capture target decode XPU graph end. elapsed=3.89 s, mem usage=-0.03 GB, avail mem=51.32 GB.
+741:[2027-01-01 23:29:35] max_total_num_tokens=262144, chunked_prefill_size=4096, max_prefill_tokens=4096, max_running_requests=4, context_len=262144, available_gpu_mem=51.32 GB
+758:[2027-01-01 23:29:39] The server is fired up and ready to roll!
+5 s idle: GPUActive 24.81 GiB, pool 0.00 GiB, MemAvailable 21.53 GiB; resident 23.22 GiB
+=== 2027-01-01 23:29:47, ornith-0101-plain: http://127.0.0.1:8000, served as ornith-1.5-35b-a3b; on mains, battery 100 %; GPUActive 24.81 GiB, pool 0.00 GiB, MemAvailable 21.51 GiB
+23:29:47 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok (usage) | first token   0.189 s | decode 35.1 tok/s | e2e 3.81 s | begins: 'The morning sun crept over the rooftops, warming the stone. '
+  code     prompt     62 tok | gen 128 tok (usage) | first token   0.239 s | decode 35.6 tok/s | e2e 3.81 s | begins: 'print(clamp([1,2,3,4,5], 2, 4))\nprint(clamp([1,2,3,4,5], 0, '
+  cjk      prompt     39 tok | gen 128 tok in 126 pieces (usage) | first token   0.197 s | decode 35.7 tok/s | e2e 3.76 s | begins: '我坐在长椅上，看着远处海平线上那艘熟悉的船缓缓驶来。🚢\n它来了，带着我所有的思念。\n我站起身，拍了拍裤子上的褶皱，整理了'
+23:30:02 --- 2 streams at once, 256 tokens each: 55.7 tok/s aggregate over 9.20 s; 56.5 tok/s while all decode (510 tokens in 9.03 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.360 s | decode 27.7 tok/s | e2e 9.56 s | begins: 'The morning sun crept over the rooftops, warming the stone. '
+  stream1  prompt     62 tok | gen 256 tok (usage) | first token   0.525 s | decode 28.2 tok/s | e2e 9.56 s | begins: 'print(clamp([1,2,3,4,5], 2, 4))\nprint(clamp([1,2,3,4,5], 0, '
+23:30:11 --- 4 streams at once, 256 tokens each: 85.8 tok/s aggregate over 11.93 s; 86.5 tok/s while all decode (1018 tokens in 11.76 s)
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.816 s | decode 21.7 tok/s | e2e 12.58 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+  stream1  prompt     62 tok | gen 256 tok (usage) | first token   0.653 s | decode 21.4 tok/s | e2e 12.58 s | begins: 'print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4,'
+  stream2  prompt     39 tok | gen 256 tok (usage) | first token   0.816 s | decode 21.7 tok/s | e2e 12.58 s | begins: '我坐在长椅上，看着远处海平线上那抹淡淡的灰蓝，心里却想着昨天那个问题。\n"你愿意和我在一起吗？"\n我低头看着手里的咖啡，'
+  stream3  prompt     43 tok | gen 256 tok (usage) | first token   0.817 s | decode 21.7 tok/s | e2e 12.58 s | begins: 'The morning sun crept over the rooftops, and the harbour cam'
+23:30:24 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the text's beginning again (overlapping), the cache flushed before each)
+  2000     prompt   2392 tok | first token   2.065 s | prompt pass 1158 tok/s
+  8000     prompt   8754 tok | first token   4.560 s | prompt pass 1920 tok/s
+  32000    prompt  32768 tok | first token  16.344 s | prompt pass 2005 tok/s
+=== 2027-01-01 23:30:47; on mains, battery 100 %; GPUActive 25.41 GiB, pool 0.01 GiB, MemAvailable 20.87 GiB
+after the round GPUActive 25.41 GiB, pool 0.01 GiB, MemAvailable 20.88 GiB; resident 23.82 GiB
+--- the server's own lines for each step of the round (medians; the least and the most in brackets) ---
+  23:29:47  the golden prompts, one stream (greedy, 128 tokens)
+      decode 35 [3..39] tok/s in 10 lines, accept len none; prefill 10 [1..117] tok/s in 4 lines
+  23:30:02  2 streams at once, 256 tokens each: 55.7 tok/s aggregate over 9.20 s; 56.5 tok/s while all decode (510 tokens in 9.03 s)
+      decode 57 [27..57] tok/s in 5 lines, accept len none; prefill 192 [9..376] tok/s in 2 lines
+  23:30:11  4 streams at once, 256 tokens each: 85.8 tok/s aggregate over 11.93 s; 86.5 tok/s while all decode (1018 tokens in 11.76 s)
+      decode 86 [51..91] tok/s in 7 lines, accept len none; prefill 387 [6..767] tok/s in 2 lines
+  23:30:24  the prompt pass, one stream (the first token's delay; the server's count of the prompt; the text's beginning again (overlapping), the cache flushed be
+      decode none tok/s in 0 lines, accept len none; prefill 1934 [173..126181] tok/s in 12 lines
+sglang-serve (pid 2994763) gone 4 s after one SIGTERM at 23:30:50; kernel fault lines since: 0; the pool holds 8.3 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 6 s by the clock; the container now: gone (--rm)
+the server's last lines:
+[2027-01-01 23:30:52] INFO:     Waiting for application shutdown.
+[2027-01-01 23:30:52] INFO:     Application shutdown complete.
+[2027-01-01 23:30:52] INFO:     Finished server process [2]
+[2027-01-01 23:30:52] kill_process_tree called: parent_pid=2, include_parent=False, pid=2
+after the stop GPUActive 1.53 GiB, pool 8.28 GiB, MemAvailable 41.69 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-01 23:30:57, on mains, battery 100%
+chain exit 0

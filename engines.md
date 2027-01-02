@@ -1,12 +1,18 @@
 # Engines, launchers, and source findings
 
-Last updated: 2027-01-01.
+Last updated: 2027-01-02.
 
 > **2026-12-28: xpu-serve, inferzero and XeMaya were removed** at the user's request, with their sources, installs,
 > caches, launchers and the models only they read (every GGUF). Only the port (intel-arc-inference-server) and B-Line
-> are installed. Their sections below are kept as history; nothing in them can be run, and their scripts, prompts
+> are installed; SGLang by Sybil's recipe was too, in a container, from 2027-01-01 to 2027-01-02 (below). Their
+> sections below are kept as history; nothing in them can be run, and their scripts, prompts
 > and logs (`scripts/q6/`, `scripts/inferzero/`, `gemma4_*.sh`, `gguf_header.py`, `prompts/`) were removed the same
 > day. The xpu-serve note on stopping an engine ("Stopping the server") still applies as a lesson.
+
+> **2027-01-02 12:33–12:39: the five engines evaluated below are gone**, at the user's request: their packs, their
+> installs and images, their caches, and `/tmp/opencode` with the clones the Evidence lines name (`models.md`, "The
+> cleanup of 2027-01-02"). Their launchers in `bin/` and their scripts under `scripts/` stay as the record of how each
+> was built and run, and run nothing. Their five sections are history.
 
 ## xpu-serve (fast path; removed 2026-12-28, history)
 
@@ -947,7 +953,7 @@ says so in its first line. What it held is in `memory.md`.
 
 ## Engines evaluated and not installed
 
-### labscommunity/cascadia (inspected 2027-01-01)
+### labscommunity/cascadia (inspected 2027-01-01; run 2027-01-02; removed 2027-01-02, history)
 
 A Rust workspace (Apache-2.0) that spreads one LLM over several Intel machines: the model is cut into pipeline
 stages, each stage runs on its own host, the activations pass over TCP, and one OpenAI-compatible API serves it. Eight
@@ -962,7 +968,7 @@ from 10 authors (994, 561 and 519 the first three), 247 of them by 2026-12-24 th
 2,397 test functions, 41,713 lines of Python exporters and 14,580 of Markdown. By the GitHub API (read 2027-01-01
 about 18:00): 60 stars, 2 forks, 41 open items, 18 issues and 23 pull requests; the issues are RFCs and enhancements
 opened May to August, one bug report (#149, "chat failure") and one iGPU finding (#165). The Linux bundle of `v0.2.7`
-has been downloaded 15 times, that of `v0.2.6` 114. Not installed, and nothing of it run on the GPU.
+has been downloaded 15 times, that of `v0.2.6` 114. Run on 2027-01-02: the end of this section.
 
 **XMX, read in the code (2027-01-01).** cascadia has no kernel of its own on the GPU. Through OpenVINO it is the
 plugin's: `libopenvino_intel_gpu_plugin.so` of the bundle (39,155,896 B) keeps its kernel text compressed, and what its
@@ -1083,6 +1089,122 @@ decode to it.
 Evidence: clone at `/tmp/opencode/cascadia` (`a473621`, 2026-12-24), the bundle under `/tmp/opencode/cascadia-bundle/`,
 and the logs `/tmp/opencode/cascadia-{build,build-debug,test,test-e2e,stub,mock,mock-run,doctor-bundle}.log`. `/tmp` is
 a tmpfs here, so none of this is durable.
+
+**Run here (2027-01-02, on the user's word):**
+
+- **The bundle:** `cascadia-0.2.7-linux-x86_64.tar.gz` as this afternoon's reading unpacked it (tmpfs), copied to
+  `~/.local/share/cascadia/0.2.7/` (322 MB: the binary, `lib/` with OpenVINO 2026.4.1 and GenAI 2026.4.1.0 beside it):
+  no installer, no root. The libraries load from `lib/` beside the binary, so the launcher starts it from that
+  directory.
+- **The model:** Intel's `OpenVINO/Qwen3.8-27B-int4-ov` at `52254644` (modified 2026-12-21): 26 files, 15.97 GB (the
+  language model 13.93 GB, the MTP model 0.26, the text embeddings 1.27, the vision merger 0.46); the whole-model int4
+  IR its README's B390 figures were taken on; fetched 02:44–02:57, 26 of 26 by the Hub's hashes (`models.md`).
+- **The launcher:** `~/local/bin/run-cascadia` (`bin/run-cascadia`):
+  `cascadia run <folder> --engine ov-genai --device GPU --api 127.0.0.1:8097`; the binary's own name is what
+  `engine-running` lists. Its probe listener still binds `0.0.0.0:9100` and it registers itself on mDNS ("cascadia
+  service registered node_id=thinkpad-r0 port=9100"), as the first reading found: no switch in `run --help` turns either
+  off. The chain is `scripts/measured-round/chain.sh` with `scripts/b390-cascadia/variants.txt`.
+- **The start:** "VLM-layout export detected; compiling VLMPipeline on GPU", "ov-genai warmup ok spec_k=0
+  prompt_lookup=0", ready in 24 s the first time and 7 s the second; by the kernel 15.4–15.9 GiB resident at idle
+  (GPUActive 17.1–17.6 GiB; MemAvailable 33–34 GiB from 49), 18.1 GiB after a 32K prompt. On Linux it reads no budget
+  and caps nothing (the first reading): the folder's 16 GB and the context asked for are the whole of it.
+- **No drafter to be had here:** `run` takes no `--spec-k` or `--draft-model` ("unexpected argument"; they belong to
+  `cascadia worker`, and want "a FastDraft companion"), so the round is plain, as its published figure is
+  (`spec_k=0 prompt_lookup=0`).
+- **Stopping:** one SIGTERM: "shutdown signal received; running graceful close", "runner.close() complete", gone in 1–2
+  s on three starts.
+- **The raw completions route answers in one piece at the end** (128 tokens in 1 piece), so no piece timing exists; the
+  rates below are the server's own lines, `task done ... tokens=N elapsed_s=X tok_s=Y`, which the client's wall times
+  match. And the bare code prompt ends at once on these weights too (`gen 0 tok` in 0.56 s), as on lunatic-local's
+  Qwen4: its two live rates are of prose and cjk.
+
+**Measured here (2027-01-02, 03:15–03:19, mains; this repository's golden prompts through
+`scripts/measured-round/round.py`; `benchmarks.md` has the steps):** tokens a second.
+
+| | here | cascadia's published figure, a B390 | the port | B-Line |
+|---|---|---|---|---|
+| one stream, 128 tokens: prose / cjk | 6.71 / 6.84 (256 tokens: 6.84–7.03) | 7.3 (96 tokens in 13.2 s) | 6.9–7.3 | 7.5–7.6 |
+| 2 and 4 streams at once | queued, one after the other: four answers of 256 tokens in 111 s | none | one slot | one slot |
+| the prompt pass at 2,392 / 8,754 / 32,828 tokens | 467 / 749 / 557 | 425–527 to 16K; 417 at 32K | 407–1,048 | 793–877 |
+
+**Against the two engines installed:** on Intel's int4 IR (16 GB against the port's 20 and B-Line's 18), so a placement:
+level with its own published figure and with the two plain (6.7–7.0 against 6.9–7.6), inside the port's range on the
+prompt pass and under B-Line's, with no drafter to offer on this route. Not a candidate beside the two, as the first
+reading concluded from its figures; what it adds is nothing a single machine can use, and its listener on every
+interface and its mDNS registration are two things a launcher here cannot turn off.
+
+### OpenVINO GenAI 2027.0 on its own, with Intel's Qwen4-35B-A3B int4 (run 2027-01-02; removed 2027-01-02, history)
+
+OpenVINO's generative runtime (Apache-2.0), the `openvino-genai` package: a pipeline over a folder of an exported model.
+On this machine OpenVINO 2026.5.1 is installed as packages (`openvino`, `openvino-intel-gpu-plugin`,
+`openvino-intel-npu-plugin`; installed explicitly on 2026-12-21 by `pacman -Qi`, not by cascadia's `doctor` as this
+said until 2027-01-02), and that is the newest on PyPI too
+(`openvino` 2026.5.1, `openvino-genai` 2026.5.1.0). Intel's Qwen4 model card asks for "matching December 17, 2026
+nightlies: OpenVINO `2027.0.0.dev20261217`, OpenVINO GenAI and OpenVINO Tokenizers `2027.0.0.0.dev20261217`", from
+Intel's wheel index; so a private environment, `~/.local/share/openvino-notes/venv` (543 MB; Python 3.14.10), with
+`openvino` 2027.0.0.dev20261231 (build 24604), `openvino-genai` and `openvino-tokenizers` 2027.0.0.0.dev20261231, made
+by pip in 61 s at 02:23. "OpenVINO 2027.0" is not a release on PyPI: the row of it in `arc-ecosystem.md` (xe-serve's
+"External OpenVINO 2027.0 reference", and cascadia's "OpenVINO GenAI 2027.0 dev preview") is such a nightly.
+**This card, as OpenVINO reads it** (a device query at 02:25, no engine running): devices `CPU`, `GPU`; "GPU: Intel(R)
+Arc(TM) B390 GPU (iGPU)"; `DEVICE_TYPE` `INTEGRATED`; "DEVICE_ARCHITECTURE GPU: vendor=0x8086 arch=v30.0.4" (the family
+30 of `xmx.md`); `OPTIMIZATION_CAPABILITIES`
+`FP32, BIN, FP16, BF16, INT8, GPU_HW_MATMUL, GPU_USM_MEMORY, EXPORT_IMPORT`; the device's whole memory 62,350,426,112 B.
+**XMX: through the plugin's own kernels** (oneDNN's assembler behind them, as `engines.md` says of cascadia's plugin of
+the day before); which kernels this model lands on the unit was not read.
+**The model:** `OpenVINO/Qwen4-35B-A3B-int4-ov` at `229407d7` (modified 2026-12-18): 29 files, 31.7 GB, the language
+model 19.69 GB, the n-gram embeddings 10.56, the text embeddings 0.51, an MTP draft model 0.47, the vision tower and its
+merger 0.44; "converted ... using Optimum Intel `2d0d633` and NNCF `3.5.0`. N-gram compression was applied"; "has not
+been fully validated with OpenVINO and uses development versions"; fetched 02:19–02:42, 29 of 29 by the Hub's hashes
+(`models.md`).
+**The server is this repository's own:** `scripts/b390-openvino/serve.py`, a `VLMPipeline` on the folder behind
+`GET /health`, `GET /v1/models` and `POST /v1/completions`, plain or streamed as server-sent events, raw prompts (no
+chat template), greedy by `do_sample` false, the pipeline's `PerfMetrics` in each reply's `usage` and `timings`;
+`--draft` adds `ov_genai.draft_model` with the card's settings (`num_assistant_tokens` 1,
+`assistant_confidence_threshold` 0.0); `--kv-gb N` makes a continuous-batching pipeline with a cache of N GB. The text
+pipeline, `LLMPipeline`, loads the folder in 23 s and then cannot run it ("Model should have 3 or 4 inputs ... but you
+have '5' inputs"): the model card's `VLMPipeline` is the one. **The launcher:** `~/local/bin/run-openvino`
+(`bin/run-openvino`): the server through a link named `openvino-serve` in the environment's own `bin` (so
+`engine-running` lists it and `stop-engine` can signal it), port 8000, the draft model on by default. The chain is
+`scripts/measured-round/chain.sh` with `scripts/b390-openvino/variants.txt`.
+**What running it takes here:**
+
+- **Ready in 18–25 s**, both with and without the draft model.
+- **Memory: no rule, and the draft model is dear.** By the kernel: 19.8–21.5 GiB resident at idle (GPUActive 22.3–23.2
+  GiB; MemAvailable 26.4–28.6 GiB from 48–50), 26.3 GiB after a 32K prompt without the draft (GPUActive 28.0–28.5),
+  32.9–34.6 GiB with it (MemAvailable 8.3 GiB, the least the host was left all night). Nothing caps a start: the
+  folder's size and the context asked for do (`memory.md`, its section).
+- **Stopping:** one SIGTERM: "stopped", gone in 1–2 s on six starts. The first form of the server did not go: its
+  threads were waited for at the exit, and one idle keep-alive connection (this harness's, to the port) held the process
+  alive after "stopped". With the GPU still by the kernel's counters the process was killed (02:50:48): its memory back
+  in a second, no fault line. The server now times idle connections out and waits only for the generations in flight.
+- **Several streams: not obtained.** The continuous-batching pipeline (a cache of 6 GB, four sequences) serves one
+  request at a time, but of two that arrive together one fails inside GenAI, with the draft model (03:04) and without it
+  (03:06) alike: "Check 'm_position_ids.get_shape()[2] == inputs_embeds_size' failed ... Qwen4Exp prompt positions must
+  match the input embedding sequence". So every stream figure below is of the one-sequence pipeline, requests served one
+  after the other.
+
+**Measured here (2027-01-02, 02:52–02:54 and 03:01–03:03, mains; this repository's golden prompts through
+`scripts/measured-round/round.py`, the client's figures; `benchmarks.md` has the steps):** tokens a second.
+
+| | plain | with the MTP draft model | xe-serve's OpenVINO 2027.0 reference, a B390 | the port | B-Line |
+|---|---|---|---|---|---|
+| one stream, 128 tokens: prose / code / cjk | 27.6 / 29.4 / 28.9 | 33.9 / 42.9 / 33.9 (first token 1.294 s on the first answer) | 30.3–32.7 | 34–36 plain; 39 / 168 / 68 with its MTP head | 28.8–32.6 plain; 40.7–54.0 with DBlaze-V4 |
+| 2 and 4 streams, 256 tokens each | one after the other: 28.5 and 29.0 tok/s aggregate | one after the other: 35.8 and 35.5 | none published | one slot | one slot |
+| the prompt pass at 2,392 / 8,754 / 32,823 tokens | 741 / 976 / 1,026 | 795 / 971 / 1,058 | 1,134–2,012 | 2,200–2,500 | 2,000–2,600 |
+
+The draft model's gain is in decode alone (+23 % on prose and cjk, +46 % on code): the prompt pass is the same with and
+without it. The code answer runs to 126 tokens with the draft and 128 without.
+**Against the two engines installed:** on other weights (Intel's int4 with n-gram compression, 31.7 GB, against the
+port's 41 and B-Line's 42), so a placement. Plain it is under the port and inside B-Line's range; with its MTP draft
+under the port's MTP head on all three prompts and about B-Line's DBlaze-V4; a third of the port's prompt pass; and no
+several streams here, where the row cascadia's people published (two Windows machines, 37.5 tok/s at one request to 310
+at sixteen) says the runtime can batch. Not a candidate beside the two: slower at both ends on this model, a nightly
+that fails on concurrent requests, and a server of this repository's own to keep. What it shows: OpenVINO reads this
+card as `arch=v30.0.4` with the matrix unit among its capabilities, and its Qwen4 export runs on it at the first try.
+
+Evidence: `scripts/b390-openvino/logs/` (the starts' logs and the chains' output),
+`scripts/measured-round/logs/openvino-0102-*/`, the model card and the install log under `/tmp/opencode/openvino-run/`
+(tmpfs).
 
 ### marfrit/arcint (inspected 2027-01-01)
 
@@ -1205,22 +1327,21 @@ Evidence: clone at `/tmp/opencode/arcint` (`af83421`, 2026-12-27 02:41 +0100), `
 `/tmp/opencode/xe-query/`, the stub build's logs at `/tmp/opencode/arcint-{cmake,build,ctest,stub}.log` and its
 tree at `/tmp/opencode/arcint-build/`. `/tmp` is a tmpfs here, so none of this is durable.
 
-### lunaroute/lunatic-local (inspected 2027-01-01)
+### lunaroute/lunatic-local (inspected 2027-01-01; run 2027-01-02; removed 2027-01-02, history)
 
-A single Rust binary that serves LLMs, vision, speech and "decisions" over HTTP (Apache-2.0, "Copyright
-2026 LunaRoute, Inc.": a hosted-inference company, whose service the README pitches). On Intel Arc it runs
-Vulkan through Mesa's ANV ("Xe2 and Xe3, including Panther Lake"), with kernels of its own for the die: SIMD32
-forced on the heavy `M=8` shaders, and int8 XMX cooperative-matrix GEMMs (`VK_KHR_cooperative_matrix`, the
-`8×16×32` `SINT8` shape; `crates/vk/src/device.rs`). It reads GGUF, twenty quant types from `IQ2_XS` to
-`Q8_0`, and NVFP4 GGUF; a few HF directories, on CUDA. It serves OpenAI Chat Completions and Responses,
-Anthropic Messages and `/v1/decisions`; prefix caching; KV snapshots saved at `SIGTERM` and restored at start;
-`--slots N` concurrent greedy decode on Linux Vulkan for Qwen4, Qwen3.x and Inkling; and a `proxy` mode that
-gives several models one address in `exclusive_pool` groups. First commit 2026-11-19. Read 2027-01-01 from a
-clone: 641 commits, 557 of them one author's; 35 tags, `v0.9.0` of 2026-12-30, 87 commits on 2026-12-31 alone;
-588,830 lines of Rust in 543 files and 88,709 lines of shaders in 165; 212 dated plan and spec documents under
-`docs/superpowers/`. By the GitHub API at 16:37: no issue was ever filed (0 open, 0 closed), 16 open and 100
-or more closed pull requests, 25 stars, 18 forks; the Linux `v0.9.0` archive shows 12 downloads. Not installed,
-and nothing of it run on the GPU.
+A single Rust binary that serves LLMs, vision, speech and "decisions" over HTTP (Apache-2.0, "Copyright 2026 LunaRoute,
+Inc.": a hosted-inference company, whose service the README pitches). On Intel Arc it runs Vulkan through Mesa's ANV
+("Xe2 and Xe3, including Panther Lake"), with kernels of its own for the die: SIMD32 forced on the heavy `M=8` shaders,
+and int8 XMX cooperative-matrix GEMMs (`VK_KHR_cooperative_matrix`, the `8×16×32` `SINT8` shape;
+`crates/vk/src/device.rs`). It reads GGUF, twenty quant types from `IQ2_XS` to `Q8_0`, and NVFP4 GGUF; a few HF
+directories, on CUDA. It serves OpenAI Chat Completions and Responses, Anthropic Messages and `/v1/decisions`; prefix
+caching; KV snapshots saved at `SIGTERM` and restored at start; `--slots N` concurrent greedy decode on Linux Vulkan for
+Qwen4, Qwen3.x and Inkling; and a `proxy` mode that gives several models one address in `exclusive_pool` groups. First
+commit 2026-11-19. Read 2027-01-01 from a clone: 641 commits, 557 of them one author's; 35 tags, `v0.9.0` of 2026-12-30,
+87 commits on 2026-12-31 alone; 588,830 lines of Rust in 543 files and 88,709 lines of shaders in 165; 212 dated plan
+and spec documents under `docs/superpowers/`. By the GitHub API at 16:37: no issue was ever filed (0 open, 0 closed), 16
+open and 100 or more closed pull requests, 25 stars, 18 forks; the Linux `v0.9.0` archive shows 12 downloads. Installed
+from its release and run on 2027-01-02: below.
 
 **XMX, read again (2027-01-01).** The two Xe3 shapes it keys on are on this driver's list (`xmx.md`). 93 files name
 cooperative matrices, shaders and their Rust hosts, among them `gemm_kq_xmx.comp`, `gemm_kq_q6k_xmx.comp`,
@@ -1262,44 +1383,66 @@ their mode for a 15 GiB scope, decodes at 16–24 plain; a machine with 62 GiB w
 the GGUF engines this machine has run (history, `benchmarks.md`), it is ahead on Qwen4: XeMaya and xpu-serve read a
 prompt at 325–350 and 750–790 tok/s, and decoded at 34–36 and 43–44 with a drafter.
 
-**What running it would take:**
+**Run here (2027-01-02, on the user's word):**
 
-- **The binary:** the release archive `lunatic-local-v0.9.0-x86_64-unknown-linux-gnu.tar.gz`, 50.1 MB, sha256
-  `79b7d2f5a5da…` published beside it; glibc 2.35 or newer, `libvulkan` and the Intel ICD, both here
-  (`vulkan-icd-loader 1.4.370.0-1.1`); what else it needs is unread. `main` was dozens of commits past
-  `v0.9.0` on 2027-01-01. From source: `cargo build --release --bin lunatic-local`, whose build scripts
-  compile the `.comp` shaders with `glslc`.
-- **Models: GGUFs, and not one is on disk**; nothing the two engines read is a GGUF. Their recipes name:
-  `Qwen3.8-27B-UD-IQ4_XS.gguf` (sha256 `4b194b34ecec…`) or `ggml-org/Qwen3.8-27B-GGUF:Qwen3.8-27B-NVFP4.gguf` (17.66
-  GiB of weights) with `mtp-Qwen3.8-27B-Q8_0.gguf`; `unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS` (18.77 GiB) and its
-  `IQ4_NL` PLE shard (11.52 GB, read by `mmap`, nothing on the GPU) with `dflash-Qwen4-35B-A3B-Q4_K_M.gguf`;
-  `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (15.7 GiB) with `dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (1.8 GiB) and its
-  `mmproj`; `Inkling-2-Mini-UD-IQ4_XS.gguf` with `dspark-Inkling-2-Mini-Q8_0.gguf`. Some 65 GB for the three sizes the
-  recipes give, Inkling's aside; and on Linux the first load of each writes a `.qsc` sidecar beside it, a lossless
-  re-layout of the same weights, so count the disk twice.
-- **Memory:** `serve` has no flag of the `--max-vram-gb` kind (its usage text, `crates/cli/src/lib.rs`):
-  `--ctx`, `--slots` and `--moe-cache-mb` size the plan, `probe` and `info` are estimates ("Under pressure it
-  can omit extra history banks, an automatic drafter or a sibling vision projector", the README), and the
-  plan goes to the heap, 46.68 GiB here, with `ttm.pages_limit` below it unread.
-- **Stopping:** its `AGENTS.md`, "Clean Shutdown": one `SIGTERM`, "so GPU/UMA residency sets and sockets close
-  cleanly". In `crates/serve/src/http.rs` the handler writes a byte to a pipe; the accept loop then stops
-  accepting, takes the engine lock, saves the MoE profile and the KV snapshot, and returns. What a stream in
-  flight does then was not settled by reading: to be checked with a generation in flight, as B-Line's helper
-  was ("Stopping it" under B-Line), before the rule is trusted.
-- **Determinism:** "the Vulkan kernels are not run-to-run deterministic (cold prefill twice differs by ~0.25
-  max logit)" (`AGENTS.md`): a token-for-token comparison with the two engines will differ by design.
-- **A launcher:** port 8080 is its default and is taken here (`--port`); `engine-running` lists `b70-serve`,
-  `b70-decode` and `xenithium-server` by name, so a `lunatic-local serve` needs its name there, and the
-  launcher the check.
+- **The binary:** the release `v0.9.0` (2026-12-30), `lunatic-local-v0.9.0-x86_64-unknown-linux-gnu.tar.gz`, 50.1 MB,
+  its SHA-256 the release's digest (`79b7d2f5a5da…`, as the first reading had it), unpacked under
+  `~/.local/share/lunatic-local/0.9.0/` (the binary 108 MB, `perf_inkling`, the README and `AGENTS.md`); no installer,
+  no root. `lunatic-local 0.9.0`.
+- **The card, read by its `probe`** (02:00, no engine running): "Linux CachyOS · Intel(R) Core(TM) Ultra X9 388H; RAM:
+  62.2 GiB total; CPU ASR: avx2 (12 threads, int8-act GEMV), AVX-VNNI available"; "GPUs: [0] Intel(R) Arc(tm) B390 (PTL)
+  (Vulkan 1.3) · effective GPU budget 46.7 GiB · ANV, Integrated UMA, XMX ASR, Vulkan 1.4.363"; "Target: Intel Arc Xe2 /
+  Xe3 (Arc B390 / Panther Lake) [id: intel-arc]". Its model table: "Qwen4-35B-A3B IQ4_XS 20.1 GiB Recommended".
+- **The model:** its recipe for this card, Qwen4-35B-A3B `UD-IQ4_XS` (`unsloth/Qwen4-35B-A3B-GGUF` at `e1bd2361`: the
+  model 20.5 GB and the PLE table in its second shard, 11.5 GB, both by the Hub's hashes) with the DFlash-2 file
+  `dflash-Qwen4-35B-A3B-Q4_K_M.gguf` beside it (`models.md`). The first load wrote a sidecar, the re-laid-out weights,
+  in the store: `…-00001-of-00002.qsc`, 20,506,030,080 B, and the drafter's, 229 MB; a second copy of the weights, by
+  design.
+- **The plan, by its `info`** (the model at 131,072 tokens, one slot, inside a scope of 40 GiB): weights 19.72 GiB, KV
+  1.46, state 0.18, fixed 0.29; "total 21.65 GiB / card (GPU heap 46.68 GiB / card)"; "non-pool 23189 MiB, safe budget
+  26207 MiB; omitted extra history banks". The server at a start prints "non-pool 32125 MiB, safe budget 40869 MiB" with
+  one slot (28982 MiB with four), figures wider than what the kernel then sees (`memory.md`, its section).
+- **The launcher:** `~/local/bin/run-lunatic` (`bin/run-lunatic`): `lunatic-local serve` on the first shard, the
+  context 131,072, one slot, the DFlash-2 drafter by default (`DRAFT=0`), port 8096; the binary's own name is what
+  `engine-running` lists. The chain is `scripts/measured-round/chain.sh` with `scripts/b390-lunatic/variants.txt`.
+- **Memory:** no cap of its own. By the kernel: 20.86 GiB resident with one slot and no drafter, 21.44 with it, 26.95
+  with four slots (GPUActive 22.50, 23.09 and 28.59 GiB; MemAvailable 28.4, 27.6 and 22.2 GiB from about 49.8). Ready in
+  32–48 s, the first start included.
+- **Stopping:** one SIGTERM: "received shutdown signal, flushing MoE profile & kv snapshot, exiting cleanly...", gone
+  in 0–1 s on four stops. By its code (`crates/serve/src/http.rs`), the accept loop stops and then takes the engine
+  lock, so a generation in flight finishes before it goes; none was tried.
+- **The bare code prompt ends at once on these weights:** `/v1/completions` answers with `completion_tokens: 0`,
+  `finish_reason: stop`: the model's first greedy token is its end-of-text. With `ignore_eos` the reply begins with a
+  literal `<|endoftext|>` and a Go program; with a trailing newline, `def main(): ...` in Python; as a chat turn without
+  thinking, "# Code Review: `clamp` Function". So its round takes the port's three golden prompts with a newline after
+  the code one (`scripts/b390-lunatic/prompts`); the other two engines' answers to the bare prompt are code.
+- **The stream:** pieces come in bursts (128 tokens in 97–115 pieces); the server's own lines (`lunatic: done`, with
+  `first_ms`, `gen` and `total_ms`) agree with the client's rates.
 
-**Against the two engines installed:** by its own figures, level with them plain on all four models; with a drafter
-one and a half to nearly five times behind on code; behind on the prompt pass, about half on Qwen4 and less on Muse
-Glimmer and Qwen3.8-27B; and ahead of every GGUF engine seen here. It is the first contender since B-Line that runs
-this card and all four models as shipped. A candidate for one measured round, Qwen3.8-27B first: the model served
-daily, one file of about 17 GiB, and a dense 27B is where a Vulkan engine can match plain.
+**Measured here (2027-01-02, 02:14–02:20, mains; this repository's prompts through
+`scripts/measured-round/round.py`; `benchmarks.md` has the steps):** tokens a second.
 
-Evidence: clone at `/tmp/opencode/lunatic-local` (`42d14e9`, 2026-12-31 23:41 -0800), `vulkaninfo` output at
-`/tmp/opencode/vulkaninfo.txt`. `/tmp` is a tmpfs here, so neither is durable.
+| | one slot, no drafter | one slot, DFlash-2 | four slots, DFlash-2 | the port | B-Line |
+|---|---|---|---|---|---|
+| one stream: prose / code / cjk, 128 tokens | 30.8 / 33.0 / 32.9 | 32.1 / 59.3 / 31.4 | 29.5 / 60.1 / 31.2 | 34–36 plain; 39 / 168 / 68 with its MTP head | 28.8–32.6 plain; 40.7–54.0 with DBlaze-V4 |
+| 2 streams, 256 tokens each | one after the other: 33.4 aggregate | one after the other: 35.6 | 38.6 aggregate; 53.6 while both decode | one slot | one slot |
+| 4 streams, 256 tokens each | one after the other: 33.4 | one after the other: 33.3 | 56.8 aggregate; 71.9 while all decode | one slot | one slot |
+| the prompt pass at 2,392 / 8,754 / 32,826 tokens | 968 / 1,019 / 1,067 | 992 / 1,042 / 1,079 | 1,001 / 1,056 / 1,089 | 2,200–2,500 | 2,000–2,600 |
+
+Their record on another B390 for this pack: plain 26–32, drafted 36–48, the prompt pass 930–1,300 (above): level. The
+code answer ends by itself at 64 tokens (plain and drafted alike), so its rate is over 63 tokens.
+
+**Against the two engines installed:** on other weights (a 20.5 GB GGUF with the PLE table beside it, against the port's
+41 GB and B-Line's 42). Plain it is level with B-Line and just under the port; with DFlash-2 it gains 1 tok/s on prose
+and loses 2 on cjk (their heads say "the Vulkan kernels are not run-to-run deterministic"; drafting that changes no
+token is not its claim), and reaches 59–60 on code, where the port's MTP head reaches 168; the prompt pass is half the
+port's. What neither has given this card before last night it does give: four streams decoding at once, 72 tok/s while
+all four run, for 27 GiB (SGLang's recipe: 102 on 24 GiB). A candidate to keep for a small pack and several streams,
+behind SGLang on both; on the user's word.
+
+Evidence: `scripts/b390-lunatic/logs/` (the starts' logs, the chains' output),
+`scripts/measured-round/logs/lunatic-0102-*/`, the probe's requests and answers under `/tmp/opencode/lunatic-run/`
+(tmpfs), the clone at `/tmp/opencode/lunatic-local` (`42d14e9`), which is not durable either.
 
 ### zml/zml (inspected 2027-01-01)
 
@@ -1401,7 +1544,7 @@ candidate, since nothing of it has run here and its Intel path is unlisted; a fi
 Evidence: clone at `/tmp/opencode/tessera` (`ae199af`); the compiles, binaries and disassembly under
 `/tmp/opencode/ocloc-tessera/mmfull.*` and `mmisa.*`. `/tmp` is a tmpfs here, so none of this is durable.
 
-### Niko1221/Strata (inspected 2027-01-01)
+### Niko1221/Strata (inspected 2027-01-01; run 2027-01-02; removed 2027-01-02, history)
 
 "Big AI models on any consumer hardware": an engine in C++ and CUDA (MIT, 72,748 stars, made 2026-09-24, pushed
 2026-12-31, `v0.2.48` of that day; read at `0ad1f3d`, 11,869 files) with Metal, HIP and SYCL ports of its own engine,
@@ -1409,7 +1552,7 @@ behind one Python server ("OpenAI and Anthropic APIs, streaming, tool calls, MCP
 desktop Terminal that installs the engine packages. Its families are Qwen3.8-Flash-Next, Qwen4-35B-A3B, Inkling-2-Mini,
 Muse-Glimmer 1.5, Hy4-Flash, Ling 3.2, Nemotron and Swift, from GGUF files or its own `.strata` packs. The Intel port is
 `engine/sycl/` (478 files) and `engine/src/inkling2/sycl/`, "an official platform since 0.1.40.2" (pull request 423).
-Not installed, and nothing of it run on the GPU.
+Installed by its Terminal and run on 2027-01-02: below.
 
 **XMX: yes, written three ways.** `joint_matrix` in 58 files (1,412 hits), ESIMD `dpas` in 78 (332), oneMKL in 26;
 `engine/src/ling32/sycl/ling32_sy_k_moe_xmx.cpp`: "Battlemage (and PVC / Lunar Lake / Panther Lake) run joint_matrix
@@ -1443,17 +1586,76 @@ engine dying with "IGC: Internal Compiler Error: Floating point exception", on N
 model (`README.md`): the port 34–36 plain and 2,200–2,500 on the prompt pass, B-Line 28.8–32.6 and 2,000–2,600, on
 other packs and other prompts: a placement, not a round.
 
-**What running it would take:** the Terminal (`install.sh`, 13,170 B in the release), which on a machine with an Intel
-graphics card downloads the engine package itself; a run config by hand; `STRATA_PREFILL_MMQ=0`, whatever this
-machine's compiler does (the runtime here is 26.44.40734, newer than both they tried; whether the fault is gone in it is
-unread); a GGUF or `.strata` pack of a model (Qwen4's UD-Q4_K_XL is 33.74 GiB; nothing on this disk is its format); the
-server's default port is 8095 (`terminal/serve/server.py`); its stop rule was not read.
+**Run here (2027-01-02, on the user's word):**
 
-**Against the two engines installed:** the one engine read today that is run on this card by others, with a memory rule
-of the kind this repository arrived at by measurement (`memory.md`: the reclaimable pool). A candidate for one measured
-round, Qwen4-35B-A3B first, on its own record.
+- **The install:** the Terminal's one-line installer (`install.sh` of the release, 200 lines, read first: it downloads
+  the Terminal archive named in the release's manifest, checks its SHA-256, unpacks it under
+  `~/.local/share/strata/terminal/` and has it verify the release's signed feed; nothing outside the home directory and
+  nothing for root): Strata 0.2.49 (build 0.1.101, its own Python 3.12.15; 354 MB on disk) at 23:40,
+  `~/.local/bin/strata`. Its `update --check` names this PC's card `xe3-ptl` and gives it the generic engine 0.1.84
+  linux-x86_64-sycl (195 MB; "oneAPI DPC++ 2026.1.1 (JIT from SPIR-V)"), passing over 0.1.97, which "has code for
+  bmg-g31, bmg-g21".
+- **Qwen4-35B-A3B: the engine its feed gives this card does not read the current file.** `unsloth/Qwen4-35B-A3B-GGUF`
+  at `e1bd2361` (modified 2026-12-29), UD-Q4_K_XL in two shards, 34.10 GiB (`models.md`). `strata install --no-start`
+  prepared it in 38 s: the shards indexed where they are, 162 tensors converted (80 exact, 82 rounded), a tokenizer
+  under `~/local/packs`, the draft layer "off by default for UD-Q4_K_XL on this card because plain decoding with lookup
+  is the faster start for this build on this Intel Arc card"; setup warned that the build "needs about 47 GiB of memory
+  in all" and "this PC has less". The engine it installed for the model is `q4_lite` 0.1.84 again (the feed's newest
+  `q4_lite`, 0.1.101, "has code for bmg-g31, bmg-g21"), and that engine stopped 5 s into the load at 00:22:20 with
+  `strata generate: native dense projections: native dense: tensor absent from canonical table: blk.40.attn_k.weight`,
+  the draft layer's tensors in the first shard. The community record of 2026-12-06 ran `q4_lite` 0.1.74 on the file as
+  it was then (33.74 GiB).
+- **Inkling-2-Mini SQ-20 runs, on two paths.** Strata's own pack (`strata-engine/Inkling-2-Mini-Strata` at `5623ceb4`:
+  `Inkling-2-Mini-SQv2-20.strata`, 19,374,768,128 B, and the Vision shard; `dflash2.safetensors` from
+  `strata-engine/Inkling-2-Mini-DFlash2` at `04ecd36f`; each by the size and the SHA-256 Strata pins; `models.md`),
+  prepared in 5 s. Its engine, `strata-inkling` 0.1.101 linux-x86_64-sycl (29 MB; the feed's entry lists `spir64` among
+  its archs, so this die is offered it), classes this GPU as `arch=Alchemist/Xe` by default. One oddity: the run config
+  the installer wrote says `"backend": "hip"`, and the first start refused ("this PC needs hip (requested)") until the
+  field read `sycl`.
+- **The launcher:** `~/local/bin/run-strata` (`bin/run-strata`): `strata serve` on the run config, in the foreground,
+  the server started through a link named `strata-serve` to the Terminal's private Python (the entry script hands over
+  to whichever Python `STRATA_PYTHON` names, and seals the runtime off the user's site-packages only when it picks its
+  own, so the launcher does that itself), so `engine-running` lists it and `stop-engine` can signal it. The engine's
+  fast Intel Arc set is `STRATA_INK_INTELARC=1` (the `fast` variants of `scripts/b390-strata/variants.txt`, run by
+  `scripts/measured-round/chain.sh`).
+- **Memory:** 22.64 GiB resident on the default path (fp16 KV, 4,256 MiB at 131,072 tokens), 19.61 GiB on the fast set
+  (fp8 KV, 2,240 MiB; a Q8 trunk that "saved 1054.2 MiB"; 512 experts transcoded to SF4, "saves 1829.0 MiB"), 0.9 GiB
+  more with the drafter; all 3,072 experts on the GPU. Ready in 31–65 s. The pool it leaves behind (19.7–23.6 GiB) it
+  takes back at its next start.
+- **Stopping:** one SIGTERM to the server: "stopping ... [strata] stopped", gone in 2–3 s on six starts. With a request
+  in flight it drains "for up to 30 s", then cancels and stops: the hung start below ended that way, 57 s after its one
+  signal.
+- **The fault (01:12:06):** with the drafter on the default path, six seconds into the first answer, the kernel logged
+  `PAGEFAULT`, `Engine memory CAT error [18]: class=ccs`, `Engine reset`, `Timedout job ... in strata-inkling` and a
+  device coredump (root's to read); the answer had stopped at 68 of 128 tokens, and the engine spun on one core until
+  stopped. The desktop was not affected and every later start ran; the kernel's 105 lines are in
+  `scripts/b390-strata/logs/strata-0102.dflash2-kernel.txt`. No other start faulted. So not with the drafter on the
+  default path: `run-strata` serves the installer's config, whose `auto` drafting came up without it; for the drafter
+  set `STRATA_INK_INTELARC=1` (the `fastdraft` variant), which took it without a fault.
 
-Evidence: clone at `/tmp/opencode/strata` (`0ad1f3d`). `/tmp` is a tmpfs here, so it is not durable.
+**Measured here (2027-01-02, 00:53–01:45, mains; Inkling-2-Mini SQ-20; this repository's Inkling prompts through
+`scripts/measured-round/round.py`; `benchmarks.md` has the steps):** tokens a second.
+
+| | the default path (`arch=Alchemist/Xe`) | the fast set (`STRATA_INK_INTELARC=1`) | the port | B-Line |
+|---|---|---|---|---|
+| plain: prose / code / cjk, 128 tokens | 12.0 / 12.3 / 12.1 | 17.1 / 17.0 / 16.2 | 23.1 / 24.9 / 24.9 | 18.7 / 18.2 / 18.3 |
+| with the drafter | the fault above | 38.6 / 32.2 / 14.9 (DFlash 2) | 45.8 / 47.8 / 23.6 (DFlash 2) | 38.8 / 29.9 / 12.9 (DBlaze-FT-V4) |
+| 2 and 4 streams at once | served one after the other, 11.9 tok/s aggregate | not measured | one slot | one slot |
+| the prompt pass at 2,421 / 9,003 / 33,903 tokens | 72 / 68 / 51 | 107 / 100 / 66 | 1,241 at 34,000 | 562 at 34,000 |
+
+The default path's `auto` drafting came up with `dflash2=0`. The fast set's code and cjk answers differ from the default
+path's from their first line, as its own description allows (the "lossless default" against `--turbo`).
+
+**Against the two engines installed:** on this card Strata is two engines. By its default it is behind both on
+Inkling-2-Mini (half the port's plain decode, under a tenth of its prompt pass), and its drafter faults the GPU. With
+its fast set it is level with B-Line's drafter on prose and ahead on code and cjk (38.6 against 38.8, 32.2 against 29.9,
+14.9 against 12.9), behind the port's DFlash 2 on all three, behind both plain, an order of magnitude behind on the
+prompt pass, and one sequence at a time. For Qwen4-35B-A3B it does not run here today. Not a candidate beside the two;
+worth an issue to its project with the two findings (the `blk.40` tensors, the drafter's fault on `Alchemist/Xe`).
+
+Evidence: `scripts/b390-strata/logs/` (the starts' logs, the chains' output, each round's `/metrics`), the installer's
+and the fetches' logs under `/tmp/opencode/strata-run/` (tmpfs), the clone at `/tmp/opencode/strata` (`0ad1f3d`), which
+is not durable either.
 
 ### SergiioB/xe-serve (inspected 2027-01-01)
 
@@ -1606,6 +1808,103 @@ comments treat as Xe3P. Not read: vLLM's own XPU device code.
 
 Evidence: clones at `/tmp/opencode/sglang` (`840f2538`) and `/tmp/opencode/sgl-kernel-xpu` (`7d7e10f`). `/tmp` is a
 tmpfs here, so neither is durable.
+
+### Sybil Solutions' SGLang XPU recipe, with trellis-serve's exl3xpu (run 2027-01-01; removed 2027-01-02, history)
+
+The recipe behind `arc-ecosystem.md`, "Sybil Solutions": `sybil-solutions/local-ai-registry` (MIT, 584 stars),
+`data/sources/ornith-b390-exl3/` at `17b1862f`, the `build.commit` of its accepted launch. A Dockerfile on SGLang
+0.5.20's XPU image by digest (`lmsysorg/sglang@sha256:e4e10d66…`: Ubuntu 24.04, Python 3.12.3, torch 2.13.0+xpu,
+`sglang-kernel-xpu` 0.2.0, `triton-xpu` 3.7.2, oneAPI 2026.0's `icpx`, and Intel's user-space driver of its own,
+compute runtime 26.18.38308.1 with IGC 2.34.4 and Level Zero loader 1.32.0; 10.2 GB) fetches
+`sybil-solutions/trellis-serve` at `0fab6452` (branch `ornith-b390-exl3`: "Arc B390 (Xe3) hill-climb: K4 MoE kernels,
+MB64 prefill, GPU sampler, draft vocab", 2026-11-16), installs oneDNN 2026.0.2 from pip and compiles three SYCL
+libraries against the image's torch: `_C.so`, `_C_dnnl.so` (the int8 prompt GEMMs and oneDNN's fused attention) and
+`_moe.so` (64-row prefill blocks). The weights are `ultimatechris/Ornith-1.5-35B-A3B-EXL3-4bpw` at `6507c778`
+(`models.md`): Qwen4-35B-A3B's family and tokenizer (the golden prompts count one token more than the port's ids for
+them), another fine-tune at 4 bits, 19.83 GB.
+
+**XMX: ESIMD `dpas` in trellis-serve's kernels, oneDNN in the long prompt pass.** `xpu/csrc/exl3_ops.sycl` (67 hits),
+`exl3_moe.sycl` (17), `exl3_esimd.h` (14), `fa_esimd.h` (8), as `xmx::dpas` and `DpasKernel`, in the shapes
+`_DPAS8_NT` to `_DPAS64_NT`, `_DPAS_MB24` and `_MB48`; no `joint_matrix`, no OpenCL C intrinsic. By its
+`docs/DESIGN.md`: a vector GEMV serves 1 to 4 rows (decode), the DPAS GEMM 5 to 128 rows (one 16×16 EXL3 tile is one
+DPAS B operand), and a prompt pass above 128 rows reconstructs fp16 weights and calls oneDNN, in int8 since the
+Hadamard domain has no outliers (on a B70 "1,748 -> 926 ms" at 4,096 tokens, top-1 agreement 97.2 % with fp16). All of
+it `-fsycl-targets=spir64`: the driver's JIT finalizes each kernel for the die, here the image's IGC 2.34.4, not this
+machine's 2.44.5. SGLang adds its XPU attention backend and Triton for the GDN kernels.
+
+**The card: the recipe is for it.** "Test machine: Dell XPS 14 DA14260, Core Ultra X7 358H, Intel Arc B390 (Xe3), 64 GB
+LPDDR5X-9600"; `EXL3_TARGET_THREADS` and `EXL3_TARGET_THREADS_MB16` at 256 were "tuned for Xe3 (defaults came from a
+larger card)"; the Fused K4 GEMV bug they fixed was "cross-Xe-core ordering on Xe3 (split-K partials held in writer
+L1)".
+
+**Docker on this machine is Kiri** (`kiri-lite 0.3.4`; read 2027-01-01): `docker`'s commands on a daemon of its own
+(`/run/kiri/docker.sock`; the system `docker.service` is inactive). Containers share the host's kernel and disk; their
+processes are root's on the host, so this user can neither read their `/proc/<pid>/fdinfo` nor signal them; `--init`,
+`--shm-size`, `--memory`, `--device` and `--stop-timeout` are taken; `docker build` runs on a BuildKit builder with a
+store of its own, so the base image came over the network twice (25 and 12 minutes on this machine's Wi-Fi, 21 MiB/s).
+
+**What running it takes here:**
+
+- **The build:** `scripts/b390-sglang/build.sh`, the three files the Dockerfile copies, fetched from the registry at
+  the pin and laid out at their paths, then `docker build`. 22:35–22:53: the libraries in 163 s (theirs 91 s) at the
+  byte sizes of their build log (3,048,864, 3,336,488 and 3,447,032 B); the image `ornith-b390-recipe`, 10.34 GB.
+- **The weights:** `scripts/b390-bline/fetch_pack.sh`, 19 files, 19.83 GB, 22:14–22:44, 19 of 19 by the Hub's hashes.
+- **The launcher:** `~/local/bin/run-sglang` (`bin/run-sglang`): the recipe's environment and arguments in a container
+  with `--init`, 4 GiB of shared memory and the render node, on port 8000; two changes for this machine. The KV pool is
+  262,144 tokens by default (`MAX_TOKENS`; the recipe's 1,052,672 is `MAX_TOKENS=1048576`), and the server runs as this
+  user through a link named `sglang-serve` (`scripts/b390-sglang/entry.sh`: Sybil's by-path links, then `setpriv`),
+  so that `engine-running` lists it and `stop-engine` can read and signal it. The link stands in the environment's own
+  `bin`: run through a link elsewhere, Python is the system interpreter without the packages. SGLang starts its
+  workers through the same link, so the server is the one process of that name whose parent does not carry it, and
+  `stop-engine` reads the GPU's counters under the whole tree. `DRAFT=0` is the control.
+- **Memory: nothing holds a line.** The server's accounting on XPU is the device's total by torch's count less what
+  torch allocated: "avail mem=58.05 GB" at the start and 42.45 GB after the recipe's pool, when this machine had 12 GiB
+  available.
+  The driver's allocations are outside it, as the recipe's README says of the container's cgroup. What bounds a start
+  is `--max-total-tokens`, and the footprint is read from the kernel (`memory.md`, its section): 24.31 GiB resident
+  with 262,144 tokens, 23.22 GiB without the draft, and 34.2 GiB with the recipe's 1,052,672 (34.8 after a round;
+  MemAvailable 11.3 GiB), against 37.1–38.1 GiB on their machine by a wider count (GTT plus anonymous memory). The
+  pool an engine leaves behind (8.3–17.3 GiB) this one takes itself at its next start: three passes of the drain
+  freed nothing, and the start went through.
+- **First start:** 6 min 25 s cold (22:57:05 to 23:03:30), the image's JIT compiling for this die (1.2 GB in the
+  persistent SYCL cache under `~/.cache/sglang-xpu`); 53–72 s warm (theirs 43 s).
+- **Stopping:** the rule holds here. One SIGTERM to `sglang-serve`: granian stops, `kill_process_tree` ends the
+  scheduler, and the server was gone 3–8 s after the signal at 23:11:45, 23:14:39, 23:18:34, 23:25:25, 23:28:27 and
+  23:30:50, the container removed, no kernel fault line. With a request in flight it would kill the scheduler
+  mid-work, which faulted their GPU; `stop-engine` waits for the GPU to be still first.
+- **Determinism: the draft is not lossless here.** Greedy, with and without the draft, the text of each golden prompt
+  parts inside the first sentence: at character 41 of prose, 15 of code, 16 of cjk. Their own log has it ("nospec vs
+  s1 and vs s3 diverge early", "verify numerics": two rows take the DPAS path, one row the vector GEMV).
+
+**Known speed on the B390: theirs, on another machine** (`arc-ecosystem.md`): one stream 53.0 tok/s, four 103
+aggregate, the prompt pass 1,850 / 1,660 / 980 / 628 tok/s at 4K / 32K / 128K / 256K; medians of interleaved runs,
+noise ±5–10 %.
+
+**Measured here (2027-01-01, 23:24–23:31, mains; this repository's golden prompts through
+`scripts/measured-round/round.py`, the client's figures from a streamed reply; `benchmarks.md` has the tables and the
+server's own lines):** tokens a second.
+
+| | plain (`DRAFT=0`) | the recipe's draft, 262,144 tokens | the recipe as pinned (the draft, 1,052,672 tokens) | theirs |
+|---|---|---|---|---|
+| one stream, 128 tokens: prose / code / cjk | 35.1 / 35.6 / 35.7 | 47.2 / 55.4 / 36.5 | 44.2 / 52.8 / 34.3 | 53.0 (their prompts) |
+| 2 streams, 256 tokens each, while both decode | 56.5 | 75.9 | 73.6 | none published |
+| 4 streams, while all decode (aggregate over the whole window) | 86.5 (85.8) | 99.5 (90.2) | 101.8 (91.2) | 103 aggregate |
+| the prompt pass at 2,392 / 8,754 / 32,768 tokens | 1,158 / 1,920 / 2,005 | 1,497 / 2,075 / 1,886 | 1,124 / 1,723 / 1,929 | 1,850 / 1,660 at 4K / 32K |
+
+A step is 28.5 ms plain and about 32 ms with the draft; the draft's acceptance by the server's lines is 1.38 on one
+stream, 1.74 on two, 1.63 on four. The stream adds nothing: the pieces arrive at a steady cadence from the host and
+from inside the container alike, and a request without streaming takes the same 6.3 s for 256 tokens.
+
+**Against the two engines installed:** on other weights (a 19.8 GB EXL3 pack against the port's 41 GB and B-Line's
+42), so a placement. Level with the port plain (35 against 34–36); with the draft ahead of it on prose (47 against
+39), far behind on code (55 against 168) and behind on cjk (37 against 68), and B-Line's DBlaze-V4 is at 40.7–68.9;
+behind both at every prompt length (1,900 at 32K against 2,200–2,500 and 2,000–2,600). What neither has given this
+machine is the third row: four streams at 86–100 tok/s on 24 GiB, the first engine to serve them here. A candidate to
+keep for that, on the user's word; its cost is a 10 GB image, a container on Kiri and a driver of its own in it.
+
+Evidence: `scripts/b390-sglang/logs/` (`build.log`, the starts' logs, `ornith-0101.variants.out`),
+`scripts/measured-round/logs/ornith-0101-*/`, the image `ornith-b390-recipe` on Kiri, trellis-serve at `0fab6452`
+under `/tmp/opencode/trellis-serve` (tmpfs).
 
 ### vllm-project/vllm-xpu-kernels (inspected 2027-01-01)
 
@@ -1794,6 +2093,15 @@ The state of 2026-12-24, before the GGUFs and the three engines that read them w
 engines below only the port is installed; B-Line, which came on 2026-12-27, is not in this list, and the current
 recommendations are the README's ("Quick recommendations"). The imperative sentences below are kept as they were
 written then.
+
+**The state of 2027-01-02.** The port and B-Line are still the two kept, and five more engines were built or installed
+and run on this card in the two nights: Sybil's SGLang XPU recipe, Strata, lunatic-local, OpenVINO GenAI on its own and
+cascadia, each in its section above. In one table, `benchmarks.md`, "The engines evaluated beside the two kept, in one
+table": none replaces either kept engine on its own model; Sybil's recipe (four streams at 86–102 tok/s on 24 GiB) and
+lunatic-local (four slots at 72 tok/s on 27 GiB) are the two worth keeping for several streams; Strata, OpenVINO GenAI
+and cascadia are behind both at every end. Strata's drafter faulted the GPU once on its default path: with it,
+`STRATA_INK_INTELARC=1`. All five went on 2027-01-02 with their packs, installs and images (`models.md`, "The cleanup of
+2027-01-02"): the two candidates are a fetch and a build away.
 
 - **Qwen4-35B-A3B:** both xpu-serve and XeMaya run it on the B390. xpu-serve is faster on every
   measured axis with the same text and settings (prefill ~750–790 vs ~325–350 tok/s; drafted

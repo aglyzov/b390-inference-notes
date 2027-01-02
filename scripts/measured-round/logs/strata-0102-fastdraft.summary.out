@@ -1,0 +1,7 @@
+=== 2027-01-02 01:33:33, strata-0102-fastdraft: http://127.0.0.1:8095, served as inkling-2-mini-sq-20-dflash2; on mains, battery 100 %; GPUActive 22.21 GiB, pool 0.00 GiB, MemAvailable 28.52 GiB
+01:33:34 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     50 tok | gen 128 tok (usage) | first token   0.755 s | decode 38.6 tok/s | e2e 4.04 s | begins: ' By eight the ferry would be full. By nine the whole town wo'
+  code     prompt     76 tok | gen 128 tok (usage) | first token   1.007 s | decode 32.2 tok/s | e2e 4.95 s | begins: '\n\ndef lerp(a, b, t):\n    return a + (b - a) * t\n\ndef lerp_co'
+  cjk      prompt     46 tok | gen 128 tok (usage) | first token   0.722 s | decode 14.9 tok/s | e2e 9.23 s | begins: '️\n\n我把行李放在座位上，打开手机看了一眼航班和船期。没有赶时间，也没有急着到达某个地方，只是想把一天过成自己的节奏。\n'
+=== 2027-01-02 01:33:55; on mains, battery 100 %; GPUActive 22.20 GiB, pool 0.09 GiB, MemAvailable 28.45 GiB

@@ -1,0 +1,34 @@
+Running as unit: run-p3290516-i7517143.scope; invocation ID: fa2d50a0a5cf4c8095ca3002cd6d2f70
+=== 2027-01-02 01:57:19, lunatic-0102: run-lunatic, port 8096, variants draft; on mains, battery 100%
+end:   MemAvailable 49.57 GiB, GPUReclaim 0.06 GiB (freed 35584 MiB)
+=== 2027-01-02 01:57:32, lunatic-0102.draft: on mains, battery 100%; before the start GPUActive 1.63 GiB, pool 0.06 GiB, MemAvailable 49.57 GiB
+ready after 48 s: GPUActive 23.09 GiB, pool 0.00 GiB, MemAvailable 27.72 GiB; the engine's processes keep 21.44 GiB resident on the GPU
+5 s idle: GPUActive 23.07 GiB, pool 0.03 GiB, MemAvailable 27.61 GiB; resident 21.44 GiB
+Traceback (most recent call last):
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 287, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 283, in main
+    run(args.name, args)
+    ~~~^^^^^^^^^^^^^^^^^
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 178, in run
+    a = aggregate(res)
+  File "/home/smart/local/inference/scripts/measured-round/round.py", line 132, in aggregate
+    firsts, lasts = [r['first_s'] for r in results], [r['times'][-1] for r in results]
+                                                      ~~~~~~~~~~^^^^
+IndexError: list index out of range
+after the round GPUActive 23.07 GiB, pool 0.00 GiB, MemAvailable 27.58 GiB; resident 21.45 GiB
+--- the server's lines on memory, the plan and the drafter ---
+1:resident; non-pool 32125 MiB, safe budget 40869 MiB
+lunatic-local (pid 3290683) gone 1 s after one SIGTERM at 01:58:50; kernel fault lines since: 0; the pool holds 21.3 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 4 s by the clock
+the server's last lines:
+lunatic: request 1798844319442 /v1/completions agent=-
+lunatic: request 1798844319442 /v1/completions agent=-
+lunatic: done 1798844319446 agent=- prompt=62 cached=62 first_ms=- gen=0 total_ms=4
+lunatic: done 1798844327145 agent=- prompt=43 cached=43 first_ms=2 gen=256 total_ms=7698
+lunatic-local serve: received shutdown signal, flushing MoE profile & kv snapshot, exiting cleanly...
+after the stop GPUActive 1.62 GiB, pool 21.33 GiB, MemAvailable 28.56 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-02 01:58:54, on mains, battery 100%
+chain exit 0

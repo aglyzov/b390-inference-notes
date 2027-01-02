@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Launch cascadia (labscommunity/cascadia 0.2.7: its Linux release bundle under ~/.local/share/cascadia/0.2.7, the
+# binary and, in lib/ beside it, the OpenVINO 2026.4.1 and GenAI 2026.4.1.0 it was built with) on Intel's OpenVINO IR
+# of a model with its default engine, ov-genai, on the GPU: "sugar for a one-stage worker with an OpenAI API".
+# On Linux it reads no budget and caps nothing (engines.md, its section): the IR's size bounds a start.
+# Environment overrides: MODEL (default: Intel's Qwen3.8-27B int4 in the store), PORT (8097; its own default, 8000 on
+# every interface, is not used), ENGINE (ov-genai), DEVICE (GPU). Extra arguments go to `cascadia run`.
+# Run one engine at a time: this refuses while an engine is running (engine-running). Ready is GET /health = 200.
+# Stop: one SIGTERM when idle, ~/local/bin/stop-engine (its graceful close waits for nothing with a request in
+# flight, so never stop it then).
+set -euo pipefail
+
+MODEL="${MODEL:-$HOME/local/models/Qwen3.8-27B-int4-ov}"
+PORT="${PORT:-8097}"
+ENGINE="${ENGINE:-ov-genai}"
+DEVICE="${DEVICE:-GPU}"
+dir=$HOME/.local/share/cascadia/0.2.7
+
+# One engine at a time on this GPU: refuse while one runs. set -e stops here if ~/local/bin/engine-running itself
+# cannot run, before anything is started.
+running=$("$HOME/local/bin/engine-running")
+if [[ -n "$running" ]]; then
+  echo "run-cascadia: another engine is running ($running); run one at a time on this GPU" >&2
+  exit 1
+fi
+
+[ -x "$dir/cascadia" ] || { echo "run-cascadia: no cascadia at $dir (its release bundle cascadia-0.2.7-linux-x86_64.tar.gz)" >&2; exit 1; }
+MODEL="$(readlink -f "$MODEL")"
+[ -f "$MODEL/openvino_language_model.xml" ] || [ -f "$MODEL/openvino_model.xml" ] || { echo "run-cascadia: no OpenVINO IR at $MODEL" >&2; exit 1; }
+
+cd "$dir"   # its bundled libraries load from lib/ beside the binary
+echo 1000 > /proc/self/oom_score_adj 2>/dev/null || true   # out of memory, the kernel kills this engine first, not the desktop (run-bline)
+exec ./cascadia run "$MODEL" --engine "$ENGINE" --device "$DEVICE" --api "127.0.0.1:$PORT" "$@"

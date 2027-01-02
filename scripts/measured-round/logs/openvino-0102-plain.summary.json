@@ -1,0 +1,196 @@
+{
+ "name": "openvino-0102-plain",
+ "base": "http://127.0.0.1:8000",
+ "model": "Qwen4-35B-A3B-int4-ov",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 123,
+    "counts": "usage",
+    "tokens_per_piece": 1.0406504065040652,
+    "first_s": 0.1881731689791195,
+    "e2e_s": 4.79192510098801,
+    "decode_tok_s": 27.58841021194085,
+    "text": "      The ship was called the Meridian. It was not large, but it had been built with care. Its hull was black oak, its deck pale with salt and sun. The name meant little to the locals. To those who knew, it meant everything.\n      The captain was a woman named Elenya, though no one called her that. She was tall, with grey eyes and a habit of looking at the sea as if it owed her something. Her crew numbered twelve. They moved with the kind of precision that came from years of shared silence.\n      The cargo was not visible. It was stored below, in"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 210,
+    "prompt_tokens": 62,
+    "completion_tokens": 128,
+    "pieces": 117,
+    "counts": "usage",
+    "tokens_per_piece": 1.0940170940170941,
+    "first_s": 0.21510269798454829,
+    "e2e_s": 4.529266861005453,
+    "decode_tok_s": 29.44008934434611,
+    "text": "def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, 5, 8]\n    assert clamp([-1, 0, 100], 0, 10) == [0, 0, 10]\n    assert clamp([3, 4, 5], 3, 5) == [3, 4, 5]\n    assert clamp([], 0, 10) == []\n    assert clamp([2, 2, 2], 2, "
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 119,
+    "counts": "usage",
+    "tokens_per_piece": 1.0756302521008403,
+    "first_s": 0.12222598699736409,
+    "e2e_s": 4.520157491991995,
+    "decode_tok_s": 28.87973509634046,
+    "text": "\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了这份宁静。甲板上的水手开始忙碌起来，缆绳被解开，渡轮缓缓驶离码头。\n\t\n我靠在栏杆上，看着岸边的景物渐渐远去。海水在船尾翻涌，形成一道白色的轨迹。\n\t\n太阳升得更高了，海面上泛起金色的光芒。一群海鸥跟着渡轮飞翔，它们的叫声在空旷的海面上回荡。\n\t\n渡轮驶向更"
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "empty_streams": 0,
+    "tokens": 512,
+    "window_s": 17.946897921006894,
+    "aggregate_tok_s": 28.528607130522683,
+    "all_decoding_s": -0.1906380170257762,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 247,
+      "counts": "usage",
+      "tokens_per_piece": 1.0364372469635628,
+      "first_s": 9.29671139101265,
+      "e2e_s": 18.19120781798847,
+      "decode_tok_s": 28.670888471494987,
+      "text": "      The ship was called the Meridian. It was not large, but it had been built with care. Its hull was black oak, its deck pale with salt and sun. The name meant little to the locals. To those who knew, it meant everything.\n      The captain was a woman named Elenya, though no one called her that. She was tall, with grey eyes and a habit of looking at the sea as if it owed her something. Her crew numbered twelve. They moved with the kind of precision that came from years of shared silence.\n      The cargo was not visible. It was stored below, in a hold lined with lead and sealed with wax. The manifest listed it as “artefacts of historical significance.” That was true enough. It was also the least interesting thing about them.\n      The first passenger arrived just after six. He was young, dressed in the roughspun clothes of a dockhand, but his hands were soft and his boots were new. He carried a satchel and a look of nervous excitement. Elenya watched him from the quarterdeck and said nothing.\n      The second was older, a man with a limp and a face like clenched stone. He boarded without a word and went"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 256,
+      "pieces": 237,
+      "counts": "usage",
+      "tokens_per_piece": 1.080168776371308,
+      "first_s": 0.2438524619792588,
+      "e2e_s": 9.106495522981277,
+      "decode_tok_s": 28.773825718392438,
+      "text": "def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, 5, 8]\n    assert clamp([-1, 0, 100], 0, 10) == [0, 0, 10]\n    assert clamp([3, 4, 5], 3, 5) == [3, 4, 5]\n    assert clamp([], 0, 10) == []\n    assert clamp([2, 2, 2], 2, 2) == [2, 2, 2]\n    assert clamp([1, 2, 3], 1, 3) == [1, 2, 3]\n    assert clamp([0, 5, 10], 5, 5) == [5, 5, 5]\n    assert clamp([-10, -5, 0], -5, 0) == [-5, -5, 0]\n    assert clamp([1, 2, 3, 4, 5], 2, 4) == ["
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "empty_streams": 0,
+    "tokens": 1024,
+    "window_s": 35.34969813202042,
+    "aggregate_tok_s": 28.96771554245442,
+    "all_decoding_s": -18.157731824030634,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 247,
+      "counts": "usage",
+      "tokens_per_piece": 1.0364372469635628,
+      "first_s": 18.12478251400171,
+      "e2e_s": 26.721695188985905,
+      "decode_tok_s": 29.663678983416624,
+      "text": "      The ship was called the Meridian. It was not large, but it had been built with care. Its hull was black oak, its deck pale with salt and sun. The name meant little to the locals. To those who knew, it meant everything.\n      The captain was a woman named Elenya, though no one called her that. She was tall, with grey eyes and a habit of looking at the sea as if it owed her something. Her crew numbered twelve. They moved with the kind of precision that came from years of shared silence.\n      The cargo was not visible. It was stored below, in a hold lined with lead and sealed with wax. The manifest listed it as “artefacts of historical significance.” That was true enough. It was also the least interesting thing about them.\n      The first passenger arrived just after six. He was young, dressed in the roughspun clothes of a dockhand, but his hands were soft and his boots were new. He carried a satchel and a look of nervous excitement. Elenya watched him from the quarterdeck and said nothing.\n      The second was older, a man with a limp and a face like clenched stone. He boarded without a word and went"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 256,
+      "pieces": 237,
+      "counts": "usage",
+      "tokens_per_piece": 1.080168776371308,
+      "first_s": 26.924441249022493,
+      "e2e_s": 35.54113054400659,
+      "decode_tok_s": 29.59524587047118,
+      "text": "def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, 5, 8]\n    assert clamp([-1, 0, 100], 0, 10) == [0, 0, 10]\n    assert clamp([3, 4, 5], 3, 5) == [3, 4, 5]\n    assert clamp([], 0, 10) == []\n    assert clamp([2, 2, 2], 2, 2) == [2, 2, 2]\n    assert clamp([1, 2, 3], 1, 3) == [1, 2, 3]\n    assert clamp([0, 5, 10], 5, 5) == [5, 5, 5]\n    assert clamp([-10, -5, 0], -5, 0) == [-5, -5, 0]\n    assert clamp([1, 2, 3, 4, 5], 2, 4) == ["
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 245,
+      "counts": "usage",
+      "tokens_per_piece": 1.0448979591836736,
+      "first_s": 8.8714276770188,
+      "e2e_s": 17.947838552005123,
+      "decode_tok_s": 28.096186602479037,
+      "text": "\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了这份宁静。甲板上的水手开始忙碌起来，缆绳被解开，渡轮缓缓驶离码头。\n\t\n我靠在栏杆上，看着岸边的景物渐渐远去。海水在船尾翻涌，形成一道白色的轨迹。\n\t\n太阳升得更高了，海面上泛起金色的光芒。一群海鸥跟着渡轮飞翔，它们的叫声在空旷的海面上回荡。\n\t\n渡轮驶向更远的海域，我望着那片蔚蓝，突然明白了：有些告别不需要言语，就像这清晨的码头，安静地目送每一艘船离开，然后等待下一次重逢。\n\t\n#英语[话题]# #英语地道表达[话题]# #每日英语[话题]# #看世界[话题]# #英语翻译[话题]# #治愈系[话题]# #英语晨读[话题]# #看世界[话题]# #英语听力[话题]# #英语地道表达[话题]# #英语地道表达[话题]# #英语地道表达[话题]# #英语"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 247,
+      "counts": "usage",
+      "tokens_per_piece": 1.0364372469635628,
+      "first_s": 0.19099185898085125,
+      "e2e_s": 8.767103085992858,
+      "decode_tok_s": 29.73512105980108,
+      "text": "      The ship was called the Meridian. It was not large, but it had been built with care. Its hull was black oak, its deck pale with salt and sun. The name meant little to the locals. To those who knew, it meant everything.\n      The captain was a woman named Elenya, though no one called her that. She was tall, with grey eyes and a habit of looking at the sea as if it owed her something. Her crew numbered twelve. They moved with the kind of precision that came from years of shared silence.\n      The cargo was not visible. It was stored below, in a hold lined with lead and sealed with wax. The manifest listed it as “artefacts of historical significance.” That was true enough. It was also the least interesting thing about them.\n      The first passenger arrived just after six. He was young, dressed in the roughspun clothes of a dockhand, but his hands were soft and his boots were new. He carried a satchel and a look of nervous excitement. Elenya watched him from the quarterdeck and said nothing.\n      The second was older, a man with a limp and a face like clenched stone. He boarded without a word and went"
+     }
+    ]
+   }
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 7,
+    "counts": "usage",
+    "tokens_per_piece": 1.1428571428571428,
+    "first_s": 3.2266463260166347,
+    "e2e_s": 3.401828664005734,
+    "decode_tok_s": 40.141886663752544,
+    "text": "/` are gated on `is_core",
+    "prompt_tok_s": 741.3269873159529
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 5,
+    "counts": "usage",
+    "tokens_per_piece": 1.6,
+    "first_s": 8.9705411909963,
+    "e2e_s": 9.183939718001056,
+    "decode_tok_s": 33.27586654634849,
+    "text": "ne\n\n\n================\nFile:",
+    "prompt_tok_s": 975.8608553948069
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107873,
+    "prompt_tokens": 32823,
+    "completion_tokens": 8,
+    "pieces": 5,
+    "counts": "usage",
+    "tokens_per_piece": 1.6,
+    "first_s": 31.999651552992873,
+    "e2e_s": 32.223678743001074,
+    "decode_tok_s": 37.174979421362345,
+    "text": "56 is\n`1bf7",
+    "prompt_tok_s": 1025.729919141264
+   }
+  ]
+ }
+}

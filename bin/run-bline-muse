@@ -13,7 +13,7 @@
 # trained length),
 # PORT (default 8092), SERVED (default: the pack's and the folder's names, which /v1/models advertises; xenithium
 # stays an alias), DRAFTER (default 1; 0 = none), DRAFTER_MODEL (default: DBlaze-P8 beside the model folder).
-# Run one engine at a time: this refuses while b70-serve, b70-decode or xenithium-server is running (engine-running).
+# Run one engine at a time: this refuses while an engine is running (engine-running).
 # Start it in a unit of its own, after the pool is drained (gpu-reclaim-pressure); ready is GET /health = 200.
 # Stop: one SIGTERM when idle.
 #   systemd-run --user --scope -p OOMPolicy=kill -- ~/local/bin/run-bline-muse
@@ -29,7 +29,7 @@ SERVED="${SERVED:-$(basename "$(dirname "$MODEL")")-$(basename "$MODEL")}"
 DRAFTER="${DRAFTER:-1}"
 DRAFTER_MODEL="${DRAFTER_MODEL:-$pack/DBlaze-P8}"
 
-# One engine at a time on this GPU: refuse while b70-serve, b70-decode or xenithium-server runs. set -e stops here if
+# One engine at a time on this GPU: refuse while an engine runs (engine-running). set -e stops here if
 # ~/local/bin/engine-running itself cannot run, before anything is started.
 running=$("$HOME/local/bin/engine-running")
 if [[ -n "$running" ]]; then

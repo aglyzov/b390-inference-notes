@@ -1,0 +1,54 @@
+Running as unit: run-p3801983-i7956135.scope; invocation ID: ae219caf9f48406fbf83cff1f60d7a9c
+=== 2027-01-02 03:15:01, cascadia-0102: run-cascadia, port 8097, variants ovgenai; on mains, battery 100%
+=== 2027-01-02 03:15:01, cascadia-0102.ovgenai: on mains, battery 100%; before the start GPUActive 1.63 GiB, pool 0.35 GiB, MemAvailable 49.46 GiB
+ready after 7 s: GPUActive 17.11 GiB, pool 0.00 GiB, MemAvailable 34.03 GiB; the engine's processes keep 15.44 GiB resident on the GPU
+5 s idle: GPUActive 17.11 GiB, pool 0.00 GiB, MemAvailable 34.02 GiB; resident 15.44 GiB
+=== 2027-01-02 03:15:14, cascadia-0102-ovgenai: http://127.0.0.1:8097, served as Qwen3.8-27B-int4-ov; on mains, battery 100 %; GPUActive 17.11 GiB, pool 0.00 GiB, MemAvailable 33.99 GiB
+03:15:15 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok in 1 pieces (usage) | first token  19.084 s | decode none | e2e 19.08 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+  code     prompt     62 tok | gen   0 tok (usage) | first token  -1.000 s | decode no token: ended at once | e2e 0.56 s | begins: ''
+  cjk      prompt     39 tok | gen 128 tok in 1 pieces (usage) | first token  18.709 s | decode none | e2e 18.71 s | begins: ' \n我站在船尾，看着对岸的轮廓一点点清晰。风从海面上来，带着咸味，吹得衣角翻起来。\n \n“你确定要回去？”\n \n声音从身'
+03:15:56 --- 2 streams at once, 256 tokens each: no stream got a token
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 1 pieces (usage) | first token  36.594 s | decode none | e2e 36.59 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+  stream1  prompt     62 tok | gen   0 tok (usage) | first token  -1.000 s | decode no token: ended at once | e2e 0.16 s | begins: ''
+03:16:33 --- 4 streams at once, 256 tokens each: 10.4 tok/s aggregate over 73.98 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok in 1 pieces (usage) | first token  73.696 s | decode none | e2e 73.70 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+  stream1  prompt     62 tok | gen   0 tok (usage) | first token  -1.000 s | decode no token: ended at once | e2e 0.20 s | begins: ''
+  stream2  prompt     39 tok | gen 256 tok in 1 pieces (usage) | first token  37.163 s | decode none | e2e 37.16 s | begins: ' \n我站在船尾，看着对岸的轮廓一点点清晰。风从海面上来，带着咸味，吹得衣角翻起来。\n \n“你确定要回去？”\n \n声音从身'
+  stream3  prompt     43 tok | gen 256 tok in 1 pieces (usage) | first token 111.139 s | decode none | e2e 111.14 s | begins: 'I had come to buy a fish. Not a metaphor, not a symbol, not '
+03:18:24 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   5.121 s | prompt pass 467 tok/s
+  8000     prompt   8754 tok | first token  11.690 s | prompt pass 749 tok/s
+  32000    prompt  32828 tok | first token  58.885 s | prompt pass 557 tok/s
+=== 2027-01-02 03:19:40; on mains, battery 100 %; GPUActive 19.76 GiB, pool 5.63 GiB, MemAvailable 25.03 GiB
+after the round GPUActive 19.76 GiB, pool 5.63 GiB, MemAvailable 25.03 GiB; resident 18.08 GiB
+--- the server's lines on memory, the plan and the drafter ---
+11:2027-01-02T00:15:08.536168Z  INFO cascadia_engine_openvino::genai: ov-genai warmup ok spec_k=0 prompt_lookup=0
+18:2027-01-02T00:15:15.505408Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-1d3a3d847d274cbd961d7a02a4f59784 tokens=2 elapsed_s=0.508849117 tok_s=3.9304381852744767
+19:2027-01-02T00:15:34.589747Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-2b184858d2d440aaa61b66646720739f tokens=128 elapsed_s=19.083089483 tok_s=6.70750929056994
+20:2027-01-02T00:15:36.151378Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-3ef4eb7fa70d4ef48f410a08f45ad076 tokens=0 elapsed_s=0.55924147 tok_s=0.0
+21:2027-01-02T00:15:55.861160Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-daa27dddf88e4f4880060c0d81d0282e tokens=128 elapsed_s=18.707218389 tok_s=6.842278597403078
+22:2027-01-02T00:15:57.020929Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-eec3d95b05974063a2303efe4ff8e67b tokens=0 elapsed_s=0.156105557 tok_s=0.0
+23:2027-01-02T00:16:33.457317Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-81d75bc3f5fb4259b44712c2f9bad377 tokens=256 elapsed_s=36.435678786 tok_s=7.026080164543693
+24:2027-01-02T00:16:33.653012Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-6084218ddf2c429190fdc7cdc96e745a tokens=0 elapsed_s=0.193864164 tok_s=0.0
+25:2027-01-02T00:17:10.621399Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-ca0c4508862248459f523f23578e3a33 tokens=256 elapsed_s=36.967626203 tok_s=6.9249780495569135
+26:2027-01-02T00:17:47.153730Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-b4d4ac437c8540da8afb61a2c3d2154b tokens=256 elapsed_s=36.531678332 tok_s=7.007616723038872
+27:2027-01-02T00:18:24.596967Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-7995bb83b4bd494bad897621169c651e tokens=256 elapsed_s=37.440224688 tok_s=6.837565803445907
+28:2027-01-02T00:18:29.721995Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-73d93376f09c42a5ac0bf0c68033dc31 tokens=8 elapsed_s=5.119047721 tok_s=1.5627906665494435
+29:2027-01-02T00:18:41.411216Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-dde33512a5894b098a2d84d1195d4f56 tokens=8 elapsed_s=11.687443159 tok_s=0.6844953075848366
+30:2027-01-02T00:19:40.293607Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-bfda33f037be4ab9b90b59dd8dc61072 tokens=8 elapsed_s=58.879160019 tok_s=0.13587150355776886
+cascadia (pid 3802005) gone 2 s after one SIGTERM at 03:19:43; kernel fault lines since: 0; the pool holds 7.8 GiB (the port counts it at its next start; before B-Line or a benchmark: ~/local/bin/gpu-reclaim-pressure)
+stopped: stop-engine exit 0, the launcher's exit 0, 5 s by the clock
+the server's last lines:
+2027-01-02T00:18:29.721995Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-73d93376f09c42a5ac0bf0c68033dc31 tokens=8 elapsed_s=5.119047721 tok_s=1.5627906665494435
+2027-01-02T00:18:41.411216Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-dde33512a5894b098a2d84d1195d4f56 tokens=8 elapsed_s=11.687443159 tok_s=0.6844953075848366
+2027-01-02T00:19:40.293607Z  INFO cascadia_engine_openvino::genai: task done task=cmpl-bfda33f037be4ab9b90b59dd8dc61072 tokens=8 elapsed_s=58.879160019 tok_s=0.13587150355776886
+2027-01-02T00:19:43.337477Z  INFO cascadia_cli: shutdown signal received; running graceful close signal=SIGTERM pid=3802005
+2027-01-02T00:19:43.643421Z  INFO cascadia_cli: runner.close() complete
+after the stop GPUActive 1.64 GiB, pool 7.77 GiB, MemAvailable 42.13 GiB
+kernel GPU fault lines since the start: 0
+END 2027-01-02 03:19:48, on mains, battery 100%
+chain exit 0

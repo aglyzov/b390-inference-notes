@@ -1,0 +1,21 @@
+=== 2027-01-02 02:16:47, lunatic-0102-plain: http://127.0.0.1:8096, served as Qwen4-35B-A3B; on mains, battery 100 %; GPUActive 22.50 GiB, pool 0.00 GiB, MemAvailable 28.35 GiB
+02:16:48 --- the golden prompts, one stream (greedy, 128 tokens)
+--- the figures
+  prose    prompt     43 tok | gen 128 tok (usage) | first token   0.174 s | decode 30.8 tok/s | e2e 4.30 s | begins: '      The ship was called the Meridian. It was not a warship'
+  code     prompt     62 tok | gen  64 tok (usage) | first token   0.362 s | decode 33.0 tok/s | e2e 2.30 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  cjk      prompt     39 tok | gen 128 tok in 110 pieces (usage) | first token   0.221 s | decode 32.9 tok/s | e2e 4.08 s | begins: '\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点'
+02:17:01 --- 2 streams at once, 256 tokens each: 33.4 tok/s aggregate over 9.59 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   0.005 s | decode 33.0 tok/s | e2e 7.73 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok (usage) | first token   7.729 s | decode 33.8 tok/s | e2e 9.62 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+02:17:11 --- 4 streams at once, 256 tokens each: 33.4 tok/s aggregate over 24.92 s; never decoding together: served one after the other
+--- the figures
+  stream0  prompt     43 tok | gen 256 tok (usage) | first token   7.540 s | decode 32.7 tok/s | e2e 15.35 s | begins: '      The ship was called the Meridian. It was not a warship'
+  stream1  prompt     62 tok | gen  64 tok (usage) | first token  15.350 s | decode 33.6 tok/s | e2e 17.26 s | begins: 'def main():\n    values = [1, 5, 10, 15, 20]\n    lo = 5\n    h'
+  stream2  prompt     39 tok | gen 256 tok in 220 pieces (usage) | first token  17.257 s | decode 33.3 tok/s | e2e 24.92 s | begins: '\t\n📍 地点：上海十六铺码头\n📷 设备：Sony A7M4 + 24-70mm F2.8 GM II\n🕒 时间：清晨6点'
+  stream3  prompt     43 tok | gen 256 tok (usage) | first token   0.004 s | decode 33.8 tok/s | e2e 7.54 s | begins: '      The ship was called the Meridian. It was not a warship'
+02:17:36 --- the prompt pass, one stream (the first token's delay; the server's count of the prompt; the same text again, a head of its own before each prompt)
+  2000     prompt   2392 tok | first token   2.472 s | prompt pass 968 tok/s
+  8000     prompt   8754 tok | first token   8.594 s | prompt pass 1019 tok/s
+  32000    prompt  32826 tok | first token  30.761 s | prompt pass 1067 tok/s
+=== 2027-01-02 02:18:18; on mains, battery 100 %; GPUActive 23.31 GiB, pool 0.00 GiB, MemAvailable 26.87 GiB

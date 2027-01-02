@@ -1,0 +1,199 @@
+{
+ "name": "ornith-0101-mtp",
+ "base": "http://127.0.0.1:8000",
+ "model": "ornith-1.5-35b-a3b",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 86,
+    "counts": "usage",
+    "tokens_per_piece": 1.4883720930232558,
+    "first_s": 0.19004466600017622,
+    "e2e_s": 2.879137518000789,
+    "decode_tok_s": 47.22851499344585,
+    "text": "The morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 210,
+    "prompt_tokens": 62,
+    "completion_tokens": 128,
+    "pieces": 72,
+    "counts": "usage",
+    "tokens_per_piece": 1.7777777777777777,
+    "first_s": 0.23591738397954032,
+    "e2e_s": 2.5278942309960257,
+    "decode_tok_s": 55.411715371533695,
+    "text": "print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4, 5], 0, 10))\nprint(clamp([1, 2, 3, 4, 5], -10, 0))\nprint(clamp([1, 2, 3, 4, 5], 10, 20))\nprint(clamp([1, 2, 3, 4, 5], 5, 1))"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 110,
+    "counts": "usage",
+    "tokens_per_piece": 1.1636363636363636,
+    "first_s": 0.1795524579938501,
+    "e2e_s": 3.6546882840048056,
+    "decode_tok_s": 36.54569985151809,
+    "text": "我坐在长椅上，看着远处海平线上那抹淡淡的灰蓝，心里却想着昨天那个电话。\n\"你妈住院了，情况不太好。\"\n我放下手中的咖啡，指尖发凉。\n\"什么时候的事？\"\n\"昨晚。急性心梗。\"\n我站起身，缆绳在手里勒出红痕。\n\"我马上回去。\"\n渡轮启动，船身轻轻一晃，我扶着栏杆，望向家的方向。\n天快亮了，海风很冷。\n帮我扩写\n\n<think>\n用户希望我扩写这段文字。这是一段很有氛围感的文学"
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "tokens": 512,
+    "window_s": 7.0584795879840385,
+    "aggregate_tok_s": 72.53686769479368,
+    "all_decoding_s": 6.302390488010133,
+    "tokens_while_all_decode": 478.4,
+    "tok_s_while_all_decode": 75.90770532389627,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 160,
+      "counts": "usage",
+      "tokens_per_piece": 1.6,
+      "first_s": 0.3616929840063676,
+      "e2e_s": 7.420203751011286,
+      "decode_tok_s": 36.12676027768045,
+      "text": "The morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 256,
+      "pieces": 140,
+      "counts": "usage",
+      "tokens_per_piece": 1.8285714285714285,
+      "first_s": 0.45590270499815233,
+      "e2e_s": 6.7583222670073155,
+      "decode_tok_s": 40.46083791303,
+      "text": "print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4, 5], 0, 10))\nprint(clamp([1, 2, 3, 4, 5], 0, 3))\nprint(clamp([1, 2, 3, 4, 5], 2, 10))\nprint(clamp([1, 2, 3, 4, 5], 0, 0))\nprint(clamp([1, 2, 3, 4, 5], 10, 10))\nprint(clamp([1, 2, 3, 4, 5], 10, 0))\nprint(clamp([1, 2, 3, 4, 5], -10, 10))\nprint(clamp([1, 2, 3, 4, 5], -10, 0))\nprint(clamp([1, 2, 3, 4, 5], 0, -1"
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "tokens": 1024,
+    "window_s": 11.357241593970684,
+    "aggregate_tok_s": 90.16273815497767,
+    "all_decoding_s": 8.777013098006137,
+    "tokens_while_all_decode": 872.9556369000909,
+    "tok_s_while_all_decode": 99.45930661746411,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 159,
+      "counts": "usage",
+      "tokens_per_piece": 1.610062893081761,
+      "first_s": 0.7297555480035953,
+      "e2e_s": 10.82294434600044,
+      "decode_tok_s": 25.2646188486339,
+      "text": "The morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats"
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 256,
+      "pieces": 138,
+      "counts": "usage",
+      "tokens_per_piece": 1.855072463768116,
+      "first_s": 0.729787929012673,
+      "e2e_s": 9.50682327101822,
+      "decode_tok_s": 29.05316388988049,
+      "text": "print(clamp([1, 2, 3, 4, 5], 2, 4))\nprint(clamp([1, 2, 3, 4, 5], 0, 10))\nprint(clamp([1, 2, 3, 4, 5], -10, 0))\nprint(clamp([1, 2, 3, 4, 5], 10, 20))\nprint(clamp([1, 2, 3, 4, 5], 5, 1))\nprint(clamp([1, 2, 3, 4, 5], 3, 3))\nprint(clamp([1, 2, 3, 4, 5], 3, 3.5))\nprint(clamp([1, 2, 3, 4, 5], 3.5, 3))\nprint(clamp([1, 2, 3, 4, 5], 3.5, 3.5))\nprint(clamp([1, 2, 3, 4, 5], "
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 196,
+      "counts": "usage",
+      "tokens_per_piece": 1.3061224489795917,
+      "first_s": 0.7295728369790595,
+      "e2e_s": 12.003710804972798,
+      "decode_tok_s": 22.61820856819341,
+      "text": "我坐在长椅上，看着远处海平线上那艘缓缓驶来的渡轮，心里却想着另一件事。\n我今年35岁，已经结婚十年。\n这十年里，我做过很多梦，但有一个梦，我反复做过很多次。\n梦里，我站在一片无边无际的沙滩上，脚下是温热的沙子，海风带着咸味。\n一个男人牵着我的手，带我往海边走。\n他的手掌很宽厚，握得很紧，我能感觉到他掌心的温度。\n我看不清他的脸，但我知道，那个人不是我的丈夫。\n梦里的我，总是很幸福。\n可醒来后，那种失落感，会持续一整天。\n优化\n\n<think>\nThe user has shared a piece of creative writing - a first-person narrative about a married woman who keeps having the same dream about a mysterious man on a beach. They've asked me to \"优化\" (optimize/improve) it.\n\nLet me analyze what's here:\n- Setting: A quiet morning dock, seagulls, ferry warming up\n- Protagonist: 35 years old, married 10 years\n- The recurring dream: A beach, a man holding her hand, she can't see his"
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 158,
+      "counts": "usage",
+      "tokens_per_piece": 1.620253164556962,
+      "first_s": 0.6464336650096811,
+      "e2e_s": 10.777656708989525,
+      "decode_tok_s": 25.169787716134405,
+      "text": "The morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats bobbed gently, and the smell of salt and fish filled the air.\nThe morning sun crept over the rooftops, and the harbour came alive. Boats"
+     }
+    ]
+   }
+  ],
+  "flush_status": [
+   200,
+   200,
+   200
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 7,
+    "counts": "usage",
+    "tokens_per_piece": 1.1428571428571428,
+    "first_s": 1.5976025570125785,
+    "e2e_s": 1.792693360010162,
+    "decode_tok_s": 35.884987119266135,
+    "text": "/` are therefore **fp16",
+    "prompt_tok_s": 1497.243472414627
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 8,
+    "counts": "usage",
+    "tokens_per_piece": 1.0,
+    "first_s": 4.218523441988509,
+    "e2e_s": 4.468066475004889,
+    "decode_tok_s": 28.056538749110437,
+    "text": "fuffle that never happened: a `",
+    "prompt_tok_s": 2075.1336623777484
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107795,
+    "prompt_tokens": 32768,
+    "completion_tokens": 8,
+    "pieces": 7,
+    "counts": "usage",
+    "tokens_per_piece": 1.1428571428571428,
+    "first_s": 17.370634582999628,
+    "e2e_s": 17.606711468019057,
+    "decode_tok_s": 29.658695904326162,
+    "text": "56 is `0x22",
+    "prompt_tok_s": 1886.4020104406281
+   }
+  ]
+ }
+}

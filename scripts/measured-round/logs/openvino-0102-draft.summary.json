@@ -1,0 +1,196 @@
+{
+ "name": "openvino-0102-draft",
+ "base": "http://127.0.0.1:8000",
+ "model": "Qwen4-35B-A3B-int4-ov",
+ "steps": {
+  "golden": [
+   {
+    "tag": "prose",
+    "prompt_chars": 198,
+    "prompt_tokens": 43,
+    "completion_tokens": 128,
+    "pieces": 81,
+    "counts": "usage",
+    "tokens_per_piece": 1.5802469135802468,
+    "first_s": 1.2942700500134379,
+    "e2e_s": 5.041617968992796,
+    "decode_tok_s": 33.89305719300363,
+    "text": "      The ship was called the Meridian. It was not large, but it was fast and had been refitted twice in the last decade. Its hull was painted a dull grey, the kind of colour that did not draw attention in ports where attention could be dangerous. The name was modest, almost forgettable.\n      Captain Elias Vorn stood at the rail, watching the dockhands load crates of salted fish and canvas-wrapped tools. He was a man in his fifties, lean and weathered, with a face that seemed carved by wind and salt. His eyes were the colour of old iron, and they missed"
+   },
+   {
+    "tag": "code",
+    "prompt_chars": 210,
+    "prompt_tokens": 62,
+    "completion_tokens": 126,
+    "pieces": 59,
+    "counts": "usage",
+    "tokens_per_piece": 2.135593220338983,
+    "first_s": 0.3048672530276235,
+    "e2e_s": 3.2220875060011167,
+    "decode_tok_s": 42.86036080332065,
+    "text": "def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, 5, 8]\n    assert clamp([-1, 0, 100], 0, 10) == [0, 0, 10]\n    assert clamp([3, 4, 5], 3, 5) == [3, 4, 5]\n    assert clamp([], 0, 10) == []\n    print(\"clamp tests passed\")\n\ntest_clamp()\n"
+   },
+   {
+    "tag": "cjk",
+    "prompt_chars": 48,
+    "prompt_tokens": 39,
+    "completion_tokens": 128,
+    "pieces": 78,
+    "counts": "usage",
+    "tokens_per_piece": 1.641025641025641,
+    "first_s": 0.13942392799071968,
+    "e2e_s": 3.8898514499887824,
+    "decode_tok_s": 33.86553505190659,
+    "text": "\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了这份宁静。甲板上的水手开始忙碌起来，缆绳被解开，渡轮缓缓驶离码头。\n\t\n我靠在栏杆上，看着岸边的景物渐渐远去。海水在船尾翻涌，形成一道白色的轨迹。\n\t\n太阳升得更高了，海面上泛起金色的光芒。一群海鸥跟着渡轮飞翔，它们的叫声和海浪声交织在一起。\n\t\n渡轮驶向深蓝"
+   }
+  ],
+  "streams": [
+   {
+    "streams": 2,
+    "empty_streams": 0,
+    "tokens": 382,
+    "window_s": 10.68119100399781,
+    "aggregate_tok_s": 35.763801982103224,
+    "all_decoding_s": -0.2164479049970396,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 163,
+      "counts": "usage",
+      "tokens_per_piece": 1.5705521472392638,
+      "first_s": 3.2564706970006227,
+      "e2e_s": 10.923739823017968,
+      "decode_tok_s": 33.25978626361803,
+      "text": "      The ship was called the Meridian. It was not large, but it was fast and had been refitted twice in the last decade. Its hull was painted a dull grey, the kind of colour that did not draw attention in ports where attention could be dangerous. The name was modest, almost forgettable.\n      Captain Elias Vorn stood at the rail, watching the dockhands load crates of salted fish and canvas-wrapped tools. He was a man in his fifties, lean and weathered, with a face that seemed carved by wind and salt. His eyes were the colour of old iron, and they missed nothing.\n      He had been at sea for forty years. He had sailed under every flag that mattered and a few that did not. He had seen wars flare and fade. He had seen empires rise and crumble. He had learned that the sea did not care for flags or empires. It only cared for those who respected it.\n      The first mate, Lysa Dren, joined him at the rail. She was younger, perhaps thirty, with dark hair pulled back in a severe braid. She had served under him for six years and had earned his trust in storms and in skirmishes.\n     "
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 126,
+      "pieces": 59,
+      "counts": "usage",
+      "tokens_per_piece": 2.135593220338983,
+      "first_s": 0.24219607000122778,
+      "e2e_s": 3.040567038988229,
+      "decode_tok_s": 44.677534536713445,
+      "text": "def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, 5, 8]\n    assert clamp([-1, 0, 100], 0, 10) == [0, 0, 10]\n    assert clamp([3, 4, 5], 3, 5) == [3, 4, 5]\n    assert clamp([], 0, 10) == []\n    print(\"clamp tests passed\")\n\ntest_clamp()\n"
+     }
+    ]
+   },
+   {
+    "streams": 4,
+    "empty_streams": 0,
+    "tokens": 894,
+    "window_s": 25.157174619991565,
+    "aggregate_tok_s": 35.536582048827064,
+    "all_decoding_s": -10.557170262007276,
+    "tokens_while_all_decode": 0.0,
+    "tok_s_while_all_decode": null,
+    "per_stream": [
+     {
+      "tag": "stream0",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 163,
+      "counts": "usage",
+      "tokens_per_piece": 1.5705521472392638,
+      "first_s": 10.655734928004676,
+      "e2e_s": 17.875033385003917,
+      "decode_tok_s": 35.32366859702967,
+      "text": "      The ship was called the Meridian. It was not large, but it was fast and had been refitted twice in the last decade. Its hull was painted a dull grey, the kind of colour that did not draw attention in ports where attention could be dangerous. The name was modest, almost forgettable.\n      Captain Elias Vorn stood at the rail, watching the dockhands load crates of salted fish and canvas-wrapped tools. He was a man in his fifties, lean and weathered, with a face that seemed carved by wind and salt. His eyes were the colour of old iron, and they missed nothing.\n      He had been at sea for forty years. He had sailed under every flag that mattered and a few that did not. He had seen wars flare and fade. He had seen empires rise and crumble. He had learned that the sea did not care for flags or empires. It only cared for those who respected it.\n      The first mate, Lysa Dren, joined him at the rail. She was younger, perhaps thirty, with dark hair pulled back in a severe braid. She had served under him for six years and had earned his trust in storms and in skirmishes.\n     "
+     },
+     {
+      "tag": "stream1",
+      "prompt_chars": 210,
+      "prompt_tokens": 62,
+      "completion_tokens": 126,
+      "pieces": 59,
+      "counts": "usage",
+      "tokens_per_piece": 2.135593220338983,
+      "first_s": 7.646868076000828,
+      "e2e_s": 10.453630931006046,
+      "decode_tok_s": 44.54478221204434,
+      "text": "def test_clamp():\n    assert clamp([1, 5, 10], 2, 8) == [2, 5, 8]\n    assert clamp([-1, 0, 100], 0, 10) == [0, 0, 10]\n    assert clamp([3, 4, 5], 3, 5) == [3, 4, 5]\n    assert clamp([], 0, 10) == []\n    print(\"clamp tests passed\")\n\ntest_clamp()\n"
+     },
+     {
+      "tag": "stream2",
+      "prompt_chars": 48,
+      "prompt_tokens": 39,
+      "completion_tokens": 256,
+      "pieces": 147,
+      "counts": "usage",
+      "tokens_per_piece": 1.7414965986394557,
+      "first_s": 17.97720617300365,
+      "e2e_s": 25.362947746994905,
+      "decode_tok_s": 34.52728480651582,
+      "text": "\t\n我站在栈桥上，看着水面反射出第一缕阳光。远处的岛屿像沉睡的巨兽，轮廓在晨雾中若隐若现。\n\t\n渡轮靠岸了，汽笛声打破了这份宁静。甲板上的水手开始忙碌起来，缆绳被解开，渡轮缓缓驶离码头。\n\t\n我靠在栏杆上，看着岸边的景物渐渐远去。海水在船尾翻涌，形成一道白色的轨迹。\n\t\n太阳升得更高了，海面上泛起金色的光芒。一群海鸥跟着渡轮飞翔，它们的叫声和海浪声交织在一起。\n\t\n渡轮驶向深蓝，载着新的一天，和无限的可能。🌅🚢\n\t\n#清晨码头[话题]# #渡轮时光[话题]# #海景[话题]# #晨光[话题]# #旅行[话题]# #日常[话题]# #生活[话题]# #记录[话题]# #分享[话题]# #随手拍[话题]# #手机摄影[话题]# #AI[话题]# #Midjourney[话题]# #AI绘画[话题]# #AI插画[话题]# #AI艺术[话题]# #AI生成["
+     },
+     {
+      "tag": "stream3",
+      "prompt_chars": 198,
+      "prompt_tokens": 43,
+      "completion_tokens": 256,
+      "pieces": 163,
+      "counts": "usage",
+      "tokens_per_piece": 1.5705521472392638,
+      "first_s": 0.20549500398919918,
+      "e2e_s": 7.420375754998531,
+      "decode_tok_s": 35.345284375937126,
+      "text": "      The ship was called the Meridian. It was not large, but it was fast and had been refitted twice in the last decade. Its hull was painted a dull grey, the kind of colour that did not draw attention in ports where attention could be dangerous. The name was modest, almost forgettable.\n      Captain Elias Vorn stood at the rail, watching the dockhands load crates of salted fish and canvas-wrapped tools. He was a man in his fifties, lean and weathered, with a face that seemed carved by wind and salt. His eyes were the colour of old iron, and they missed nothing.\n      He had been at sea for forty years. He had sailed under every flag that mattered and a few that did not. He had seen wars flare and fade. He had seen empires rise and crumble. He had learned that the sea did not care for flags or empires. It only cared for those who respected it.\n      The first mate, Lysa Dren, joined him at the rail. She was younger, perhaps thirty, with dark hair pulled back in a severe braid. She had served under him for six years and had earned his trust in storms and in skirmishes.\n     "
+     }
+    ]
+   }
+  ],
+  "long": [
+   {
+    "tag": "2000",
+    "prompt_chars": 6800,
+    "prompt_tokens": 2392,
+    "completion_tokens": 8,
+    "pieces": 6,
+    "counts": "usage",
+    "tokens_per_piece": 1.3333333333333333,
+    "first_s": 3.0088355890184175,
+    "e2e_s": 3.210759720997885,
+    "decode_tok_s": 34.77970431113693,
+    "text": "/` are all `#if __",
+    "prompt_tok_s": 794.9919260229005
+   },
+   {
+    "tag": "8000",
+    "prompt_chars": 27200,
+    "prompt_tokens": 8754,
+    "completion_tokens": 8,
+    "pieces": 5,
+    "counts": "usage",
+    "tokens_per_piece": 1.6,
+    "first_s": 9.011960912001086,
+    "e2e_s": 9.236785738001345,
+    "decode_tok_s": 31.47740528002627,
+    "text": "ne\n\n```\n\n## File:",
+    "prompt_tok_s": 971.3757178354421
+   },
+   {
+    "tag": "32000",
+    "prompt_chars": 107873,
+    "prompt_tokens": 32822,
+    "completion_tokens": 8,
+    "pieces": 6,
+    "counts": "usage",
+    "tokens_per_piece": 1.3333333333333333,
+    "first_s": 31.021686865016818,
+    "e2e_s": 31.38990153101622,
+    "decode_tok_s": 20.821676974489275,
+    "text": "56 is\n`8b1",
+    "prompt_tok_s": 1058.0340180344415
+   }
+  ]
+ }
+}

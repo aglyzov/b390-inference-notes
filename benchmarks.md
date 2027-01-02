@@ -1,6 +1,6 @@
 # Benchmarks and measured behavior
 
-Last updated: 2027-01-01.
+Last updated: 2027-01-02.
 
 > **2026-12-28: xpu-serve, inferzero and XeMaya were removed** at the user's request after the Q6_K measurements
 > below, and with them their scripts, prompts and logs (`scripts/q6/`, `scripts/inferzero/`, `gemma4_*.sh`,
@@ -1504,6 +1504,225 @@ Not run here. Its maintainers measured CPU decode on a remote Core Ultra X7 358H
 34.3 tok/s after a 512-token prompt and 25.2 after 8,192 with 12 workers (28.2 and 21.8 with 6),
 without a drafter. xpu-serve's GPU decode on this machine is in that band plain and above it with
 the assistant. That is a comparison across machines, not a measurement of Xenolith on this one.
+
+## SGLang XPU by Sybil's recipe on Ornith-1.5-35B-A3B (2027-01-01, mains)
+
+The engine, the image and the launcher are in `engines.md`, "Sybil Solutions' SGLang XPU recipe". The model is not
+Qwen4-35B-A3B as the two engines above serve it but a fine-tune of the same family in EXL3 4 bpw (`models.md`), so
+nothing here is a round with them. The prompts are this repository's: the three golden prompts (the port's tests),
+greedy, 128 tokens each, and the technical text of `scripts/b390-bline/prompts/muse/long32k.txt` at three lengths, the
+server's prefix cache flushed before each. Every figure is the client's, from the arrival times of a streamed reply
+(`scripts/measured-round/round.py`): the first token's delay; the decode rate from the first token to the last; for
+several streams, the tokens of all over the window in which every stream decodes, the aggregate over the whole window
+in brackets. Tokens a second.
+
+| | plain (`DRAFT=0`), 23:28:48–23:30:50 | the recipe's draft, 262,144 tokens, 23:26:17–23:28:27 | the recipe as pinned, 1,052,672 tokens, 23:21–23:25 |
+|---|---|---|---|
+| prose, 43 prompt tokens | first token 0.189 s; 35.1 | 0.190 s; 47.2 (128 tokens in 86 pieces) | 0.182 s; 44.2 (86 pieces) |
+| code, 62 | 0.239 s; 35.6 | 0.236 s; 55.4 (72 pieces) | 0.256 s; 52.8 (72 pieces) |
+| cjk, 39 | 0.197 s; 35.7 (126 pieces) | 0.180 s; 36.5 (110 pieces) | 0.241 s; 34.3 (110 pieces) |
+| 2 streams, 256 tokens each | 56.5 [55.7] | 75.9 [72.5] | 73.6 [70.4] |
+| 4 streams, 256 tokens each | 86.5 [85.8] | 99.5 [90.2] | 101.8 [91.2] |
+| 2,392 prompt tokens | first token 2.065 s; 1,158 | 1.598 s; 1,497 | 2.128 s; 1,124 |
+| 8,754 | 4.560 s; 1,920 | 4.219 s; 2,075 | 5.080 s; 1,723 |
+| 32,768 | 16.344 s; 2,005 | 17.371 s; 1,886 | 16.986 s; 1,929 |
+
+The server's own lines for the same steps (medians of its decode windows): plain 35, 57 and 86 tok/s on 1, 2 and 4
+streams; with the draft 36, 76 and 93, the draft's acceptance 1.38, 1.74 and 1.63. A step is 28.5 ms plain and about
+32 ms with the draft (a probe of the gaps between a reply's pieces: a steady 35 ms, the same from the host and from
+inside the container, and a request without streaming took the same 6.3 s for 256 tokens).
+
+- **What the draft buys:** +34 % / +55 % / +2 % on one stream (prose / code / cjk), +34 % on two streams, +15 % on
+  four; nothing in the prompt pass.
+- **The texts:** with and without the draft the greedy text of every golden prompt parts inside the first sentence
+  (character 41, 15 and 16 of prose, code and cjk): `engines.md`, the section's "Determinism".
+- **Memory:** 23.22 GiB resident without the draft, 24.31 GiB with it, 34.2 GiB at the recipe's pool (`memory.md`).
+- **Startup:** 6 min 25 s the first time (the image's JIT compiling for this die), 53–72 s after.
+- **Not measured:** a prompt past 32K tokens (theirs: 980 and 628 tok/s at 128K and 256K, cold); vision, tools and
+  the reasoning parser; four streams with prompts of different lengths; more than four streams; on battery; the same
+  text under Qwen4-35B-A3B as the port serves it.
+
+### Reproduce
+
+```bash
+# one start after another, each asked the round: mtp (the recipe's draft, a 262,144-token pool), plain (DRAFT=0),
+# recipe (as pinned); in a unit of its own; the launcher's logs and this script's output under scripts/b390-sglang/logs/
+systemd-run --user --scope -p OOMPolicy=kill -- ~/local/inference/scripts/b390-sglang/round.sh NAME mtp plain
+
+# the round alone, against a server that is up (--flush is SGLang's path; any server with /v1/completions streams)
+python3 ~/local/inference/scripts/measured-round/round.py NAME --base http://127.0.0.1:8000 --flush /flush_cache
+
+# once: the image (the build of the recipe's Dockerfile) and the weights (scripts/b390-bline/fetch_pack.sh)
+~/local/inference/scripts/b390-sglang/build.sh
+```
+
+## Strata on Inkling-2-Mini SQ-20 (2027-01-02, mains)
+
+The engine, the install and the fault are in `engines.md`, "Niko1221/Strata". The model is Strata's own SQ-20 pack of
+Inkling-2-Mini (19.4 GB; on the fast set with an fp8 KV cache and 512 experts transcoded to SF4), not the release's pack
+as the port and B-Line serve it above, so a placement in weights. The prompts are this repository's Inkling ones
+(`scripts/b390-bline/prompts/inkling`: the port's three golden prompts with the model's beginning-of-text mark), greedy,
+128 tokens each, and the long text at three lengths, each with a head of its own (the server has no route to empty its
+conversation cache). The figures are the client's (`scripts/measured-round/round.py`); the server's own lines agree
+within 0.3 tok/s. Tokens a second.
+
+| | the default path, `auto` (no drafter), 00:53–01:10 | the fast set, plain, 01:31 and 01:34–01:45 | the fast set, DFlash 2, 01:33 |
+|---|---|---|---|
+| prose, 50 prompt tokens | first token 0.880 s; 12.0 | 1.216 s; 17.1 | 0.755 s; 38.6 |
+| code, 76 | 1.243 s; 12.3 | 1.139 s; 17.0 | 1.007 s; 32.2 |
+| cjk, 46 | 0.855 s; 12.1 | 0.711 s; 16.2 | 0.722 s; 14.9 |
+| 2 streams, 256 tokens each | served one after the other: 11.9 tok/s aggregate over 42.86 s | not measured | not measured |
+| 4 streams, 256 tokens each | served one after the other: 11.9 over 85.98 s | not measured | not measured |
+| 2,421 prompt tokens | first token 33.663 s; 72 | 22.720 s; 107 | not measured |
+| 9,003 | 133.131 s; 68 | 89.709 s; 100 | not measured |
+| 33,898 and 33,903 | 666.632 s; 51 | 511.731 s; 66 | not measured |
+
+- **The drafter on the default path:** not measured: its first answer faulted the GPU at the 68th token (`engines.md`).
+- **Memory:** 22.64 GiB resident on the default path, 19.61 on the fast set, 20.51 with the drafter (`memory.md`).
+- **Not measured:** the streams on the fast set; Muse Glimmer, Qwen3.8-Flash-Next and its other families; pictures; a
+  prompt past 34K; on battery; the same text under the port's Inkling pack.
+
+### Reproduce
+
+```bash
+# one start after another, each asked the round: the variants of scripts/b390-strata/variants.txt (auto: the
+# installer's config; dflash2; plain; fast and fastdraft: the engine's fast Intel Arc set); ONLY picks the steps
+# (golden,streams,long); the 34K prompt takes 9-11 minutes on this engine
+systemd-run --user --scope -p OOMPolicy=kill -- \
+  ~/local/inference/scripts/measured-round/chain.sh NAME ~/local/inference/scripts/b390-strata auto
+ONLY=long systemd-run --user --scope -p OOMPolicy=kill -- \
+  ~/local/inference/scripts/measured-round/chain.sh NAME ~/local/inference/scripts/b390-strata fast
+```
+
+## lunatic-local on Qwen4-35B-A3B UD-IQ4_XS (2027-01-02, mains)
+
+The engine, its plan and the bare code prompt are in `engines.md`, "lunaroute/lunatic-local". The model is Unsloth's
+UD-IQ4_XS GGUF (the model 20.5 GB and its PLE table in a second shard), not the port's GPTQ or B-Line's int4 pack, so a
+placement in weights. The prompts are the port's three golden ones with a newline after the code prompt
+(`scripts/b390-lunatic/prompts`: the bare one ends at once on these weights), greedy, 128 tokens each, and the long text
+at three lengths, each with a head of its own. The figures are the client's (`scripts/measured-round/round.py`); the
+server's own lines agree within 0.5 tok/s. Tokens a second.
+
+| | one slot, no drafter, 02:16–02:18 | one slot, DFlash-2, 02:14 | four slots, DFlash-2, 02:19–02:20 |
+|---|---|---|---|
+| prose, 43 prompt tokens | first token 0.174 s; 30.8 | 0.005 s (warm); 32.1 | 0.187 s; 29.5 |
+| code with its newline, 62 | 0.362 s; 33.0 (64 tokens, then its end) | 0.421 s; 59.3 (64 tokens) | 0.400 s; 60.1 (64 tokens) |
+| cjk, 39 | 0.221 s; 32.9 | 0.255 s; 31.4 | 0.317 s; 31.2 |
+| 2 streams, 256 tokens each | one after the other: 33.4 tok/s aggregate over 9.59 s | one after the other: 35.6 over 9.00 s | 38.6 over 8.29 s; 53.6 while both decode (127 tokens in 2.37 s) |
+| 4 streams, 256 tokens each | one after the other: 33.4 over 24.92 s | one after the other: 33.3 over 24.97 s | 56.8 over 13.95 s; 71.9 while all decode (90 tokens in 1.25 s) |
+| 2,392 prompt tokens | first token 2.472 s; 968 | 2.411 s; 992 | 2.391 s; 1,001 |
+| 8,754 | 8.594 s; 1,019 | 8.399 s; 1,042 | 8.292 s; 1,056 |
+| 32,824 and 32,826 | 30.761 s; 1,067 | 30.409 s; 1,079 | 30.151 s; 1,089 |
+
+With four slots the streams decode together: all four first tokens fall within 2 ms (0.646 to 0.647 s). With one slot
+the server queues them behind each other.
+
+### Reproduce
+
+```bash
+# one start after another, each asked the round: draft (its recipe for this card), plain, slots4; in a unit of its own
+systemd-run --user --scope -p OOMPolicy=kill -- \
+  ~/local/inference/scripts/measured-round/chain.sh NAME ~/local/inference/scripts/b390-lunatic draft plain slots4
+```
+
+## OpenVINO GenAI 2027.0 on Intel's Qwen4-35B-A3B int4 (2027-01-02, mains)
+
+The engine, the model and the server are in `engines.md`, "OpenVINO GenAI 2027.0 on its own". The model is Intel's int4
+IR with n-gram compression (31.7 GB), not the port's GPTQ or B-Line's int4 pack: a placement in weights. The prompts are
+the port's three golden ones, greedy, 128 tokens, and the long text at three lengths with a head of its own before each.
+The figures are the client's, from a streamed reply (`scripts/measured-round/round.py`); the server is this repository's
+own, so no server-side figure is set beside them. Tokens a second.
+
+| | plain, 02:52–02:54 | the MTP draft model, 03:01–03:03 |
+|---|---|---|
+| prose, 43 prompt tokens | first token 0.188 s; 27.6 | 1.294 s (the first answer after the load); 33.9 |
+| code, 62 | 0.215 s; 29.4 | 0.305 s; 42.9 (126 tokens) |
+| cjk, 39 | 0.122 s; 28.9 | 0.139 s; 33.9 |
+| 2 streams, 256 tokens each | served one after the other: 28.5 tok/s aggregate over 17.95 s | served one after the other: 35.8 over 10.68 s |
+| 4 streams, 256 tokens each | served one after the other: 29.0 over 35.35 s | served one after the other: 35.5 over 25.16 s |
+| 2,392 prompt tokens | first token 3.227 s; 741 | 3.009 s; 795 |
+| 8,754 | 8.971 s; 976 | 9.012 s; 971 |
+| 32,822 and 32,823 | 32.000 s; 1,026 | 31.022 s; 1,058 |
+
+- **The continuous-batching pipeline** (a cache of 6 GB, four sequences): a single request runs; of two that arrive
+  together one fails inside GenAI, with the draft model (03:04) and without it (03:06): "Qwen4Exp prompt positions must
+  match the input embedding sequence". No figure for several streams.
+- **Memory:** 19.8–21.5 GiB resident at idle; 26.3 GiB after the 32K prompt without the draft model, 32.9–34.6 GiB with
+  it (`memory.md`).
+- **xe-serve's reference for it**, a Panther Lake B390 on OpenVINO 2027.0: decode 30.3–32.7, the prompt pass 1,134–2,012
+  tok/s.
+- **Not measured:** a prompt past 32K; pictures and chat; concurrency on any other model; the stable 2026.5.1 (it has no
+  Qwen4).
+
+### Reproduce
+
+```bash
+# one start after another, each asked the round: plain, draft (the folder's MTP model); batch and batchplain, the
+# continuous-batching pipeline, fail on two requests at once in this nightly
+systemd-run --user --scope -p OOMPolicy=kill -- \
+  ~/local/inference/scripts/measured-round/chain.sh NAME ~/local/inference/scripts/b390-openvino plain draft
+```
+
+## cascadia on Intel's Qwen3.8-27B int4 (2027-01-02, mains)
+
+The engine, the bundle and the launcher are in `engines.md`, "labscommunity/cascadia". The model is Intel's whole-model
+int4 IR (15.97 GB), the one its published B390 figure was taken on, not the port's GPTQ export or B-Line's pack: a
+placement. The prompts are the port's three golden ones; the bare code prompt ends at once on these weights, so prose
+and cjk carry the rates. cascadia's raw completions route answers in one piece at the end, so the client has no piece
+timing: the rates are the server's own lines, `task done ... tokens=N elapsed_s=X tok_s=Y`, which the client's wall
+times match. Tokens a second.
+
+| | here, 03:15–03:19 | cascadia's published figure, a B390 | the port | B-Line |
+|---|---|---|---|---|
+| prose, 43 prompt tokens | 128 tokens in 19.08 s; 6.71 | 7.3 | 6.9–7.3 | 7.5–7.6 |
+| cjk, 39 | 18.71 s; 6.84 | none | 6.9–7.3 | 7.5–7.6 |
+| prose again, 256 tokens | 36.4–37.4 s; 6.84–7.03 | none | | |
+| 2 and 4 streams at once | queued, one after the other: four answers of 256 tokens in 111 s | none | one slot | one slot |
+| 2,392 prompt tokens | first token 5.121 s; 467 | 425–527 to 16K | 407–1,048 | 793–877 |
+| 8,754 | 11.690 s; 749 | | | |
+| 32,828 | 58.885 s; 557 | 417 at 32K | | |
+
+### Reproduce
+
+```bash
+systemd-run --user --scope -p OOMPolicy=kill -- \
+  ~/local/inference/scripts/measured-round/chain.sh NAME ~/local/inference/scripts/b390-cascadia ovgenai
+```
+
+## The engines evaluated beside the two kept, in one table (2027-01-01 and 2027-01-02)
+
+Five engines, each in the sections above and in `engines.md`; every figure is this machine's, on mains, through
+`scripts/measured-round/round.py` on this repository's golden prompts, cascadia's from its own lines. Tokens a second;
+the drafter's figures are prose / code / cjk. None of the weights are the port's or B-Line's, so against them every row
+is a placement, not a round. The five engines and their packs were removed on 2027-01-02 (`models.md`, "The cleanup of
+2027-01-02"): the Reproduce blocks of their sections want the engine built and the pack fetched again first, as each
+section in `engines.md` tells.
+
+| Engine | Model and pack | Plain decode | With a drafter | The prompt pass | Several streams | Resident GiB | Verdict |
+|---|---|---|---|---|---|---|---|
+| Sybil's SGLang XPU recipe | Ornith-1.5-35B-A3B, EXL3 4 bpw, 19.8 GB | 35.1–35.7 | 47.2 / 55.4 / 36.5 | 1,124–1,497 at 2.4K and 8.8K; 1,886–1,929 at 32K | 4 streams: 86.5 plain and 99.5–101.8 drafted, while all decode | 23.2–24.3 | a candidate, for concurrency |
+| Strata | Inkling-2-Mini SQ-20, 19.4 GB | 12.0–12.3 on its default path; 16.2–17.1 on its fast set | the fault, on the default path; 38.6 / 32.2 / 14.9 on the fast set | 51–72; 66–107 | one at a time | 19.6–22.6 | not a candidate; Qwen4-35B-A3B does not load |
+| lunatic-local 0.9.0 | Qwen4-35B-A3B UD-IQ4_XS, 20.5 GB and its PLE table | 30.8–33.0 | 32.1 / 59.3 / 31.4 | 968–1,089 | four slots: 71.9 while all decode, 56.8 aggregate | 20.9–27.0 | behind SGLang on both; a small pack |
+| OpenVINO GenAI 2027.0, a nightly | Intel's Qwen4-35B-A3B int4, 31.7 GB | 27.6–29.4 | 33.9 / 42.9 / 33.9 | 741–1,058 | fails on two requests at once | 19.8–34.6 | not a candidate |
+| cascadia 0.2.7 | Intel's Qwen3.8-27B int4, 16 GB | 6.7–7.0 | none on its serve route | 467–749 | queued | 15.4–18.1 | not a candidate |
+
+The two kept engines on the same models, for scale: on Qwen4-35B-A3B the port 34–36 plain, 39 / 168 / 68 with its MTP
+head and 2,200–2,500 on the prompt pass, B-Line 28.8–32.6, 40.7–68.9 and 2,000–2,600; on Inkling-2-Mini the port
+23.1–24.9, 45.8 / 47.8 / 23.6 and 1,241, B-Line 18.2–18.7, 12.9–38.8 and 562; on Qwen3.8-27B the port 6.9–7.3 and
+407–1,048, B-Line 7.5–7.6 and 793–877 (`README.md`). So none of the five replaces either on its own model, and two are
+worth a second look for what neither kept engine has given this card: several streams decoding at once, Sybil's recipe
+at 86–102 tok/s and lunatic-local's at 72.
+
+What the five have in common, as measured here:
+
+- **The bare code prompt ends at once** on lunatic-local's and cascadia's weights: the model's first greedy token is its
+  end-of-text (`engines.md`, their sections). lunatic-local's round takes the prompt with a trailing newline; cascadia's
+  rates are of prose and cjk.
+- **One SIGTERM stopped every one of them when idle**, in 0–8 s; the pool each leaves behind it took back at its next
+  start, drain or no drain (`memory.md`). One GPU fault, Strata's drafter on its default path, and one process of this
+  repository's own server killed with the GPU still (`engines.md`, both sections).
+- **The matrix unit is on in all five** (`xmx.md`), and none reaches the port's prompt pass with it: the nearest is
+  Sybil's recipe at 1,929 tok/s at 32K against the port's 2,200–2,500 on shorter prompts.
 
 ## Upstream B390 reference points (history: `~/local/src/xpu-serve/model_recipes.md`, gone with the clone)
 

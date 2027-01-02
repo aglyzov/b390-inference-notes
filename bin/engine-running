@@ -2,9 +2,16 @@
 # Lists the inference engines of this machine that are running, one a line ("b70-serve, pid 1234"); prints nothing
 # when none is. Exits 0 whenever it runs, so that a launcher under `set -e` can tell "none running" (no output) from
 # "the helper itself failed" (another status), and stops before starting an engine in the second case.
-# Engines: the port's server (b70-serve) and decoder (b70-decode), B-Line's server (xenithium-server). One engine at
-# a time on this GPU (~/local/inference/memory.md, "Pre-run checklist"): every launcher run-b70-* and run-bline*
-# calls this and refuses while a line comes back; so does scripts/b390-port/pool_gpu.sh in the notes.
+# Engines: the port's server (b70-serve) and decoder (b70-decode), B-Line's server (xenithium-server), Strata's
+# (strata-serve: run-strata, the Terminal's `strata serve` started through a link of that name to its own Python),
+# lunatic-local's (the binary's own name; run-lunatic), OpenVINO GenAI's (openvino-serve: run-openvino, the server
+# started through a link of that name in its own Python environment), cascadia's (the binary's own name; run-cascadia),
+# SGLang's (sglang-serve: run-sglang's server in a container on Kiri, started as this user through a link of that
+# name; its workers go through the same link, so the server is the one of them whose parent does not carry the name).
+# One engine at a time on this GPU (~/local/inference/memory.md, "Pre-run checklist"): every launcher run-b70-*,
+# run-bline*, run-strata, run-lunatic, run-openvino, run-cascadia and run-sglang calls this and refuses while a line
+# comes back; so does scripts/b390-port/pool_gpu.sh.
+# bin/refusal-test is the way to try the launchers' refusal: it runs none unless this script lists its fake.
 # A process counts by the name the kernel keeps for its program (/proc/<pid>/comm), not by its command line: an editor
 # or a sha256sum that names an engine is not mistaken for it. comm is readable for every user's process, where
 # /proc/<pid>/exe is not: xenithium-server as a system service (package b-line-*-git) is seen from a user's launcher.
@@ -12,8 +19,12 @@
 for p in /proc/[0-9]*; do
   comm=$(cat "$p/comm" 2>/dev/null) || continue      # gone already
   case $comm in
-    b70-serve|b70-decode) echo "$comm, pid ${p##*/}" ;;
+    b70-serve|b70-decode|strata-serve|lunatic-local|openvino-serve|cascadia) echo "$comm, pid ${p##*/}" ;;
     xenithium-serve) echo "xenithium-server, pid ${p##*/}" ;;
+    sglang-serve)
+      # run-sglang's server, in a container: its workers are started through the same link and carry the name too, so
+      # the one whose parent does not is the server
+      [ "$(cat "$p/../$(awk '/^PPid:/ {print $2}' "$p/status")/comm" 2>/dev/null)" != "$comm" ] && echo "$comm, pid ${p##*/}" ;;
   esac
 done
 exit 0
